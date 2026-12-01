@@ -1,7 +1,7 @@
 // Sticker Siege offline support: the page itself is fetched fresh when online (so updates show up),
 // everything else (icons, fonts) is served from the cache first.
-const CACHE = "sticker-siege-v5";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+const CACHE = "sticker-siege-v6";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "three.min.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
