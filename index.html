@@ -3712,14 +3712,14 @@
       } else if (s.kind === "rainbow") {
         if (settings.vfx && s.hist.length > 1) {
           c.lineCap = "round"; c.lineWidth = 2.6; c.globalAlpha = 0.85;
-          RAINBOW.forEach((c, i) => {
-            c.strokeStyle = c; c.beginPath();
+          RAINBOW.forEach((col, i) => {
+            c.strokeStyle = col; c.beginPath();
             s.hist.forEach(([hx, hy], j) => { const yy = hy - 6 + i * 2.4; j ? c.lineTo(hx, yy) : c.moveTo(hx, yy); });
             c.stroke();
           });
           c.globalAlpha = 1;
         }
-        RAINBOW.forEach((c, i) => { c.fillStyle = c; c.beginPath(); c.arc(s.x - (s.tx - s.sx) * 0.02 * i, s.y + i * 1.2, 7 - i * 0.6, 0, 7); c.fill(); });
+        RAINBOW.forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(s.x - (s.tx - s.sx) * 0.02 * i, s.y + i * 1.2, 7 - i * 0.6, 0, 7); c.fill(); });
       } else if (s.kind === "rocket") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.a);
         c.fillStyle = "#ffb03b"; c.beginPath(); c.moveTo(-8, -3); c.lineTo(-15 - Math.random() * 5, 0); c.lineTo(-8, 3); c.fill();
