@@ -155,6 +155,7 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   .menu .card { max-width: 600px; max-height: 100%; overflow: auto; gap: 14px; }
+  #toLobbyBtn.confirm { background: var(--danger); color: #fff; box-shadow: 0 3px 0 #9c2f36; }
   .menu-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .menu section { display: grid; gap: 8px; }
   .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
@@ -347,6 +348,127 @@
     .sticker .nm { font-size: 15px; }
     .keys { display: none; }
   }
+  /* Lobby */
+  .lobby {
+    position: fixed; inset: 0; z-index: 40; overflow: auto; -webkit-overflow-scrolling: touch;
+    background: radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk);
+    padding-block: max(14px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .lobby-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 12px; }
+  .lobby-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+  .lobby-top .brand { font-size: clamp(32px, 6vw, 48px); }
+  .chip.stamps b { color: #c0392b; }
+  .lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -12px; position: relative; z-index: 1; }
+  .lb-tab {
+    font-family: var(--display); font-size: 19px; color: var(--on-desk);
+    background: var(--desk-2); border: 0; border-radius: 12px 12px 0 0;
+    padding: 10px 18px 14px; min-height: 48px; cursor: pointer; position: relative;
+  }
+  .lb-tab[aria-selected="true"] { background: var(--paper); color: var(--ink); }
+  .lb-tab:focus-visible, .diff-btn:focus-visible, .res-buy:focus-visible, .task-claim:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .lb-tab .dot { position: absolute; top: 6px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px #fff; }
+  .lb-pane {
+    background: var(--paper); color: var(--graphite);
+    border-radius: 0 14px 14px 14px; padding: 18px 20px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.4);
+    display: grid; gap: 12px; min-width: 0;
+  }
+  .lb-pane h3 { font-family: var(--display); font-weight: 400; color: var(--ink); margin: 0; font-size: 19px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .lb-pane h3 small { font-family: var(--hand); font-size: 15px; color: var(--muted); }
+  .lb-pane p { margin: 0; font-size: 17px; line-height: 1.35; }
+  .lb-pane .small { font-size: 15px; color: var(--muted); }
+  .map-btn[aria-pressed="true"], .diff-btn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,183,41,0.35); background: #fffaf0; }
+  .medals { display: flex; gap: 4px; align-items: center; }
+  .medal { width: 15px; height: 15px; border-radius: 50%; border: 1.5px dashed #c3c9d6; }
+  .medal.on { border: 0; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2); }
+  .medal.easy.on { background: #5bd77a; } .medal.normal.on { background: #4aa8ff; } .medal.hard.on { background: #9b6bff; }
+  .medal.master.on { background: conic-gradient(#ff5a5f, #ffa23b, #ffe14d, #5bd77a, #4aa8ff, #9b6bff, #ff5a5f); }
+  .diffs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  .diff-btn {
+    font: inherit; text-align: left; display: grid; gap: 2px; align-content: start;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px;
+    padding: 8px 10px; color: var(--graphite); cursor: pointer; min-width: 0;
+  }
+  .diff-btn b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 18px; line-height: 1.1; display: flex; gap: 6px; align-items: center; }
+  .diff-btn span { font-size: 14px; color: var(--muted); line-height: 1.2; }
+  .diff-btn em { font-style: normal; font-size: 14px; color: #c0392b; }
+  .diff-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .lb-go {
+    position: sticky; bottom: 0; margin: 0 -20px -18px; padding: 12px 20px 16px;
+    background: var(--paper); border-top: 2px dashed var(--line); border-radius: 0 0 14px 14px;
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+  }
+  .lb-go p { flex: 1 1 220px; font-size: 16px; color: var(--muted); }
+  .btn.big { font-size: 24px; padding: 12px 36px; }
+  .lesson {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between;
+    background: #fff4d1; border: 2px dashed var(--gold); border-radius: 12px; padding: 12px 14px;
+  }
+  .lesson div { flex: 1 1 260px; display: grid; gap: 2px; }
+  .lesson b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 19px; }
+  .linkbtn { font: inherit; font-size: 15px; background: none; border: 0; padding: 4px 0; color: var(--ink); text-decoration: underline; cursor: pointer; justify-self: start; }
+  .research { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+  .res-col { display: grid; gap: 8px; align-content: start; }
+  .res-col h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
+  .res-node {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 3px 10px; align-items: center;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px;
+  }
+  .res-node canvas { width: 44px; height: 44px; grid-row: span 3; }
+  .res-node b { font-family: var(--display); font-weight: 400; font-size: 16px; color: var(--ink); line-height: 1.1; }
+  .res-node span { font-size: 14px; color: var(--muted); line-height: 1.2; }
+  .res-node.done { background: #f3fbf5; border-color: #bfe5c9; }
+  .pips { display: flex; gap: 3px; }
+  .pips i { width: 16px; height: 6px; border-radius: 3px; background: #dfe3ec; }
+  .pips i.on { background: var(--ink); }
+  .res-buy, .task-claim {
+    font: inherit; font-size: 15px; border: 0; border-radius: 8px; min-height: 38px; cursor: pointer;
+    background: var(--gold); color: #3a2800; padding: 6px 12px; box-shadow: 0 2px 0 #a87400;
+  }
+  .res-buy { grid-column: 1 / -1; }
+  .res-buy:disabled, .task-claim:disabled { background: #eceef3; color: var(--muted); box-shadow: none; cursor: default; }
+  .daily { display: grid; gap: 10px; }
+  .task {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .task b { font-size: 18px; color: var(--ink); font-weight: 400; line-height: 1.2; }
+  .task .tmeta { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--muted); }
+  .task .tmeta em { font-style: normal; color: #c0392b; }
+  .tbar { height: 10px; border-radius: 5px; background: #eceef3; overflow: hidden; }
+  .tbar i { display: block; height: 100%; background: #5bd77a; border-radius: 5px; }
+  .task .tleft { display: grid; gap: 5px; min-width: 0; }
+  .task.claimed { opacity: 0.6; }
+  .task.bonus { background: #fff4d1; border: 2px dashed var(--gold); }
+  /* Guided first game */
+  .tut {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 7;
+    width: min(440px, calc(100% - 16px));
+    background: #fffdf4; color: var(--graphite);
+    border: 2px solid var(--gold); border-radius: 12px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    padding: 8px 12px; display: grid; gap: 6px; font-size: 17px; line-height: 1.3;
+  }
+  .tut.side-left { left: 8px; transform: none; width: min(400px, 50%); }
+  .tut.side-right { left: auto; right: 8px; transform: none; width: min(400px, 50%); }
+  .tut .tut-step { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 14px; }
+  .tut p { margin: 0; }
+  .tut .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tut .btn { min-height: 36px; font-size: 15px; padding: 4px 12px; }
+  .tut-spot {
+    position: fixed; z-index: 30; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    border-radius: 50%; border: 4px solid var(--gold); box-shadow: 0 0 0 4px rgba(255,255,255,0.75), inset 0 0 0 4px rgba(255,255,255,0.75);
+    pointer-events: none;
+  }
+  .tut-hi { box-shadow: 0 0 0 3px var(--gold), 0 0 0 8px rgba(245,183,41,0.35) !important; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tut-spot { animation: tutPulse 1s ease-in-out infinite; }
+    .tut-hi { animation: tutGlow 1s ease-in-out infinite; }
+  }
+  @keyframes tutPulse { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.12); } }
+  @keyframes tutGlow { 0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 0 2px rgba(245,183,41,0.6); } 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 0 12px rgba(245,183,41,0); } }
   @media (prefers-reduced-motion: reduce) {
     .sticker, .brand, .overlay .card { transition: none; transform: none; }
   }
@@ -370,22 +492,21 @@
     <canvas id="game3d" aria-hidden="true"></canvas>
     <canvas id="game" aria-label="Game board: a paper page with a pencil road"></canvas>
     <div class="upanel right" id="upanel" hidden></div>
-    <div class="overlay" id="overlay">
-      <div class="card" id="startCard">
-        <h2>Doodles are marching on your homework</h2>
-        <p>Peel stickers off the sheet and slap them beside the pencil road. Every doodle that reaches the end costs you a life.</p>
-        <h3>Pick a hero</h3>
-        <div class="heroes" id="startHeroes"></div>
-        <h3>Pick a page</h3>
-        <div class="maps" id="startMaps"></div>
-        <p class="small">Tap a placed sticker to give it a foil upgrade or peel it off. Settings and your sticker book live in the menu.</p>
+    <div class="tut" id="tut" hidden role="status" aria-live="polite">
+      <span class="tut-step" id="tutStep"></span>
+      <p id="tutText"></p>
+      <div class="row">
+        <button class="btn primary" id="tutNext" type="button">Next</button>
+        <button class="btn ghost" id="tutSkip" type="button">Skip lesson</button>
       </div>
+    </div>
+    <div class="overlay" id="overlay" hidden>
       <div class="card" id="endCard" hidden>
         <h2 id="endTitle"></h2>
         <p id="endText"></p>
         <div class="row">
           <button class="btn primary" id="againBtn" type="button">Fresh page</button>
-          <button class="btn ghost" id="endMenuBtn" type="button">Menu</button>
+          <button class="btn ghost" id="endMenuBtn" type="button">Lobby</button>
         </div>
       </div>
     </div>
@@ -413,13 +534,65 @@
   </div>
 </div>
 
+<div class="lobby" id="lobby" hidden>
+  <div class="lobby-in">
+    <header class="lobby-top">
+      <h1 class="brand">Sticker Siege</h1>
+      <div class="stats">
+        <span class="chip stamps" title="Stamps pay for research">Stamps <b id="lbStamps">0</b></span>
+        <button class="btn" id="lbUpg" type="button">Upgrade book</button>
+        <button class="btn" id="lbBook" type="button">Sticker book</button>
+        <button class="btn" id="lbSet" type="button">Settings</button>
+      </div>
+    </header>
+    <div class="lb-tabs" role="tablist" aria-label="Lobby">
+      <button class="lb-tab" id="tabPlay" type="button" role="tab" data-tab="play">Play</button>
+      <button class="lb-tab" id="tabResearch" type="button" role="tab" data-tab="research">Research</button>
+      <button class="lb-tab" id="tabDaily" type="button" role="tab" data-tab="daily">Daily tasks<i class="dot" id="dailyDot" hidden></i></button>
+    </div>
+    <section class="lb-pane" id="panePlay" role="tabpanel" aria-labelledby="tabPlay">
+      <div class="lesson" id="lessonBox" hidden>
+        <div><b>New here? Start with a lesson</b><p>A short guided game on the notebook page shows you stickers, waves, upgrades and heroes. It pays 40 stamps.</p></div>
+        <button class="btn primary" id="lessonBtn" type="button">Start the lesson</button>
+      </div>
+      <h3>1. Pick a page <small>Dots show which difficulties you have won</small></h3>
+      <div class="maps" id="startMaps"></div>
+      <h3>2. Pick a difficulty</h3>
+      <div class="diffs" id="diffs"></div>
+      <h3>3. Pick a hero</h3>
+      <div class="heroes" id="startHeroes"></div>
+      <button class="linkbtn" id="replayTut" type="button" hidden>Play the lesson again</button>
+      <div class="lb-go">
+        <p id="goNote"></p>
+        <button class="btn primary big" id="playBtn" type="button">Play</button>
+      </div>
+    </section>
+    <section class="lb-pane" id="paneResearch" role="tabpanel" aria-labelledby="tabResearch" hidden>
+      <h3>Research <small id="resNote"></small></h3>
+      <p class="small">Research makes every game easier, on every page and difficulty. Pay for it with stamps: you get stamps for each wave you clear, for wins and for daily tasks. Harder difficulties pay more stamps.</p>
+      <div class="research" id="research"></div>
+    </section>
+    <section class="lb-pane" id="paneDaily" role="tabpanel" aria-labelledby="tabDaily" hidden>
+      <h3>Daily tasks <small id="dailyNote"></small></h3>
+      <p class="small">Three new tasks every day. Finish them in any game, then claim your stamps here.</p>
+      <div class="daily" id="daily"></div>
+    </section>
+  </div>
+</div>
+<div class="tut-spot" id="tutSpot" hidden></div>
+
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="card">
     <div class="menu-head">
       <h2 id="menuTitle">Menu</h2>
       <button class="btn primary" id="resumeBtn" type="button">Resume</button>
     </div>
-    <section>
+    <section id="secLobby">
+      <h3>Lobby</h3>
+      <p class="small">New games, research and daily tasks are in the lobby.</p>
+      <div class="row"><button class="btn primary" id="toLobbyBtn" type="button">Back to lobby</button></div>
+    </section>
+    <section id="secSettings">
       <h3>Settings</h3>
       <div class="settings">
         <button class="switch" type="button" role="switch" id="swSound" aria-checked="true"><span>Sound</span><i></i></button>
@@ -431,22 +604,18 @@
       </div>
       <p class="small">Visual effects covers bursts, splats, trails, screen shake and hit words. Turn it off if the game feels slow on an older iPad. 3D view tilts the page and stands the stickers and doodles up; turn it off for the flat page.</p>
     </section>
-    <section>
+    <section id="secHero">
       <h3>Hero</h3>
       <div class="heroes" id="menuHeroes"></div>
       <p class="small" id="heroNote"></p>
     </section>
-    <section>
-      <h3>New game</h3>
-      <div class="maps" id="menuMaps"></div>
-    </section>
-    <section>
+    <section id="secUB">
       <h3>Upgrade book <small id="ubXp"></small></h3>
       <p class="small">Every sticker earns XP for each wave it spends on the page, even when you call the next wave early. Spend it here to unlock tiers 3, 4 and 5 of each upgrade path. Tiers 1 and 2 are always open.</p>
       <div class="ub-tabs" id="ubTabs"></div>
       <div class="ub-grid" id="ubGrid"></div>
     </section>
-    <section>
+    <section id="secBook">
       <h3>Sticker book <small id="bookCount"></small></h3>
       <div class="book" id="book"></div>
     </section>
@@ -891,7 +1060,9 @@
         }
       }
     });
-    s.dmg *= s.dmgMul;
+    s.dmg *= s.dmgMul * (1 + RB.dmg);
+    s.range *= 1 + RB.range;
+    if (s.rate) s.rate /= 1 + RB.rate;
     return s;
   }
   const artLevel = (t) => { const m = Math.max(...(t.paths || [0])); return m >= 5 ? 3 : m >= 3 ? 2 : 1; };
@@ -911,7 +1082,7 @@
       heatRate: [0.55, 1.1, 1.1][lvl - 1],
     };
   }
-  const refund = (t) => Math.round(t.spent * (t.type === "jar" ? getStats(t).refundRate : 0.6) + (t.bank || 0));
+  const refund = (t) => Math.round(t.spent * (t.type === "jar" ? getStats(t).refundRate : 0.6 + RB.refund) + (t.bank || 0));
 
   // ---------- Heroes ----------
   const HEROES = {
@@ -959,7 +1130,7 @@
   TYPES.hero = { name: "", cost: 0, range: 0, rate: 0, dmg: 0, desc: "", perks: ["", "", ""] };
   function setHeroType(id) {
     const h = HEROES[id];
-    Object.assign(TYPES.hero, { name: h.name, cost: h.cost, range: heroStats(id, 1).range, desc: `${h.role}. Levels up by itself. One hero per game.` });
+    Object.assign(TYPES.hero, { name: h.name, cost: round5(h.cost * D().cost * (1 - RB.cost)), range: heroStats(id, 1).range, desc: `${h.role}. Levels up by itself. One hero per game.` });
   }
 
   const ENEMIES = {
@@ -1145,19 +1316,82 @@
     { id: "fleet",  name: "Rubber fleet",   desc: "Have 4 water stickers on the page at once", art: "duck", lvl: 2 },
     { id: "cloud",  name: "Clear skies",    desc: "Defeat the rain cloud",                 art: "duck",    lvl: 3 },
     { id: "rnwin",  name: "Rain or shine",  desc: "Win on the rainy day",                  art: "boat",    lvl: 3 },
+    { id: "lesson", name: "Top of the class", desc: "Finish the first lesson",             art: "star",    lvl: 1 },
+    { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
+    { id: "busy",   name: "Busy bee",       desc: "Finish all three daily tasks in one day", art: "heart", lvl: 2 },
+    { id: "hardwin", name: "Tough cookie",  desc: "Win a page on Hard",                    art: "rocket",  lvl: 3 },
+    { id: "master", name: "Sticker master", desc: "Win a page on Sticker master",          art: "jar",     lvl: 3 },
   ];
 
   // ---------- Settings & progress (per browser) ----------
-  const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true };
-  const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {} };
+  const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
+  const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
     if (p) { Object.assign(prog.best, p.best || {}); Object.assign(prog.badges, p.badges || {}); Object.assign(prog.txp, p.txp || {}); Object.assign(prog.unl, p.unl || {}); }
     else prog.best.notebook = parseInt(localStorage.getItem("stickerSiegeBest") || "0", 10) || 0;
   } catch (e) {}
+  try {
+    const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
+    if (p) {
+      prog.stamps = p.stamps || 0; Object.assign(prog.res, p.res || {}); Object.assign(prog.medals, p.medals || {});
+      prog.daily = p.daily || null;
+      prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
+    }
+  } catch (e) {}
   const saveSettings = () => { try { localStorage.setItem("stickerSiegeSettings", JSON.stringify(settings)); } catch (e) {} };
   const saveProg = () => { try { localStorage.setItem("stickerSiegeProgress", JSON.stringify(prog)); } catch (e) {} };
+
+  // ---------- Difficulty ----------
+  const DIFFS = {
+    easy:   { name: "Easy",   lives: 40, hp: 0.75, spd: 0.92, cost: 0.85, st: 0.7, desc: "40 lives, softer doodles, cheaper stickers." },
+    normal: { name: "Normal", lives: 20, hp: 1,    spd: 1,    cost: 1,    st: 1,   desc: "20 lives. The page as it was meant to be." },
+    hard:   { name: "Hard",   lives: 10, hp: 1.35, spd: 1.08, cost: 1.08, st: 1.6, desc: "10 lives. Tougher, faster doodles and pricier stickers." },
+    master: { name: "Sticker master", lives: 1, hp: 1.75, spd: 1.12, cost: 1.15, st: 2.5, desc: "One life, and research can't add more. Very tough doodles." },
+  };
+  if (!DIFFS[settings.diff]) settings.diff = "normal";
+  let diff = settings.diff;
+  const D = () => DIFFS[diff] || DIFFS.normal;
+  const masterOpen = () => Object.values(prog.medals).some((m) => m && (m.hard || m.master));
+
+  // ---------- Research (bought with stamps in the lobby) ----------
+  const RES_CATS = ["Pocket money", "Defence", "Study"];
+  const RESEARCH = [
+    { id: "case",   cat: 0, art: "jar",     max: 5, name: "Fat pencil case", per: "+30 starting glitter per level", eff: (l) => `+${30 * l} starting glitter` },
+    { id: "bulk",   cat: 0, art: "heart",   max: 5, name: "Bulk buying",     per: "Stickers and upgrades 2% cheaper per level", eff: (l) => `${2 * l}% cheaper stickers and upgrades` },
+    { id: "trade",  cat: 0, art: "boat",    max: 3, name: "Fair trade",      per: "Peeling off gives back 5% more per level", eff: (l) => `${60 + 5 * l}% back when you peel off` },
+    { id: "magnet", cat: 0, art: "star",    max: 4, name: "Glitter magnet",  per: "Wave-clear bonus +20% per level", eff: (l) => `+${20 * l}% wave-clear bonus` },
+    { id: "hearts", cat: 1, art: "heart",   max: 5, name: "Spare hearts",    per: "+3 lives per level", eff: (l) => `+${3 * l} lives (not on Sticker master)` },
+    { id: "glue",   cat: 1, art: "cactus",  max: 5, name: "Super glue",      per: "Sticker damage +4% per level", eff: (l) => `+${4 * l}% sticker damage` },
+    { id: "eyes",   cat: 1, art: "sun",     max: 4, name: "Sharp eyes",      per: "Sticker range +3% per level", eff: (l) => `+${3 * l}% sticker range` },
+    { id: "hands",  cat: 1, art: "zap",     max: 4, name: "Quick hands",     per: "Stickers attack 3% faster per level", eff: (l) => `Stickers attack ${3 * l}% faster` },
+    { id: "study",  cat: 2, art: "rainbow", max: 4, name: "Study group",     per: "Sticker XP +15% per level", eff: (l) => `+${15 * l}% sticker XP` },
+    { id: "coach",  cat: 2, art: "hero",    max: 4, name: "Hero coaching",   per: "Hero XP +20% per level", eff: (l) => `+${20 * l}% hero XP` },
+    { id: "water",  cat: 2, art: "duck",    max: 3, name: "Waterproof ink",  per: "Water stickers 5% cheaper per level", eff: (l) => `Water stickers ${5 * l}% cheaper` },
+  ];
+  const RES_COST = [15, 35, 60, 100, 150];
+  const resLv = (id) => prog.res[id] || 0;
+  let RB = {};
+  function calcRB() {
+    RB = { coins: 30 * resLv("case"), cost: 0.02 * resLv("bulk"), refund: 0.05 * resLv("trade"), bonus: 0.2 * resLv("magnet"),
+      lives: 3 * resLv("hearts"), dmg: 0.04 * resLv("glue"), range: 0.03 * resLv("eyes"), rate: 0.03 * resLv("hands"),
+      xp: 0.15 * resLv("study"), hxp: 0.2 * resLv("coach"), water: 0.05 * resLv("water") };
+  }
+  calcRB();
+  const BASE_COST = {};
+  for (const k of ORDER) BASE_COST[k] = TYPES[k].cost;
+  const round5 = (v) => Math.max(5, Math.round(v / 5) * 5);
+  const priceMul = (type) => D().cost * (1 - RB.cost) * (TYPES[type] && TYPES[type].water ? 1 - RB.water : 1);
+  function applyPrices() {
+    for (const k of ORDER) TYPES[k].cost = round5(BASE_COST[k] * priceMul(k));
+    if (typeof buttons === "object") for (const k of ORDER) {
+      const el = buttons[k] && buttons[k].querySelector(".cost");
+      if (el) el.textContent = TYPES[k].cost;
+    }
+  }
+  let runStamps = 0;
+  function addStamps(n) { prog.stamps += n; runStamps += n; saveProg(); }
   const isUnlocked = (id) => !MAPS[id].unlock || (prog.best[MAPS[id].unlock.map] || 0) >= MAPS[id].unlock.wave;
   const unlockedTier = (type, pi) => (prog.unl[type] || [2, 2, 2])[pi];
   const unlockCost = (type, pi) => { const n = unlockedTier(type, pi) + 1; return n <= 5 ? XP_COST[n - 1] : 0; };
@@ -1190,9 +1424,10 @@
 
   function reset(id) {
     if (id) mapId = id;
+    calcRB(); applyPrices(); runStamps = 0;
     cleared = new Set(); rockAsk = null;
     buildPaths();
-    coins = MAPS[mapId].startCoins; lives = 20; wave = 0; waveActive = false; queue = []; waveTime = 0;
+    coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
     spawnN = 0; autoT = 0; lostThisWave = false;
     towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; seen = {}; drops = []; jarTotal = 0;
     spikes = []; walls = []; lootT = 0; pokes = 0;
@@ -2645,7 +2880,7 @@
   // ---------- Gameplay ----------
   function spawn(kind, opts = {}) {
     const def = ENEMIES[kind];
-    const hp = opts.hp || Math.round(def.hp * hpScale(wave) * (def.boss ? 0.85 : 1) * (opts.hpK || 1));
+    const hp = opts.hp || Math.round(def.hp * hpScale(wave) * (def.boss ? 0.85 : 1) * (opts.hpK || 1) * D().hp);
     if (!seen[kind] && INTRO[kind]) { seen[kind] = true; say(W / 2, 128, INTRO[kind], "#24357f", 3.4, 22); }
     const shiny = !opts.hp && !def.boss && wave >= 6 && Math.random() < 0.06 + wave * 0.006;
     if (shiny && !seen.shiny) { seen.shiny = true; say(W / 2, 158, "Shiny doodle! Tougher, but it drops triple glitter.", "#b07a00", 3.4, 22); }
@@ -2689,6 +2924,7 @@
     if (type === "hero") heroArrive(nt);
     sfx("place");
     selected = null;
+    daily("place", 1, type);
     if (new Set(towers.map((t) => t.type)).size >= 4) earn("full");
     if (towers.filter((t) => TYPES[t.type] && TYPES[t.type].water).length >= 4) earn("fleet");
     return true;
@@ -2706,7 +2942,7 @@
     coins -= o.clear; cleared.add(o.i); rocks = rocks.filter((q) => q !== o); rockAsk = null;
     burst(o.x, o.y, 18, ["#ffffff", "#c9ced8", "#ffd23f"], 170); puffs(o.x, o.y, 6, "#d9dde5");
     ring(o.x, o.y, 6, o.r * 2.2, "rgba(36,53,127,", 0.35, 4);
-    word(o.x, o.y - 30, "CLEARED!", "#24357f"); sfx("peel"); earn("tidy");
+    word(o.x, o.y - 30, "CLEARED!", "#24357f"); sfx("peel"); earn("tidy"); daily("tidy");
   }
   function buyUpgrade(t, pi) {
     if (!t || t.type === "hero" || !towers.includes(t)) return;
@@ -2725,6 +2961,7 @@
     say(t.x, t.y - 36, up[0], "#24357f", 1.4);
     sfx(top ? "levelup" : "upgrade");
     if (st.tier >= 4) earn("gold");
+    daily("ups"); if (st.tier >= 3) daily("t3");
     panelKey = "";
     updateInfo(true);
   }
@@ -2753,6 +2990,7 @@
   const earlyBonus = () => 6 + wave * 2;
   function startWave() {
     if (over || !started || wave >= MAX_WAVE) return;
+    if (tut.on && !TUT[tut.step].wave) { say(W / 2, 92, "Follow the lesson first, or tap Skip lesson", "#e0525b", 1.6, 20); sfx("nope"); return; }
     if (waveActive) {
       if (queue.length) return;
       if (rewardedWave < wave) waveRewards();
@@ -2830,6 +3068,7 @@
       coins += rw;
       say(e.x, e.y - 26, `+${rw}`, lootT > 0 ? "#e0a800" : "#8a5d00", 0.9, 18);
       const boss = !!def0.boss;
+      daily("pop"); daily("glitter", rw); if (boss) daily("boss");
       const cols = e.col ? [e.col, "#ffffff", e.col] : KILL_COLS[e.kind] || ["#24357f", "#4a5bc0", "#ffffff"];
       burst(e.x, e.y, boss ? 40 : 12, cols, boss ? 240 : 150);
       burst(e.x, e.y, boss ? 14 : 5, ["#ffd23f", "#ffe9a0"], 130, "spark");
@@ -2908,7 +3147,7 @@
   function gainXP(n) {
     const h = heroTower();
     if (!h || h.hlvl >= 10) return;
-    h.xp += n * (h.hero === "hoot" ? 1.4 : 1);
+    h.xp += n * (1 + RB.hxp) * (h.hero === "hoot" ? 1.4 : 1);
     while (h.hlvl < 10 && h.xp >= xpNeed(h.hlvl)) { h.xp -= xpNeed(h.hlvl); levelUp(h); }
     if (h.hlvl >= 10) h.xp = 0;
   }
@@ -3147,7 +3386,7 @@
     if (!ab || h.hlvl < ab.lvl || h.abCd[i] > 0) { sfx("nope"); return; }
     if (ABILITY[h.hero][i](h, h.hlvl) === false) { say(h.x, h.y - 40, "No doodles to aim at yet", "#7d8597", 1.2); sfx("nope"); return; }
     h.abCd[i] = ab.cd; h.kick = 1; h.pop = 0.6;
-    earn("showtime");
+    earn("showtime"); daily("power");
   }
   function wishImpact(s) {
     const x = s.tx, y = s.ty;
@@ -3674,7 +3913,7 @@
       }
     }
     const gained = {};
-    for (const t of towers) if (t.type !== "hero") gained[t.type] = (gained[t.type] || 0) + stickerXP();
+    for (const t of towers) if (t.type !== "hero") gained[t.type] = (gained[t.type] || 0) + Math.round(stickerXP() * (1 + RB.xp));
     for (const ty in gained) prog.txp[ty] = (prog.txp[ty] || 0) + gained[ty];
     saveProg();
     const shown = new Set();
@@ -3687,6 +3926,9 @@
     gainXP(40 + wave * 5);
     const hh = heroTower();
     if (hh && hh.hero === "hoot") { const g = heroStats("hoot", hh.hlvl).waveGlitter; if (g) { coins += g; say(hh.x, hh.y - 44, `+${g} glitter from the Professor`, "#8a5d00", 1.8, 18); } }
+    const sg = Math.max(1, Math.round((1 + wave / 5) * D().st));
+    addStamps(sg);
+    say(W - 90, 150, `+${sg} ${sg === 1 ? "stamp" : "stamps"}`, "#c0392b", 1.6, 18);
   }
 
   function update(dt) {
@@ -3697,16 +3939,19 @@
       if (!queue.length && !enemies.length && !newborn.length) {
         waveActive = false;
         if (rewardedWave < wave) waveRewards();
-        const bonus = (8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1);
+        const bonus = Math.round((8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1) * (1 + RB.bonus));
         coins += bonus;
         earn("first");
         if (!lostThisWave && wave >= 3) earn("perfect");
         const prevBest = prog.best[mapId] || 0;
         if (wave > prevBest) { prog.best[mapId] = wave; saveProg(); }
         for (const id in MAPS) { const u = MAPS[id].unlock; if (u && u.map === mapId && prevBest < u.wave && wave >= u.wave) toast(`New page unlocked: ${MAPS[id].name}`); }
+        daily("wave", wave, mapId);
+        if (diff === "hard" || diff === "master") daily("hardw", wave);
         if (wave >= MAX_WAVE) {
           won = true; over = true; sfx("win");
           earn(MAPS[mapId].win);
+          winRun();
           showEnd();
         } else {
           say(W / 2, 60, `Wave cleared! +${bonus} glitter`, "#2f8a4c", 2, 26);
@@ -3730,7 +3975,7 @@
       if (e.slowT > 0 && Math.random() < dt * 8) fx({ x: e.x + (Math.random() - 0.5) * 22, y: e.y + (Math.random() - 0.5) * 22, vx: 0, vy: -22, life: 0.6, max: 0.6, size: 3.5, color: "#7cc4f0", shape: "spark", g: 0 });
       if (e.kind === "highlighter" && Math.random() < dt * 30) fx({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, size: 6, color: "#fff176", shape: "dot", g: 0 });
       if (e.born > 0) e.born = Math.max(0, e.born - dt * 2.5);
-      let spd = def.speed * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
+      let spd = def.speed * D().spd * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
       if (statics.length && statics.some((z) => Math.hypot(z.x - e.x, z.y - e.y) <= z.st.range)) spd *= 0.8;
       if (e.weakT > 0) e.weakT -= dt;
       if (e.armorOffT > 0) e.armorOffT -= dt;
@@ -5415,6 +5660,7 @@
     if (!heroTower()) { heroId = id; setHeroType(id); refreshHeroButton(); if (placing === "hero") updateInfo(true); }
     renderHeroPicker($("startHeroes")); renderHeroPicker($("menuHeroes"));
     updateHeroNote();
+    if (lobbyOpen) updateGo();
   }
 
   function selectType(type) {
@@ -5686,7 +5932,20 @@
         ? `Reach wave ${m.unlock.wave} on the ${MAPS[m.unlock.map].name.toLowerCase()} to unlock`
         : `${m.blurb} ${best ? `Best: wave ${best}.` : "Not played yet."}`;
       b.append(cv, name, sub);
+      if (mode === "start") {
+        b.setAttribute("aria-pressed", String(id === lobbyMap));
+        const md = mk("span", "medals");
+        for (const k of Object.keys(DIFFS)) {
+          const got = !!(prog.medals[id] && prog.medals[id][k]);
+          const dot = mk("i", "medal " + k + (got ? " on" : ""));
+          dot.title = `${DIFFS[k].name}: ${got ? "won" : "not won yet"}`;
+          md.append(dot);
+        }
+        md.setAttribute("aria-label", "Won on: " + (Object.keys(DIFFS).filter((k) => prog.medals[id] && prog.medals[id][k]).map((k) => DIFFS[k].name).join(", ") || "nothing yet"));
+        b.append(md);
+      }
       b.addEventListener("click", () => {
+        if (mode === "start") { lobbyMap = id; renderMaps(container, mode); updateGo(); return; }
         const inProgress = started && !over && (wave > 0 || towers.length > 0);
         if (mode === "menu" && inProgress && !b.classList.contains("confirm")) {
           b.classList.add("confirm");
@@ -5742,32 +6001,321 @@
     if (menuOpen) renderBook();
   }
 
-  function openMenu() {
+  // ---------- Daily tasks ----------
+  const TASKS = {
+    pop:    { make: (r) => ({ n: [250, 400, 600][r(3)], rw: 20 }), text: (t) => `Pop ${t.n} doodles` },
+    wave:   { make: (r, maps) => ({ arg: maps[r(maps.length)], n: [6, 8, 10][r(3)], rw: 25 }), text: (t) => `Reach wave ${t.n} on the ${MAPS[t.arg].name.toLowerCase()}` },
+    win:    { make: () => ({ n: 1, rw: 40 }), text: () => "Win a game on any page" },
+    hardw:  { make: (r) => ({ n: [5, 8][r(2)], rw: 35 }), text: (t) => `Reach wave ${t.n} on Hard or Sticker master` },
+    place:  { make: (r) => { const ty = ORDER[r(ORDER.length)]; return { arg: ty, n: TYPES[ty].water ? 3 : [4, 6][r(2)], rw: 15 }; }, text: (t) => `Place ${t.n} ${TYPES[t.arg].name} stickers` },
+    ups:    { make: (r) => ({ n: [8, 12, 16][r(3)], rw: 20 }), text: (t) => `Buy ${t.n} upgrades` },
+    t3:     { make: () => ({ n: 1, rw: 20 }), text: () => "Buy a tier 3 upgrade" },
+    boss:   { make: (r) => ({ n: [2, 3][r(2)], rw: 25 }), text: (t) => `Defeat ${t.n} bosses` },
+    power:  { make: (r) => ({ n: [3, 5][r(2)], rw: 15 }), text: (t) => `Use hero powers ${t.n} times` },
+    tidy:   { make: (r) => ({ n: [1, 2][r(2)], rw: 15 }), text: (t) => `Clear ${t.n === 1 ? "something" : t.n + " things"} off the page` },
+    glitter: { make: (r) => ({ n: [1500, 2500][r(2)], rw: 20 }), text: (t) => `Earn ${t.n} glitter from popping doodles` },
+  };
+  const DAILY_BONUS = 30;
+  function dayKey(d = new Date()) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+  function ensureDaily() {
+    const day = dayKey();
+    if (prog.daily && prog.daily.day === day && Array.isArray(prog.daily.tasks)) return;
+    let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const rand = rng(h), r = (n) => Math.floor(rand() * n);
+    const maps = Object.keys(MAPS).filter(isUnlocked);
+    const kinds = Object.keys(TASKS), tasks = [];
+    while (tasks.length < 3) {
+      const k = kinds.splice(r(kinds.length), 1)[0];
+      tasks.push({ k, p: 0, claimed: false, ...TASKS[k].make(r, maps) });
+    }
+    prog.daily = { day, tasks, bonus: false };
+    saveProg();
+  }
+  function daily(kind, amt = 1, arg) {
+    ensureDaily();
+    for (const t of prog.daily.tasks) {
+      if (t.k !== kind || t.p >= t.n) continue;
+      if (t.arg !== undefined && arg !== undefined && t.arg !== arg) continue;
+      t.p = kind === "wave" || kind === "hardw" ? Math.max(t.p, amt) : t.p + amt;
+      if (t.p >= t.n) { t.p = t.n; saveProg(); toast(`Daily task done: ${TASKS[t.k].text(t)}. Claim it in the lobby.`); sfx("badge"); }
+    }
+  }
+  const dailyClaimable = () => { ensureDaily(); const ts = prog.daily.tasks; return ts.some((t) => t.p >= t.n && !t.claimed) || (!prog.daily.bonus && ts.every((t) => t.claimed)); };
+  function claimTask(i) {
+    const t = prog.daily.tasks[i];
+    if (!t || t.claimed || t.p < t.n) return;
+    t.claimed = true; prog.stamps += t.rw; saveProg(); sfx("gold");
+    renderLobby();
+  }
+  function claimBonus() {
+    if (prog.daily.bonus || !prog.daily.tasks.every((t) => t.claimed)) return;
+    prog.daily.bonus = true; prog.stamps += DAILY_BONUS; saveProg(); sfx("levelup"); earn("busy");
+    renderLobby();
+  }
+  function renderDaily() {
+    const box = $("daily"); box.innerHTML = "";
+    prog.daily.tasks.forEach((t, i) => {
+      const row = mk("div", "task" + (t.claimed ? " claimed" : ""));
+      const left = mk("div", "tleft");
+      left.append(mk("b", "", TASKS[t.k].text(t)));
+      const bar = mk("div", "tbar"); const fill = mk("i"); fill.style.width = `${Math.round(100 * Math.min(1, t.p / t.n))}%`; bar.append(fill);
+      bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(t.n)); bar.setAttribute("aria-valuenow", String(Math.floor(t.p)));
+      const meta = mk("div", "tmeta");
+      meta.append(mk("span", "", `${Math.floor(t.p)} / ${t.n}`), mk("em", "", `+${t.rw} stamps`));
+      left.append(bar, meta);
+      const btn = mk("button", "task-claim", t.claimed ? "Claimed" : t.p >= t.n ? "Claim" : "Not done yet");
+      btn.type = "button"; btn.disabled = t.claimed || t.p < t.n;
+      btn.addEventListener("click", () => claimTask(i));
+      row.append(left, btn); box.append(row);
+    });
+    const all = prog.daily.tasks.every((t) => t.claimed);
+    const row = mk("div", "task bonus" + (prog.daily.bonus ? " claimed" : ""));
+    const left = mk("div", "tleft");
+    left.append(mk("b", "", "Daily bonus: claim all three tasks"));
+    const meta = mk("div", "tmeta"); meta.append(mk("em", "", `+${DAILY_BONUS} stamps`)); left.append(meta);
+    const btn = mk("button", "task-claim", prog.daily.bonus ? "Claimed" : all ? "Claim bonus" : "Locked");
+    btn.type = "button"; btn.disabled = prog.daily.bonus || !all;
+    btn.addEventListener("click", claimBonus);
+    row.append(left, btn); box.append(row);
+    const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const mins = Math.max(1, Math.round((next - now) / 60000));
+    $("dailyNote").textContent = `New tasks in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+  }
+
+  // ---------- Research ----------
+  function buyResearch(id) {
+    const R0 = RESEARCH.find((q) => q.id === id), L = resLv(id);
+    if (!R0 || L >= R0.max) return;
+    const cost = RES_COST[L];
+    if (prog.stamps < cost) { sfx("nope"); return; }
+    prog.stamps -= cost; prog.res[id] = L + 1; saveProg(); calcRB();
+    sfx("upgrade"); earn("lab");
+    renderLobby();
+  }
+  function renderResearch() {
+    const box = $("research"); box.innerHTML = "";
+    let total = 0, most = 0;
+    for (const q of RESEARCH) { total += resLv(q.id); most += q.max; }
+    $("resNote").textContent = `${total} of ${most} levels researched`;
+    RES_CATS.forEach((cn, ci) => {
+      const col = mk("div", "res-col"); col.append(mk("h4", "", cn));
+      for (const q of RESEARCH.filter((o) => o.cat === ci)) {
+        const L = resLv(q.id);
+        const node = mk("div", "res-node" + (L >= q.max ? " done" : ""));
+        const cv = document.createElement("canvas"); cv.width = 88; cv.height = 88;
+        const c2 = cv.getContext("2d"); c2.scale(2, 2);
+        if (q.art === "hero") drawHero(c2, "hoot", 22, 22, 0.68, 1, 0, 1);
+        else drawSticker(c2, q.art, 22, 23, 0.72, Math.max(1, Math.min(3, L - 1)), -0.06, 1);
+        const pips = mk("span", "pips");
+        for (let k = 0; k < q.max; k++) pips.append(mk("i", k < L ? "on" : ""));
+        pips.setAttribute("aria-label", `Level ${L} of ${q.max}`);
+        node.append(cv, mk("b", "", q.name), mk("span", "", L ? `Now: ${q.eff(L)}` : q.per), pips);
+        const btn = mk("button", "res-buy"); btn.type = "button";
+        if (L >= q.max) { btn.textContent = "Fully researched"; btn.disabled = true; }
+        else {
+          const cost = RES_COST[L];
+          btn.textContent = `Research level ${L + 1} · ${cost} stamps`;
+          btn.disabled = prog.stamps < cost;
+          btn.setAttribute("aria-label", `${q.name}: research level ${L + 1} for ${cost} stamps. ${q.per}`);
+          btn.addEventListener("click", () => buyResearch(q.id));
+        }
+        node.append(btn); col.append(node);
+      }
+      box.append(col);
+    });
+  }
+
+  // ---------- Lobby ----------
+  let lobbyOpen = false, lobbyTab = "play", lobbyMap = "notebook";
+  function renderDiffs() {
+    const box = $("diffs"); box.innerHTML = "";
+    if (settings.diff === "master" && !masterOpen()) settings.diff = "hard";
+    for (const k of Object.keys(DIFFS)) {
+      const d = DIFFS[k], locked = k === "master" && !masterOpen();
+      const b = mk("button", "diff-btn"); b.type = "button";
+      b.setAttribute("aria-pressed", String(settings.diff === k)); b.disabled = locked;
+      const nb = mk("b", "", d.name);
+      const dot = mk("i", "medal " + k + " on"); nb.prepend(dot);
+      b.append(nb, mk("span", "", locked ? "Win any page on Hard to unlock." : d.desc), mk("em", "", `Stamps ×${d.st}`));
+      b.addEventListener("click", () => { settings.diff = k; saveSettings(); renderDiffs(); updateGo(); });
+      box.append(b);
+    }
+  }
+  function updateGo() {
+    const m = MAPS[lobbyMap], d = DIFFS[settings.diff];
+    $("goNote").textContent = `${m.name} · ${d.name} · ${HEROES[settings.hero].name}`;
+  }
+  function renderLobby() {
+    if (!lobbyOpen) return;
+    ensureDaily();
+    $("lbStamps").textContent = String(prog.stamps);
+    for (const tb of document.querySelectorAll(".lb-tab")) tb.setAttribute("aria-selected", String(tb.dataset.tab === lobbyTab));
+    $("panePlay").hidden = lobbyTab !== "play"; $("paneResearch").hidden = lobbyTab !== "research"; $("paneDaily").hidden = lobbyTab !== "daily";
+    $("dailyDot").hidden = !dailyClaimable();
+    if (lobbyTab === "play") {
+      if (!MAPS[lobbyMap] || !isUnlocked(lobbyMap)) lobbyMap = "notebook";
+      $("lessonBox").hidden = prog.tut; $("replayTut").hidden = !prog.tut;
+      renderMaps($("startMaps"), "start"); renderDiffs(); renderHeroPicker($("startHeroes")); updateGo();
+    } else if (lobbyTab === "research") renderResearch();
+    else renderDaily();
+  }
+  function openLobby(tab) {
+    tutStop();
+    if (started) { started = false; reset(mapId); }
+    closeMenu();
+    $("overlay").hidden = true; $("endCard").hidden = true;
+    lobbyMap = mapId;
+    lobbyOpen = true; $("lobby").hidden = false;
+    if (typeof tab === "string") lobbyTab = tab;
+    renderLobby();
+    $("lobby").scrollTop = 0;
+  }
+  function closeLobby() { lobbyOpen = false; $("lobby").hidden = true; }
+  function startGame(id, d, lesson) {
+    diff = d;
+    closeLobby();
+    newGame(id);
+    if (lesson) tutStart();
+  }
+  for (const tb of document.querySelectorAll(".lb-tab")) tb.addEventListener("click", () => { ensureAudio(); lobbyTab = tb.dataset.tab; renderLobby(); });
+  $("playBtn").addEventListener("click", () => startGame(lobbyMap, settings.diff, false));
+  $("lessonBtn").addEventListener("click", () => startGame("notebook", "easy", true));
+  $("replayTut").addEventListener("click", () => startGame("notebook", "easy", true));
+  $("lbUpg").addEventListener("click", () => openMenu("secUB"));
+  $("lbBook").addEventListener("click", () => openMenu("secBook"));
+  $("lbSet").addEventListener("click", () => openMenu("secSettings"));
+  $("toLobbyBtn").addEventListener("click", () => {
+    const b = $("toLobbyBtn");
+    const inProgress = started && !over && (wave > 0 || towers.length > 0);
+    if (inProgress && !b.classList.contains("confirm")) { b.classList.add("confirm"); b.textContent = "Tap again to leave this game"; return; }
+    openLobby();
+  });
+  function winRun() {
+    const m = prog.medals[mapId] = prog.medals[mapId] || {};
+    const first = !m[diff];
+    m[diff] = 1;
+    addStamps(Math.round(25 * D().st) * (first ? 2 : 1));
+    if (diff === "hard") earn("hardwin");
+    if (diff === "master") { earn("hardwin"); earn("master"); }
+    daily("win");
+  }
+
+  // ---------- Guided first game ----------
+  const tut = { on: false, step: 0, pt: null };
+  const hasT = (type) => towers.some((t) => t.type === type);
+  const TUT = [
+    { text: "Welcome to your first lesson! Doodles walk along the pencil road. Stop them before they reach the end of the page.", next: true },
+    { text: "Tap the Gold Star on your sticker sheet below the page.", hi: "st-star", done: () => placing === "star" || hasT("star") },
+    { text: "Now tap the glowing circle beside the road to stick your star there. Stickers cost glitter.", spot: "place", done: () => hasT("star"), back: () => placing !== "star" ? 1 : -1 },
+    { text: "Nice! Press Start wave. Your star shoots every doodle in its range by itself.", hi: "waveBtn", wave: true, done: () => wave >= 1 },
+    { text: "Popped doodles give glitter. A doodle that gets through costs a life. Let the wave finish.", done: () => wave >= 1 && !waveActive },
+    { text: "Wave cleared! Add a Rainbow next to the road. Its blobs splash a whole group of doodles.", hi: "st-rainbow", gift: () => TYPES.rainbow.cost, done: () => hasT("rainbow") },
+    { text: "Tap one of your stickers on the page to open its upgrades.", spot: "tower", done: () => !!(selected && selected.type !== "hero") },
+    { text: "Every sticker has three upgrade paths. Buy any first upgrade.", hi: "upanel", gift: () => Math.min(...towers.filter((t) => t.type !== "hero").map((t) => tierCost(t.type, 1))), done: () => towers.some((t) => t.paths && t.type !== "hero" && t.paths.some((v) => v > 0)), back: () => !selected ? 6 : -1 },
+    { text: "Heroes level up by themselves and learn powers. Tap the hero on your sheet, then place it.", hi: "st-hero", gift: () => TYPES.hero.cost, done: () => !!heroTower() },
+    { text: "You're ready! Bosses come at waves 5, 10 and 15. Back in the lobby, research and daily tasks make you stronger. Good luck!", next: true, wave: true, last: true },
+  ];
+  function tutClearHi() { for (const el of document.querySelectorAll(".tut-hi")) el.classList.remove("tut-hi"); }
+  function tutGo(i) {
+    if (i >= TUT.length) { tutFinish(true); return; }
+    tut.step = i; tut.pt = null;
+    const s = TUT[i];
+    tutClearHi();
+    if (s.hi && $(s.hi)) $(s.hi).classList.add("tut-hi");
+    $("tutStep").textContent = `Lesson · step ${i + 1} of ${TUT.length}`;
+    $("tutText").textContent = s.text;
+    $("tutNext").hidden = !s.next;
+    $("tutNext").textContent = s.last ? "Finish lesson" : "Next";
+    $("tutSkip").hidden = !!s.last;
+    if (s.gift) {
+      const need = s.gift();
+      if (isFinite(need) && coins < need) { coins = need; say(W / 2, 92, "Your teacher slipped you some glitter", "#8a5d00", 2, 20); sfx("gold"); }
+    }
+    if (i) sfx("tink");
+  }
+  function tutStart() {
+    tut.on = true; $("tut").hidden = false;
+    tutGo(0);
+  }
+  function tutStop() { tut.on = false; tutClearHi(); $("tut").hidden = true; $("tutSpot").hidden = true; }
+  function tutFinish(done) {
+    tutStop();
+    if (done) {
+      const first = !prog.tut;
+      prog.tut = true; saveProg();
+      if (first) { addStamps(40); toast("Lesson complete! +40 stamps for research in the lobby."); }
+      earn("lesson");
+      if (settings.auto && !waveActive && wave < MAX_WAVE) autoT = 2.5;
+    }
+  }
+  $("tutNext").addEventListener("click", () => { ensureAudio(); tutGo(tut.step + 1); });
+  $("tutSkip").addEventListener("click", () => { prog.tut = true; saveProg(); tutFinish(false); });
+  function tutFindSpot() {
+    const P0 = paths[0];
+    if (!P0) return null;
+    for (let f = 0.2; f < 0.75; f += 0.025) for (const side of [1, -1]) for (const off of [62, 74, 54]) {
+      const q = posAt(P0.total * f, 0);
+      const x = q.x - Math.sin(q.a) * off * side, y = q.y + Math.cos(q.a) * off * side;
+      if (!canPlace(x, y, "star")) return { x, y };
+    }
+    return null;
+  }
+  function tutFrame() {
+    const spot = $("tutSpot");
+    if (!tut.on) { if (!spot.hidden) spot.hidden = true; return; }
+    const s = TUT[tut.step];
+    if (s.done && s.done()) { tutGo(tut.step + 1); return; }
+    if (s.back) { const b = s.back(); if (b >= 0) { tutGo(b); return; } }
+    const up = $("upanel");
+    $("tut").classList.toggle("side-left", !up.hidden && up.classList.contains("right"));
+    $("tut").classList.toggle("side-right", !up.hidden && up.classList.contains("left"));
+    let pt = null;
+    if (!menuOpen && !lobbyOpen && !over) {
+      if (s.spot === "tower") { const t = towers.find((o) => o.type !== "hero"); if (t) pt = { x: t.x, y: t.y }; }
+      else if (s.spot === "place" && placing === "star") {
+        if (!tut.pt || canPlace(tut.pt.x, tut.pt.y, "star")) tut.pt = tutFindSpot();
+        pt = tut.pt;
+      }
+    }
+    if (!pt) { if (!spot.hidden) spot.hidden = true; return; }
+    const rect = canvas.getBoundingClientRect();
+    let sx, sy;
+    if (use3D()) { const v = toScreen3(pt.x, pt.y, 0); sx = v.x; sy = v.y; }
+    else { sx = pt.x * rect.width / W; sy = pt.y * rect.height / H; }
+    spot.style.left = `${rect.left + sx}px`; spot.style.top = `${rect.top + sy}px`;
+    if (spot.hidden) spot.hidden = false;
+  }
+
+  function openMenu(sec) {
     menuOpen = true;
     placing = null;
-    renderMaps($("menuMaps"), "menu");
     renderHeroPicker($("menuHeroes")); updateHeroNote(); renderUBook();
     renderBook();
     syncSettingsUI();
+    $("secLobby").hidden = lobbyOpen; $("secHero").hidden = lobbyOpen;
+    const lb = $("toLobbyBtn"); lb.classList.remove("confirm"); lb.textContent = "Back to lobby";
     $("menu").hidden = false;
-    $("resumeBtn").textContent = started && !over ? "Resume" : "Close";
-    $("resumeBtn").focus();
+    $("resumeBtn").textContent = started && !over && !lobbyOpen ? "Resume" : "Close";
+    if (typeof sec === "string" && $(sec)) $(sec).scrollIntoView({ block: "start" });
+    else $("menu").querySelector(".card").scrollTop = 0;
+    $("resumeBtn").focus({ preventScroll: true });
   }
-  function closeMenu() { menuOpen = false; $("menu").hidden = true; }
+  function closeMenu() { menuOpen = false; $("menu").hidden = true; if (lobbyOpen) renderLobby(); }
   $("menuBtn").addEventListener("click", () => { ensureAudio(); openMenu(); });
   $("resumeBtn").addEventListener("click", closeMenu);
   $("menu").addEventListener("pointerdown", (e) => { if (e.target === $("menu")) closeMenu(); });
-  $("endMenuBtn").addEventListener("click", openMenu);
+  $("endMenuBtn").addEventListener("click", () => openLobby());
   $("againBtn").addEventListener("click", () => newGame(mapId));
 
   function newGame(id) {
     ensureAudio();
+    tutStop();
     reset(id);
     applyOrientation();
     resize();
     started = true;
     $("overlay").hidden = true;
-    $("startCard").hidden = false; $("endCard").hidden = true;
+    $("endCard").hidden = true;
     closeMenu();
     updateInfo(true);
   }
@@ -5775,18 +6323,20 @@
     placing = null; selected = null; autoT = 0;
     if (won) {
       $("endTitle").textContent = "Homework saved!";
-      $("endText").textContent = `Your stickers earned XP for the Upgrade book. You held off all ${MAX_WAVE} waves on the ${MAPS[mapId].name.toLowerCase()} with ${lives} ${lives === 1 ? "life" : "lives"} to spare.`;
+      $("endText").textContent = `You held off all ${MAX_WAVE} waves on the ${MAPS[mapId].name.toLowerCase()} (${D().name}) with ${lives} ${lives === 1 ? "life" : "lives"} to spare. You earned ${runStamps} stamps for research, and your stickers earned XP for the Upgrade book.`;
     } else {
       $("endTitle").textContent = "The doodles took over";
-      $("endText").textContent = `Your stickers still earned XP for the Upgrade book. Your homework is a scribbly mess. You made it to wave ${wave}. Best on this page: wave ${prog.best[mapId] || wave}.`;
+      $("endText").textContent = `Your homework is a scribbly mess. You made it to wave ${wave} on ${D().name}. Best on this page: wave ${prog.best[mapId] || wave}. You still earned ${runStamps} stamps for research, and your stickers earned XP.`;
     }
-    $("startCard").hidden = true; $("endCard").hidden = false;
+    tutStop();
+    $("endCard").hidden = false;
     $("overlay").hidden = false;
   }
 
   window.addEventListener("keydown", (e) => {
     const k = e.key;
     if (menuOpen) { if (k === "Escape" || k === "m" || k === "M") closeMenu(); return; }
+    if (lobbyOpen) return;
     if (k === "m" || k === "M") { openMenu(); return; }
     if (!started || over) return;
     if (paused) paused = false;
@@ -5820,7 +6370,7 @@
     setText("coins", String(coins));
     setText("wave", `${wave}/${MAX_WAVE}`);
     let label, dis = false;
-    if (!started) { label = "Pick a page to start"; dis = true; }
+    if (!started) { label = "Pick a page in the lobby"; dis = true; }
     else if (over) { label = "Game over"; dis = true; }
     else if (waveActive && queue.length) { label = `Wave ${wave} on the page…`; dis = true; }
     else if (waveActive && wave < MAX_WAVE) label = `Call wave ${wave + 1} early · +${earlyBonus()}`;
@@ -5862,11 +6412,13 @@
     hud();
     infoTimer -= dt;
     if (infoTimer <= 0) { updateInfo(false); infoTimer = 0.2; }
+    tutFrame();
     requestAnimationFrame(loop);
   }
 
   // ---------- Boot (keeps progress across live updates) ----------
   function start(data) {
+    if (data && DIFFS[data.diff]) diff = data.diff;
     reset(data && MAPS[data.mapId] ? data.mapId : "notebook");
     if (data && data.started && !data.over) {
       coins = data.coins ?? coins; lives = data.lives ?? lives;
@@ -5880,21 +6432,21 @@
       if (rh) { heroId = rh.hero; setHeroType(heroId); refreshHeroButton(); }
       started = true;
       $("overlay").hidden = true;
+      if (data.tutStep >= 0 && data.tutStep < TUT.length) { tut.on = true; $("tut").hidden = false; tutGo(data.tutStep); }
     }
-    renderMaps($("startMaps"), "start");
-    renderHeroPicker($("startHeroes"));
+    if (!started) openLobby();
     syncSettingsUI();
     new ResizeObserver(resize).observe(stage);
     window.addEventListener("resize", applyOrientation);
     applyOrientation();
     resize();
     apply3D();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderBg(); renderMaps($("startMaps"), "start"); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderBg(); renderLobby(); });
     updateInfo(true);
     requestAnimationFrame(loop);
   }
   window.claude?.hot?.snapshot?.(() => ({
-    started, over, mapId, portrait, coins, lives, wave, waveActive, cleared: [...cleared],
+    started, over, mapId, portrait, coins, lives, wave, waveActive, cleared: [...cleared], diff, tutStep: tut.on ? tut.step : -1,
     towers: towers.map(({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank }) => ({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank })),
   }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
