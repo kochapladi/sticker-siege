@@ -40,8 +40,16 @@
     --chrome: 260px;
     --display: "Bagel Fat One", "Arial Rounded MT Bold", "Helvetica Neue", system-ui, sans-serif;
     --hand: "Patrick Hand", "Marker Felt", "Comic Sans MS", system-ui, sans-serif;
+    --desk-pat: none;
     color-scheme: dark;
   }
+  /* Desk mats (bought in the shop). The attribute sits on <html> and on the little shop swatches. */
+  [data-desk="navy"] { --desk: #26324a; --desk-2: #314062; --desk-pat: none; }
+  [data-desk="wood"] { --desk: #4e3321; --desk-2: #6e4a30; --desk-pat: repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 2px, transparent 2px 41px), repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 13px); }
+  [data-desk="cork"] { --desk: #7a5432; --desk-2: #946a42; --desk-pat: radial-gradient(rgba(50,28,10,0.35) 1px, transparent 1.6px) 0 0 / 9px 9px, radial-gradient(rgba(255,230,190,0.18) 1px, transparent 1.6px) 4px 5px / 13px 13px; }
+  [data-desk="mint"] { --desk: #1d5f52; --desk-2: #2a7f6d; --desk-pat: linear-gradient(rgba(255,255,255,0.09) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(255,255,255,0.09) 1px, transparent 1px) 0 0 / 28px 28px; }
+  [data-desk="space"] { --desk: #110e2b; --desk-2: #2d1f62; --desk-pat: radial-gradient(#fff 1px, transparent 1.6px) 0 0 / 53px 53px, radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.6px) 21px 31px / 37px 37px, radial-gradient(rgba(255,210,120,0.6) 1.2px, transparent 1.8px) 9px 17px / 71px 71px; }
+  [data-desk="candy"] { --desk: #6c2750; --desk-2: #993a70; --desk-pat: repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 18px, transparent 18px 36px); }
   [hidden] { display: none !important; }
   html, body { background: var(--desk); color: var(--on-desk); touch-action: manipulation; }
   body {
@@ -50,7 +58,7 @@
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
-    background: radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk);
+    background: var(--desk-pat), radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk);
     min-height: 100%;
   }
   .app {
@@ -351,7 +359,7 @@
   /* Lobby */
   .lobby {
     position: fixed; inset: 0; z-index: 40; overflow: auto; -webkit-overflow-scrolling: touch;
-    background: radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk);
+    background: var(--desk-pat), radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk);
     padding-block: max(14px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -360,6 +368,34 @@
   .lobby-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
   .lobby-top .brand { font-size: clamp(32px, 6vw, 48px); }
   .chip.stamps b { color: #c0392b; }
+  .chip.gstars b { color: #b07a00; }
+  .wd-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wd-nav button { font: inherit; font-size: 16px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 4px 14px; min-height: 40px; color: var(--ink); cursor: pointer; }
+  .wd-nav button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .wd-body { display: grid; gap: 12px; }
+  .look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .look-card {
+    font: inherit; text-align: center; display: grid; justify-items: center; align-content: start; gap: 3px;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px; color: var(--graphite); cursor: pointer; min-width: 0;
+  }
+  .look-card canvas { width: 96px; height: 96px; }
+  .look-card canvas.wide { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 6px; }
+  .look-card .swatch { width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; background: var(--desk-pat), radial-gradient(circle at 20% 0%, var(--desk-2), transparent 60%), var(--desk); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); display: grid; place-items: center; }
+  .look-card .swatch i { width: 46%; aspect-ratio: 900 / 560; background: var(--paper); border-radius: 2px; box-shadow: 0 4px 8px rgba(0,0,0,0.4); }
+  .look-card b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 16px; line-height: 1.1; }
+  .look-card span { font-size: 14px; color: var(--muted); line-height: 1.2; }
+  .look-card em { font-style: normal; font-size: 14px; color: #2f8a4c; }
+  .look-card[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,183,41,0.35); background: #fffaf0; }
+  .look-card.locked { border-style: dashed; background: #f7f8fb; cursor: default; }
+  .look-card.locked canvas, .look-card.locked .swatch { opacity: 0.45; filter: grayscale(0.7); }
+  .look-card .buy { font: inherit; font-size: 15px; border: 0; border-radius: 8px; min-height: 36px; width: 100%; cursor: pointer; background: var(--gold); color: #3a2800; padding: 4px 8px; box-shadow: 0 2px 0 #a87400; margin-top: 4px; }
+  .look-card .buy.confirm { background: #2f8a4c; color: #fff; box-shadow: 0 2px 0 #1d5e31; }
+  .look-card .buy:disabled { background: #eceef3; color: var(--muted); box-shadow: none; cursor: default; }
+  .look-card:focus-visible, .wd-nav button:focus-visible, .look-card .buy:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .mastery { display: grid; gap: 4px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .mastery b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 17px; }
+  .shop-sec { display: grid; gap: 8px; }
+  .shop-sec h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
   .lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -12px; position: relative; z-index: 1; }
   .lb-tab {
     font-family: var(--display); font-size: 19px; color: var(--on-desk);
@@ -540,6 +576,7 @@
       <h1 class="brand">Sticker Siege</h1>
       <div class="stats">
         <span class="chip stamps" title="Stamps pay for research">Stamps <b id="lbStamps">0</b></span>
+        <span class="chip gstars" title="Glitter stars pay for the shop">Glitter stars <b id="lbStars">0</b></span>
         <button class="btn" id="lbUpg" type="button">Upgrade book</button>
         <button class="btn" id="lbBook" type="button">Sticker book</button>
         <button class="btn" id="lbSet" type="button">Settings</button>
@@ -549,10 +586,12 @@
       <button class="lb-tab" id="tabPlay" type="button" role="tab" data-tab="play">Play</button>
       <button class="lb-tab" id="tabResearch" type="button" role="tab" data-tab="research">Research</button>
       <button class="lb-tab" id="tabDaily" type="button" role="tab" data-tab="daily">Daily tasks<i class="dot" id="dailyDot" hidden></i></button>
+      <button class="lb-tab" id="tabWardrobe" type="button" role="tab" data-tab="wardrobe">Wardrobe</button>
+      <button class="lb-tab" id="tabShop" type="button" role="tab" data-tab="shop">Shop</button>
     </div>
     <section class="lb-pane" id="panePlay" role="tabpanel" aria-labelledby="tabPlay">
       <div class="lesson" id="lessonBox" hidden>
-        <div><b>New here? Start with a lesson</b><p>A short guided game on the notebook page shows you stickers, waves, upgrades and heroes. It pays 40 stamps.</p></div>
+        <div><b>New here? Start with a lesson</b><p>A short guided game on the notebook page shows you stickers, waves, upgrades and heroes. It pays 40 stamps and 3 glitter stars.</p></div>
         <button class="btn primary" id="lessonBtn" type="button">Start the lesson</button>
       </div>
       <h3>1. Pick a page <small>Dots show which difficulties you have won</small></h3>
@@ -576,6 +615,16 @@
       <h3>Daily tasks <small id="dailyNote"></small></h3>
       <p class="small">Three new tasks every day. Finish them in any game, then claim your stamps here.</p>
       <div class="daily" id="daily"></div>
+    </section>
+    <section class="lb-pane" id="paneWardrobe" role="tabpanel" aria-labelledby="tabWardrobe" hidden>
+      <h3>Wardrobe <small>Choose how your stickers, roads, heroes and desk look</small></h3>
+      <div class="wd-nav" id="wdNav"></div>
+      <div class="wd-body" id="wdBody"></div>
+    </section>
+    <section class="lb-pane" id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
+      <h3>Shop <small id="shopNote"></small></h3>
+      <p class="small">Spend glitter stars on hero costumes, desk mats and pop effects. You get glitter stars for every win (more on harder difficulties), for each new sticker in your sticker book, for the lesson and for the daily bonus.</p>
+      <div class="wd-body" id="shopBody"></div>
     </section>
   </div>
 </div>
@@ -1325,7 +1374,8 @@
 
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
-  const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false };
+  const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
+    mxp: {}, gstars: 0, owned: {}, hmax: {}, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
@@ -1338,10 +1388,84 @@
       prog.stamps = p.stamps || 0; Object.assign(prog.res, p.res || {}); Object.assign(prog.medals, p.medals || {});
       prog.daily = p.daily || null;
       prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
+      Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {});
+      if (p.look) { Object.assign(prog.look, p.look); prog.look.st = { ...(p.look.st || {}) }; prog.look.hero = { ...(p.look.hero || {}) }; }
+      prog.gstars = typeof p.gstars === "number" ? p.gstars : Object.keys(p.badges || {}).length;
+      if (p.mxp) Object.assign(prog.mxp, p.mxp);
+      else for (const ty in (p.txp || {})) {
+        // lifetime XP for older saves: what is left plus what was spent in the Upgrade book
+        let m = p.txp[ty] || 0;
+        const un = (p.unl && p.unl[ty]) || [2, 2, 2];
+        for (const tv of un) for (let k = 3; k <= tv; k++) m += XP_COST[k - 1];
+        prog.mxp[ty] = m;
+      }
     }
   } catch (e) {}
   const saveSettings = () => { try { localStorage.setItem("stickerSiegeSettings", JSON.stringify(settings)); } catch (e) {} };
   const saveProg = () => { try { localStorage.setItem("stickerSiegeProgress", JSON.stringify(prog)); } catch (e) {} };
+
+  // ---------- Cosmetics: sticker styles, roads, costumes, desks, pop effects ----------
+  const MASTERY = [500, 2000, 5000, 10000];
+  const masteryOf = (type) => MASTERY.filter((v) => (prog.mxp[type] || 0) >= v).length;
+  const ST_STYLES = [
+    { id: "classic", name: "Classic", m: 0, desc: "The sticker as it comes off the sheet" },
+    { id: "holo",    name: "Holo",    m: 1, desc: "Rainbow foil border and a shimmer" },
+    { id: "neon",    name: "Neon",    m: 2, desc: "Bright pink and cyan glow border" },
+    { id: "glitter", name: "Glitter", m: 3, desc: "Gold border sprinkled with glitter" },
+    { id: "galaxy",  name: "Galaxy",  m: 4, desc: "Deep purple border full of stars" },
+  ];
+  const stickerStyle = (type) => { const s = prog.look.st[type]; return s && masteryOf(type) >= (ST_STYLES.find((o) => o.id === s) || { m: 99 }).m ? s : "classic"; };
+  const ROAD_STYLES = [
+    { id: "pencil",  name: "Pencil",       need: 0,  desc: "Each page's own road" },
+    { id: "crayon",  name: "Crayon",       need: 1,  edge: "#f28c28", fill: "#fff3c4", hatch: "rgba(242,140,40,0.28)", dash: "rgba(232,72,85,0.6)", hatchW: 2 },
+    { id: "marker",  name: "Marker",       need: 3,  edge: "#1d1f2b", fill: "#ffffff", hatch: "rgba(0,0,0,0.05)", dash: "rgba(0,160,255,0.85)", edgeW: 8 },
+    { id: "washi",   name: "Washi tape",   need: 6,  edge: "#e98fb4", fill: "#fde4ee", hatch: "rgba(233,110,160,0.35)", dash: "rgba(255,255,255,0.95)", hatchW: 3.5 },
+    { id: "glitter", name: "Glitter glue", need: 10, edge: "#d9a521", fill: "#fff6d6", hatch: "rgba(217,165,33,0.3)", dash: "rgba(255,255,255,0.95)", dots: ["#f3c13a", "#ff9ec4", "#8fc1ff", "#ffffff"] },
+    { id: "rainbow", name: "Rainbow trail", need: 16, rainbow: true, fill: "#ffffff", hatch: "rgba(155,107,255,0.14)", dash: "rgba(155,107,255,0.55)" },
+  ];
+  const medalCount = () => Object.values(prog.medals).reduce((n, m) => n + Object.keys(m || {}).length, 0);
+  const roadStyle = () => { const r = ROAD_STYLES.find((o) => o.id === prog.look.road); return r && medalCount() >= r.need ? r : ROAD_STYLES[0]; };
+  const GOLD_RING = ["#fff3b0", "#f3c13a", "#e0a800", "#fff3b0", "#f3c13a", "#fff3b0"];
+  const COSTUMES = [
+    { id: "sp_party",  hero: "sparkle", name: "Party unicorn", hat: "party", bg: "#ffe6f2", price: 6 },
+    { id: "sp_wizard", hero: "sparkle", name: "Star wizard", hat: "wizard", bg: "#dfe4ff", ring: ["#3a3f9e", "#8fc1ff", "#ffe14d", "#3a3f9e", "#8fc1ff", "#3a3f9e"], price: 9 },
+    { id: "sp_champ",  hero: "sparkle", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+    { id: "rx_snow",   hero: "rex", name: "Snow day", hat: "beanie", bg: "#e8f4ff", price: 6 },
+    { id: "rx_viking", hero: "rex", name: "Viking rex", hat: "viking", bg: "#efe6d6", ring: ["#8b6a4a", "#c9ccd6", "#8b6a4a", "#c9ccd6", "#8b6a4a", "#c9ccd6"], price: 9 },
+    { id: "rx_champ",  hero: "rex", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+    { id: "ho_grad",   hero: "hoot", name: "Graduate", hat: "mortar", bg: "#eef0ff", price: 6 },
+    { id: "ho_top",    hero: "hoot", name: "Top hat", hat: "tophat", bg: "#f4eee6", ring: ["#2b2023", "#e0525b", "#2b2023", "#e0525b", "#2b2023", "#e0525b"], price: 9 },
+    { id: "ho_champ",  hero: "hoot", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+    { id: "pp_chef",   hero: "pip", name: "Island pirate", hat: "flower", bg: "#fff1d6", price: 6 },
+    { id: "pp_capt",   hero: "pip", name: "Fleet captain", bg: "#dcecff", ring: ["#24357f", "#f3c13a", "#24357f", "#f3c13a", "#24357f", "#f3c13a"], price: 9 },
+    { id: "pp_champ",  hero: "pip", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+    { id: "gz_flower", hero: "gizmo", name: "Flower power", hat: "flower", bg: "#eefbe8", price: 6 },
+    { id: "gz_dj",     hero: "gizmo", name: "DJ bot", hat: "phones", bg: "#e9e2ff", ring: ["#ff3fa4", "#3ff0ff", "#9b6bff", "#ff3fa4", "#3ff0ff", "#9b6bff"], price: 9 },
+    { id: "gz_champ",  hero: "gizmo", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+  ];
+  const costumeOwned = (o) => o.lvl10 ? (prog.hmax[o.hero] || 0) >= 10 : !!prog.owned[o.id];
+  const heroCostume = (id) => { const o = COSTUMES.find((q) => q.id === prog.look.hero[id]); return o && costumeOwned(o) ? o : null; };
+  const DESKS = [
+    { id: "navy",  name: "Navy mat", price: 0 },
+    { id: "wood",  name: "Wooden desk", price: 6 },
+    { id: "cork",  name: "Cork board", price: 6 },
+    { id: "mint",  name: "Cutting mat", price: 8 },
+    { id: "space", name: "Space mat", price: 10 },
+    { id: "candy", name: "Candy stripes", price: 10 },
+  ];
+  const POPS = [
+    { id: "ink",      name: "Ink splat", price: 0, desc: "Doodles burst into ink" },
+    { id: "confetti", name: "Confetti", price: 5, desc: "Rainbow paper confetti" },
+    { id: "hearts",   name: "Hearts", price: 6, desc: "A little puff of hearts" },
+    { id: "stars",    name: "Gold stars", price: 6, desc: "Shiny gold stars" },
+    { id: "bubbles",  name: "Bubbles", price: 8, desc: "Soap bubbles and a pop ring" },
+  ];
+  const ownedItem = (kind, it) => !it.price || !!prog.owned[kind + "_" + it.id];
+  function applyDesk() {
+    const d = DESKS.find((o) => o.id === prog.look.desk);
+    document.documentElement.setAttribute("data-desk", d && ownedItem("desk", d) ? d.id : "navy");
+  }
+  applyDesk();
 
   // ---------- Difficulty ----------
   const DIFFS = {
@@ -1390,7 +1514,7 @@
       if (el) el.textContent = TYPES[k].cost;
     }
   }
-  let runStamps = 0;
+  let runStamps = 0, runStars = 0;
   function addStamps(n) { prog.stamps += n; runStamps += n; saveProg(); }
   const isUnlocked = (id) => !MAPS[id].unlock || (prog.best[MAPS[id].unlock.map] || 0) >= MAPS[id].unlock.wave;
   const unlockedTier = (type, pi) => (prog.unl[type] || [2, 2, 2])[pi];
@@ -1424,7 +1548,7 @@
 
   function reset(id) {
     if (id) mapId = id;
-    calcRB(); applyPrices(); runStamps = 0;
+    calcRB(); applyPrices(); runStamps = 0; runStars = 0;
     cleared = new Set(); rockAsk = null;
     buildPaths();
     coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
@@ -1573,19 +1697,31 @@
     c.textAlign = "left"; c.textBaseline = "alphabetic";
   }
 
-  function drawRoad(c, sc = 1) {
-    const RC = ROADS[MAPS[mapId].style] || ROADS.plain;
+  function roadBase(c, list, RC) {
     c.lineJoin = "round"; c.lineCap = "round";
-    for (const P of paths) { tracePath(c, P.pts); c.strokeStyle = RC.edge; c.lineWidth = (ROAD + 4); c.stroke(); }
-    for (const P of paths) { tracePath(c, P.pts); c.strokeStyle = RC.fill; c.lineWidth = ROAD - 1; c.stroke(); }
+    if (RC.rainbow) RAINBOW.forEach((col, i) => { for (const pts of list) { tracePath(c, pts); c.strokeStyle = col; c.lineWidth = ROAD + 16 - i * 2.4; c.stroke(); } });
+    else for (const pts of list) { tracePath(c, pts); c.strokeStyle = RC.edge; c.lineWidth = ROAD + (RC.edgeW || 4); c.stroke(); }
+    for (const pts of list) { tracePath(c, pts); c.strokeStyle = RC.fill; c.lineWidth = ROAD - 1; c.stroke(); }
+  }
+  function drawRoad(c, sc = 1, rs) {
+    const RS = rs || roadStyle();
+    const RC = RS.id === "pencil" ? (ROADS[MAPS[mapId].style] || ROADS.plain) : RS;
+    roadBase(c, paths.map((P) => P.pts), RC);
     if (sc < 1) return;
     const r = rng(7);
-    c.strokeStyle = RC.hatch; c.lineWidth = 1;
+    c.strokeStyle = RC.hatch; c.lineWidth = RC.hatchW || 1;
     paths.forEach((P, pi) => {
       for (let d = 0; d < P.total; d += 4) {
         const p = posAt(d, pi);
         const ox = (r() - 0.5) * (ROAD - 10), oy = (r() - 0.5) * (ROAD - 10);
         c.beginPath(); c.moveTo(p.x + ox, p.y + oy); c.lineTo(p.x + ox + 6, p.y + oy - 6); c.stroke();
+      }
+    });
+    if (RC.dots) paths.forEach((P, pi) => {
+      for (let d = 0; d < P.total; d += 7) {
+        const p = posAt(d, pi);
+        c.fillStyle = RC.dots[Math.floor(r() * RC.dots.length)];
+        c.beginPath(); c.arc(p.x + (r() - 0.5) * (ROAD - 8), p.y + (r() - 0.5) * (ROAD - 8), 1 + r() * 1.6, 0, 7); c.fill();
       }
     });
     c.setLineDash([10, 12]); c.strokeStyle = RC.dash; c.lineWidth = 2;
@@ -2210,15 +2346,57 @@
   function boltPath(c) { c.beginPath(); BOLT.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); }
   function heartPath(c, sz) { c.beginPath(); c.moveTo(0, sz * 0.9); c.bezierCurveTo(-sz * 1.3, 0, -sz * 0.9, -sz * 1.1, 0, -sz * 0.45); c.bezierCurveTo(sz * 0.9, -sz * 1.1, sz * 1.3, 0, 0, sz * 0.9); c.closePath(); }
   const RIM = ["#ffffff", "#d3dbe8", "#f3cf55"];
-  function drawSticker(c, type, x, y, s, level, rot, lift, alpha = 1, sheen = 0) {
+  function styleBack(c, type, level, sty) {
+    silhouette(c, type, level);
+    if (sty === "holo") {
+      const g = c.createLinearGradient(-R, -R, R, R);
+      RAINBOW.forEach((col, i) => g.addColorStop(i / (RAINBOW.length - 1), col));
+      c.strokeStyle = g; c.lineWidth = 15; c.stroke();
+    } else if (sty === "neon") {
+      c.strokeStyle = "#ff3fa4"; c.lineWidth = 17; c.stroke();
+      c.strokeStyle = "#3ff0ff"; c.lineWidth = 12.5; c.stroke();
+    } else if (sty === "glitter") {
+      c.strokeStyle = "#e0a800"; c.lineWidth = 16; c.stroke();
+      c.strokeStyle = "#ffe27a"; c.lineWidth = 12.5; c.stroke();
+    } else if (sty === "galaxy") {
+      c.strokeStyle = "#2a1b5c"; c.lineWidth = 16; c.stroke();
+    }
+  }
+  function styleFront(c, type, level, sty) {
+    if (sty === "holo") {
+      c.save(); silhouette(c, type, level); c.clip();
+      const off = ((performance.now() / 2600) % 1) * R * 4 - R * 2;
+      const g = c.createLinearGradient(off - R, -R, off + R, R);
+      ["rgba(255,90,95,0)", "rgba(255,225,77,0.28)", "rgba(91,215,122,0.28)", "rgba(74,168,255,0.28)", "rgba(155,107,255,0)"].forEach((col, i) => g.addColorStop(i / 4, col));
+      c.fillStyle = g; c.fillRect(-R * 2, -R * 2, R * 4, R * 4); c.restore();
+    } else if (sty === "glitter") {
+      silhouette(c, type, level);
+      c.save(); c.setLineDash([0.1, 6.5]); c.lineCap = "round";
+      c.strokeStyle = "#e0a800"; c.lineWidth = 3; c.stroke();
+      c.lineDashOffset = 3.2; c.strokeStyle = "#ff8fc0"; c.lineWidth = 2.2; c.stroke();
+      c.restore();
+    } else if (sty === "galaxy") {
+      c.save(); silhouette(c, type, level); c.clip();
+      c.fillStyle = "rgba(90,50,190,0.16)"; c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+      const tw = performance.now() / 700;
+      [[-14, -12], [12, -16], [16, 8], [-10, 14], [2, -2], [-18, 2]].forEach(([sx, sy], i) => {
+        c.fillStyle = `rgba(255,255,255,${0.55 + 0.4 * Math.sin(tw + i * 1.7)})`;
+        c.beginPath(); c.arc(sx, sy, i % 2 ? 1.1 : 1.6, 0, 7); c.fill();
+      });
+      c.restore();
+    }
+  }
+  function drawSticker(c, type, x, y, s, level, rot, lift, alpha = 1, sheen = 0, style) {
+    const sty = style || (TYPES[type] && type !== "hero" ? stickerStyle(type) : "classic");
     c.save();
     c.globalAlpha = alpha;
     c.translate(x, y); c.rotate(rot); c.scale(s, s);
     c.lineJoin = "round";
     c.save(); c.translate(lift * 0.5, 1.5 + lift);
     silhouette(c, type, level); c.fillStyle = `rgba(30,32,48,${0.22 + lift * 0.015})`;
-    c.strokeStyle = c.fillStyle; c.lineWidth = 9; c.stroke(); c.fill();
+    c.strokeStyle = c.fillStyle; c.lineWidth = sty === "classic" ? 9 : 17; c.stroke(); c.fill();
     c.restore();
+    if (sty !== "classic") styleBack(c, type, level, sty);
     silhouette(c, type, level);
     c.fillStyle = RIM[level - 1]; c.strokeStyle = RIM[level - 1]; c.lineWidth = 8; c.stroke(); c.fill();
     if (level > 1) {
@@ -2226,6 +2404,7 @@
       c.setLineDash([3, 7]); c.stroke(); c.restore();
     }
     art(c, type, level);
+    if (sty !== "classic") styleFront(c, type, level, sty);
     if (sheen > 0) {
       c.save();
       silhouette(c, type, level); c.clip();
@@ -2248,8 +2427,66 @@
   // ---------- Hero art ----------
   const HERO_BG = { sparkle: "#f4e8ff", rex: "#e3f7e1", hoot: "#fff1dc", pip: "#e2f1ff", gizmo: "#e6edf5" };
   const HERO_GLOW = { sparkle: "255,158,196", rex: "120,200,90", hoot: "255,190,90", pip: "120,170,255", gizmo: "90,220,230" };
-  function drawHero(c, id, x, y, s, L, rot, lift, alpha = 1) {
+  function drawHat(c, hat, RR) {
+    c.save(); c.lineJoin = "round"; c.lineCap = "round";
+    if (hat === "phones") {
+      c.strokeStyle = "#2b2b3a"; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, RR + 5, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+      for (const sx of [-1, 1]) { c.fillStyle = "#ff3fa4"; c.strokeStyle = "#2b2b3a"; c.lineWidth = 2; c.beginPath(); c.ellipse(sx * (RR + 3), -4, 5.5, 8, 0, 0, 7); c.fill(); c.stroke(); }
+      c.restore(); return;
+    }
+    if (hat === "flower") {
+      [-2.3, -1.9, -1.57, -1.25, -0.85].forEach((a, i) => {
+        const fx0 = Math.cos(a) * (RR + 1), fy0 = Math.sin(a) * (RR + 1);
+        const col = ["#ff8fc0", "#ffd23f", "#8fc1ff", "#ff8fc0", "#c89bff"][i];
+        c.fillStyle = col; for (let k = 0; k < 5; k++) { const b = k * 1.2566; c.beginPath(); c.arc(fx0 + Math.cos(b) * 3.2, fy0 + Math.sin(b) * 3.2, 2.8, 0, 7); c.fill(); }
+        c.fillStyle = "#fff6c8"; c.beginPath(); c.arc(fx0, fy0, 2, 0, 7); c.fill();
+      });
+      c.restore(); return;
+    }
+    c.translate(-3, -RR + 3); c.rotate(-0.22);
+    c.strokeStyle = "rgba(30,32,48,0.55)"; c.lineWidth = 1.5;
+    if (hat === "party") {
+      c.fillStyle = "#4aa8ff"; c.beginPath(); c.moveTo(-10, 0); c.lineTo(0, -24); c.lineTo(10, 0); c.closePath(); c.fill(); c.stroke();
+      c.save(); c.clip(); c.fillStyle = "#ffe14d"; for (let k = -24; k < 4; k += 7) c.fillRect(-12, k, 24, 3); c.restore();
+      c.fillStyle = "#ff5a8a"; c.beginPath(); c.arc(0, -25, 3.6, 0, 7); c.fill();
+    } else if (hat === "crown") {
+      c.fillStyle = "#f3c13a"; c.beginPath(); c.moveTo(-12, 0); c.lineTo(-12, -12); c.lineTo(-6, -6); c.lineTo(0, -15); c.lineTo(6, -6); c.lineTo(12, -12); c.lineTo(12, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#e0525b"; c.beginPath(); c.arc(0, -4, 2.4, 0, 7); c.fill();
+      c.fillStyle = "#4aa8ff"; c.beginPath(); c.arc(-7, -3.5, 1.8, 0, 7); c.arc(7, -3.5, 1.8, 0, 7); c.fill();
+    } else if (hat === "wizard") {
+      c.fillStyle = "#3a3f9e"; c.beginPath(); c.ellipse(0, 0, 15, 4, 0, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-9, -1); c.quadraticCurveTo(-2, -20, 7, -27); c.quadraticCurveTo(4, -14, 9, -1); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#ffe14d"; c.save(); c.translate(1, -11); starPath(c, 3.4, 0.45); c.fill(); c.restore();
+      c.beginPath(); c.arc(5, -19, 1.2, 0, 7); c.fill();
+    } else if (hat === "viking") {
+      c.fillStyle = "#f4ead2"; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 9, -5); c.quadraticCurveTo(sx * 19, -9, sx * 17, -22); c.quadraticCurveTo(sx * 13, -12, sx * 6, -10); c.closePath(); c.fill(); c.stroke(); }
+      c.fillStyle = "#9aa3b5"; c.beginPath(); c.arc(0, 0, 11, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#8b6a4a"; c.fillRect(-12, -2, 24, 4);
+    } else if (hat === "beanie") {
+      c.fillStyle = "#e0525b"; c.beginPath(); c.arc(0, -1, 11, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = "#fff"; c.fillRect(-12, -3, 24, 5); c.strokeRect(-12, -3, 24, 5);
+      c.beginPath(); c.arc(0, -13, 4, 0, 7); c.fill(); c.stroke();
+    } else if (hat === "mortar") {
+      c.fillStyle = "#24253a"; c.fillRect(-7, -7, 14, 7);
+      c.beginPath(); c.moveTo(-15, -8); c.lineTo(0, -13); c.lineTo(15, -8); c.lineTo(0, -3); c.closePath(); c.fill();
+      c.strokeStyle = "#f3c13a"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -8); c.lineTo(11, -6); c.lineTo(12, 3); c.stroke();
+      c.fillStyle = "#f3c13a"; c.beginPath(); c.arc(12, 4, 2, 0, 7); c.fill();
+    } else if (hat === "tophat") {
+      c.fillStyle = "#2b2023"; c.beginPath(); c.ellipse(0, 0, 14, 3.6, 0, 0, 7); c.fill();
+      c.fillRect(-8, -20, 16, 20); c.fillStyle = "#e0525b"; c.fillRect(-8, -6, 16, 3.5);
+    } else if (hat === "tricorn") {
+      c.fillStyle = "#24357f"; c.beginPath(); c.moveTo(-16, 0); c.quadraticCurveTo(-8, -6, -9, -15); c.quadraticCurveTo(0, -10, 9, -15); c.quadraticCurveTo(8, -6, 16, 0); c.quadraticCurveTo(0, -4, -16, 0); c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "#f3c13a"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-14, -1.5); c.quadraticCurveTo(0, -5.5, 14, -1.5); c.stroke();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -8, 2.4, 0, 7); c.fill();
+    } else if (hat === "chef") {
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(-6, -12, 6, 0, 7); c.arc(0, -16, 7, 0, 7); c.arc(6, -12, 6, 0, 7); c.fill(); c.stroke();
+      c.fillRect(-9, -9, 18, 9); c.strokeRect(-9, -9, 18, 9);
+    }
+    c.restore();
+  }
+  function drawHero(c, id, x, y, s, L, rot, lift, alpha = 1, cosId) {
     const now = performance.now() / 1000, RR = R * 1.1;
+    const cos = cosId === "none" ? null : cosId ? COSTUMES.find((o) => o.id === cosId) : heroCostume(id);
     c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(rot); c.scale(s, s);
     if (L >= 8) {
       c.save(); c.rotate(now * 0.5);
@@ -2260,16 +2497,17 @@
     c.fillStyle = `rgba(30,32,48,${0.22 + lift * 0.015})`; c.beginPath(); c.arc(lift * 0.5, 1.5 + lift, RR + 4.5, 0, 7); c.fill();
     c.save(); c.rotate(now * 0.9);
     const hg = c.createLinearGradient(-RR, -RR, RR, RR);
-    ["#ff9ec4", "#ffe14d", "#7fe0b0", "#8fc1ff", "#c89bff", "#ff9ec4"].forEach((col, i) => hg.addColorStop(i / 5, col));
+    ((cos && cos.ring) || ["#ff9ec4", "#ffe14d", "#7fe0b0", "#8fc1ff", "#c89bff", "#ff9ec4"]).forEach((col, i) => hg.addColorStop(i / 5, col));
     c.fillStyle = hg; c.beginPath(); c.arc(0, 0, RR + 4.5, 0, 7); c.fill();
     c.restore();
     c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, RR + 1.5, 0, 7); c.fill();
     c.save(); c.beginPath(); c.arc(0, 0, RR, 0, 7);
     if (L >= 10) { const gg = c.createRadialGradient(-6, -8, 2, 0, 0, RR); gg.addColorStop(0, "#fff6c8"); gg.addColorStop(1, "#f3c13a"); c.fillStyle = gg; }
-    else c.fillStyle = HERO_BG[id];
+    else c.fillStyle = (cos && cos.bg) || HERO_BG[id];
     c.fill(); c.clip();
     heroArt(c, id, L, now);
     c.restore();
+    if (cos && cos.hat) drawHat(c, cos.hat, RR);
     if (L >= 10) {
       c.save(); c.translate(RR * 0.78, -RR * 0.78); c.rotate(now * 1.6); c.fillStyle = "#fff"; c.beginPath();
       for (let i = 0; i < 8; i++) { const rr = i % 2 ? 2 : 7, a = i * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -2753,6 +2991,16 @@
       fx({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.6 + Math.random() * 0.3, max: 0.9, size: 3 + Math.random() * 3, color: cols[i % cols.length], shape, rot: Math.random() * 6 });
     }
   }
+  function popFx(x, y, boss, cols) {
+    const n = boss ? 40 : 12, sp = boss ? 240 : 150;
+    switch (prog.look.fx) {
+      case "confetti": burst(x, y, n + 4, RAINBOW, sp * 1.1, "confetti"); break;
+      case "hearts": burst(x, y, Math.ceil(n * 0.7), ["#ff5a8a", "#ff9ec4", "#e0525b"], sp * 0.8, "heart"); break;
+      case "stars": burst(x, y, Math.ceil(n * 0.6), ["#ffd23f", "#f3c13a", "#fff3b0"], sp, "bigstar"); break;
+      case "bubbles": burst(x, y, n, ["#bfe6ff", "#8fc1ff", "#ffffff"], sp * 0.7, "dot"); ring(x, y, 4, boss ? 90 : 30, "rgba(143,193,255,", 0.4, 2); break;
+      default: burst(x, y, n, cols, sp);
+    }
+  }
   function flash(x, y, r, col, life = 0.15) { fx({ flash: true, x, y, r, color: col, life, max: life }); }
   function ring(x, y, r0, r1, col, life = 0.35, width = 3) { fx({ ring: true, x, y, r0, r1, color: col, life, max: life, width }); }
   function sparksToward(x, y, a, n, cols, spd) {
@@ -3070,7 +3318,7 @@
       const boss = !!def0.boss;
       daily("pop"); daily("glitter", rw); if (boss) daily("boss");
       const cols = e.col ? [e.col, "#ffffff", e.col] : KILL_COLS[e.kind] || ["#24357f", "#4a5bc0", "#ffffff"];
-      burst(e.x, e.y, boss ? 40 : 12, cols, boss ? 240 : 150);
+      popFx(e.x, e.y, boss, cols);
       burst(e.x, e.y, boss ? 14 : 5, ["#ffd23f", "#ffe9a0"], 130, "spark");
       flash(e.x, e.y, boss ? 70 : 24, "rgba(255,236,150,", 0.18);
       ring(e.x, e.y, 4, boss ? 100 : 36, e.kind === "plane" ? "rgba(120,125,140," : "rgba(36,53,127,", 0.35, boss ? 6 : 3);
@@ -3162,7 +3410,10 @@
     word(h.x, h.y - 80, h.hlvl === 10 ? "LEGEND!" : "LEVEL UP!", "#e0a800", true);
     sfx("levelup");
     for (const ab of hd.abilities) if (ab.lvl === h.hlvl) toast(`${hd.name} learned ${ab.name}! Its button is beside the sticker sheet.`);
-    if (h.hlvl === 10) earn("legend");
+    if (h.hlvl === 10) {
+      earn("legend");
+      if ((prog.hmax[h.hero] || 0) < 10) { prog.hmax[h.hero] = 10; saveProg(); toast(`${hd.name}'s Champion costume is now in your Wardrobe`); }
+    }
     updateInfo(true);
   }
   function heroArrive(h) {
@@ -3914,7 +4165,13 @@
     }
     const gained = {};
     for (const t of towers) if (t.type !== "hero") gained[t.type] = (gained[t.type] || 0) + Math.round(stickerXP() * (1 + RB.xp));
-    for (const ty in gained) prog.txp[ty] = (prog.txp[ty] || 0) + gained[ty];
+    for (const ty in gained) {
+      prog.txp[ty] = (prog.txp[ty] || 0) + gained[ty];
+      const before = masteryOf(ty);
+      prog.mxp[ty] = (prog.mxp[ty] || 0) + gained[ty];
+      const after = masteryOf(ty);
+      if (after > before) toast(`${TYPES[ty].name} mastery ${after}! The ${ST_STYLES[after].name} style is in your Wardrobe.`);
+    }
     saveProg();
     const shown = new Set();
     for (const t of towers) if (t.type !== "hero" && !shown.has(t.type)) { shown.add(t.type); say(t.x, t.y + 34, `+${gained[t.type]} XP`, "#7a3fc0", 1.4, 15); }
@@ -5021,7 +5278,7 @@
     G3.tex.set(key, o);
     return o;
   }
-  const towerTex = (type, level) => texFrom(`t|${type}|${level}`, 42, 3, (c, h) => drawSticker(c, type, h, h, 1, level, 0, 0, 1, 0));
+  const towerTex = (type, level) => { const sty = stickerStyle(type); return texFrom(`t|${type}|${level}|${sty}`, 42, 3, (c, h) => drawSticker(c, type, h, h, 1, level, 0, 0, 1, 0, sty)); };
   const dropTex = (big) => texFrom(`d|${big}`, 20, 3, (c, h) => drawDrop(c, { x: h, y: h, t: 1, fly: 0.5, life: 99, autoT: 1, seed: 0, big }, 0));
   const enemyVariants = {};
   function enemyTex(e, frame) {
@@ -5239,7 +5496,7 @@
       const sq = 1 + Math.sin(kick * 9) * 0.08 * kick;
       const tint = tw.stun > 0 ? [0.62, 0.64, 0.7] : tw.glue > 0 ? [0.96, 0.98, 0.84] : [1, 1, 1];
       if (tw.type === "hero") {
-        const key = `${tw.hero}|${tw.hlvl}|${Math.floor(t * 20)}`;
+        const key = `${tw.hero}|${tw.hlvl}|${Math.floor(t * 20)}|${prog.look.hero[tw.hero] || ""}`;
         if (G3.heroKey !== key) {
           G3.heroKey = key;
           const half = 48, S = 3, cv = G3.heroCv;
@@ -5422,7 +5679,7 @@
     // ghost sticker while placing
     if (placing && hover.inside && started && !over) {
       const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
-      const tex = placing === "hero" ? texFrom(`h|${heroId}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
+      const tex = placing === "hero" ? texFrom(`h|${heroId}|${prog.look.hero[heroId] || ""}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
       standee({ x: hover.x, y: hover.y, tex, mid: R * 1.12, lift: 10 + Math.sin(t * 5) * 2, opacity: ok ? 0.9 : 0.45, tint: ok ? [1, 1, 1] : [1, 0.6, 0.6], back: false });
     }
 
@@ -5996,7 +6253,8 @@
     if (!bd) return;
     prog.badges[id] = Date.now();
     saveProg();
-    toast(`Sticker earned: ${bd.name}`);
+    prog.gstars += 1; saveProg();
+    toast(`Sticker earned: ${bd.name} (+1 glitter star)`);
     sfx("badge");
     if (menuOpen) renderBook();
   }
@@ -6049,7 +6307,7 @@
   }
   function claimBonus() {
     if (prog.daily.bonus || !prog.daily.tasks.every((t) => t.claimed)) return;
-    prog.daily.bonus = true; prog.stamps += DAILY_BONUS; saveProg(); sfx("levelup"); earn("busy");
+    prog.daily.bonus = true; prog.stamps += DAILY_BONUS; prog.gstars += 2; saveProg(); sfx("levelup"); earn("busy");
     renderLobby();
   }
   function renderDaily() {
@@ -6072,7 +6330,7 @@
     const row = mk("div", "task bonus" + (prog.daily.bonus ? " claimed" : ""));
     const left = mk("div", "tleft");
     left.append(mk("b", "", "Daily bonus: claim all three tasks"));
-    const meta = mk("div", "tmeta"); meta.append(mk("em", "", `+${DAILY_BONUS} stamps`)); left.append(meta);
+    const meta = mk("div", "tmeta"); meta.append(mk("em", "", `+${DAILY_BONUS} stamps and 2 glitter stars`)); left.append(meta);
     const btn = mk("button", "task-claim", prog.daily.bonus ? "Claimed" : all ? "Claim bonus" : "Locked");
     btn.type = "button"; btn.disabled = prog.daily.bonus || !all;
     btn.addEventListener("click", claimBonus);
@@ -6125,6 +6383,165 @@
     });
   }
 
+  // ---------- Wardrobe & shop ----------
+  let wdTab = "stickers", wdType = "star", wdHero = "sparkle";
+  const shopAsk = { id: null, t: 0 };
+  function lookCard(opts) {
+    const b = mk("button", "look-card" + (opts.locked ? " locked" : "")); b.type = "button";
+    if (!opts.locked) b.setAttribute("aria-pressed", String(!!opts.on));
+    b.append(opts.vis, mk("b", "", opts.name));
+    if (opts.sub) b.append(mk("span", "", opts.sub));
+    if (opts.on) b.append(mk("em", "", "Wearing"));
+    if (opts.locked) b.setAttribute("aria-disabled", "true");
+    b.addEventListener("click", () => { if (!opts.locked && opts.pick) { ensureAudio(); opts.pick(); sfx("place"); renderLobby(); } });
+    return b;
+  }
+  function cvs(w, h, cls) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; if (cls) cv.className = cls; return cv; }
+  function stickerVis(type, sty) { const cv = cvs(192, 192); const c = cv.getContext("2d"); c.scale(4, 4); drawSticker(c, type, 24, 25, 0.82, 1, -0.06, 2, 1, 0, sty); return cv; }
+  function heroVis(id, cos) { const cv = cvs(192, 192); const c = cv.getContext("2d"); c.scale(4, 4); drawHero(c, id, 24, 27, 0.72, 1, 0, 2, 1, cos || "none"); return cv; }
+  function roadVis(rs) {
+    const cv = cvs(320, 200, "wide"); const c = cv.getContext("2d");
+    c.setTransform(320 / 300, 0, 0, 200 / 188, 0, 0);
+    c.fillStyle = "#fdfcf7"; c.fillRect(0, 0, 300, 188);
+    c.strokeStyle = "#dce8f5"; c.lineWidth = 1; for (let y = 20; y < 188; y += 18) { c.beginPath(); c.moveTo(0, y); c.lineTo(300, y); c.stroke(); }
+    const pts = [[-20, 60], [110, 60], [110, 130], [200, 130], [200, 60], [320, 60]];
+    const RC = rs.id === "pencil" ? ROADS.plain : rs;
+    roadBase(c, [pts], RC);
+    if (RC.dots) { const r = rng(3); for (let i = 0; i < 70; i++) { const s = makePath(pts), d = r() * s.total; let q = s.segs.find((g) => d <= g.start + g.len) || s.segs[0]; const f = (d - q.start) / q.len; c.fillStyle = RC.dots[i % RC.dots.length]; c.beginPath(); c.arc(q.ax + (q.bx - q.ax) * f + (r() - 0.5) * 34, q.ay + (q.by - q.ay) * f + (r() - 0.5) * 34, 1.6, 0, 7); c.fill(); } }
+    c.setLineDash([10, 12]); c.strokeStyle = RC.dash; c.lineWidth = 2; tracePath(c, pts); c.stroke(); c.setLineDash([]);
+    return cv;
+  }
+  function popVis(id) {
+    const cv = cvs(192, 192); const c = cv.getContext("2d"); c.scale(4, 4); c.translate(24, 24);
+    const r = rng(11);
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * Math.PI * 2 + r() * 0.4, d = 8 + r() * 11;
+      c.save(); c.translate(Math.cos(a) * d, Math.sin(a) * d); c.rotate(r() * 6);
+      if (id === "confetti") { c.fillStyle = RAINBOW[i % 6]; c.fillRect(-3, -2, 6, 4); }
+      else if (id === "hearts") { c.fillStyle = ["#ff5a8a", "#ff9ec4", "#e0525b"][i % 3]; heartPath(c, 3.6); c.fill(); }
+      else if (id === "stars") { c.fillStyle = "#ffd23f"; starPath(c, 4.2, 0.45); c.fill(); c.strokeStyle = "#b07a00"; c.lineWidth = 0.8; c.stroke(); }
+      else if (id === "bubbles") { c.fillStyle = "rgba(191,230,255,0.7)"; c.strokeStyle = "#5aa6e0"; c.lineWidth = 0.8; c.beginPath(); c.arc(0, 0, 2 + r() * 2.5, 0, 7); c.fill(); c.stroke(); }
+      else { c.fillStyle = ["#24357f", "#4a5bc0"][i % 2]; c.beginPath(); c.arc(0, 0, 2 + r() * 2.5, 0, 7); c.fill(); }
+      c.restore();
+    }
+    if (id === "bubbles") { c.strokeStyle = "rgba(143,193,255,0.8)"; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.stroke(); }
+    return cv;
+  }
+  function deskVis(id) { const sw = mk("div", "swatch"); sw.setAttribute("data-desk", id); sw.append(mk("i")); return sw; }
+  function redrawSheet() {
+    for (const type of ORDER) {
+      const cv = buttons[type] && buttons[type].querySelector("canvas");
+      if (!cv) continue;
+      const c2 = cv.getContext("2d"); c2.setTransform(2, 0, 0, 2, 0, 0); c2.clearRect(0, 0, 56, 56);
+      drawSticker(c2, type, 28, 29, 0.92, 1, -0.06, 2);
+    }
+    refreshHeroButton();
+  }
+  function heroPickRow(onPick) {
+    const row = mk("div", "ub-tabs");
+    for (const id of Object.keys(HEROES)) {
+      const tb = mk("button", "ub-tab"); tb.type = "button"; tb.setAttribute("aria-pressed", String(id === wdHero));
+      const cv = cvs(56, 56); const c = cv.getContext("2d"); c.scale(2, 2); drawHero(c, id, 14, 14, 0.42, 1, 0, 1);
+      tb.append(cv, mk("span", "", HEROES[id].name));
+      tb.addEventListener("click", () => { wdHero = id; onPick(); });
+      row.append(tb);
+    }
+    return row;
+  }
+  function renderWardrobe() {
+    const nav = $("wdNav"); nav.innerHTML = "";
+    for (const [k, label] of [["stickers", "Sticker styles"], ["roads", "Roads"], ["heroes", "Hero costumes"], ["desk", "Desk"], ["fx", "Pop effects"]]) {
+      const b = mk("button", "", label); b.type = "button"; b.setAttribute("aria-pressed", String(wdTab === k));
+      b.addEventListener("click", () => { wdTab = k; renderWardrobe(); });
+      nav.append(b);
+    }
+    const body = $("wdBody"); body.innerHTML = "";
+    const grid = mk("div", "look-grid");
+    if (wdTab === "stickers") {
+      const row = mk("div", "ub-tabs");
+      for (const type of ORDER) {
+        const tb = mk("button", "ub-tab"); tb.type = "button"; tb.setAttribute("aria-pressed", String(type === wdType));
+        const cv = cvs(56, 56); const c = cv.getContext("2d"); c.scale(2, 2); drawSticker(c, type, 14, 15, 0.45, 1, -0.06, 1);
+        tb.append(cv, mk("span", "", TYPES[type].name));
+        tb.addEventListener("click", () => { wdType = type; renderWardrobe(); });
+        row.append(tb);
+      }
+      const ml = masteryOf(wdType), xp = Math.floor(prog.mxp[wdType] || 0), next = MASTERY[ml];
+      const box = mk("div", "mastery");
+      box.append(mk("b", "", `${TYPES[wdType].name} mastery ${ml} of ${MASTERY.length}`));
+      box.append(mk("span", "small", next ? `${xp} of ${next} lifetime XP for the next style. Every wave this sticker spends on the page adds XP, even XP you later spend in the Upgrade book.` : `${xp} lifetime XP. Every style is yours.`));
+      const bar = mk("div", "tbar"); const f = mk("i"); f.style.width = `${next ? Math.round(100 * (xp - (MASTERY[ml - 1] || 0)) / (next - (MASTERY[ml - 1] || 0))) : 100}%`; bar.append(f); box.append(bar);
+      body.append(row, box);
+      const cur = stickerStyle(wdType);
+      for (const s of ST_STYLES) {
+        const locked = ml < s.m;
+        grid.append(lookCard({ vis: stickerVis(wdType, s.id), name: s.name, sub: locked ? `Mastery ${s.m}: ${MASTERY[s.m - 1]} XP` : s.desc, on: cur === s.id, locked,
+          pick: () => { prog.look.st[wdType] = s.id; saveProg(); redrawSheet(); } }));
+      }
+    } else if (wdTab === "roads") {
+      const mc = medalCount();
+      body.append(mk("p", "small", `You have ${mc} map ${mc === 1 ? "medal" : "medals"}. Win a page on a difficulty to earn its medal; each page has four (Easy, Normal, Hard, Sticker master).`));
+      const cur = roadStyle().id;
+      for (const s of ROAD_STYLES) {
+        const locked = mc < s.need;
+        grid.append(lookCard({ vis: roadVis(s), name: s.name, sub: locked ? `Needs ${s.need} map ${s.need === 1 ? "medal" : "medals"}` : s.desc || `Unlocked with ${s.need} ${s.need === 1 ? "medal" : "medals"}`, on: cur === s.id, locked,
+          pick: () => { prog.look.road = s.id; saveProg(); renderBg(); } }));
+      }
+    } else if (wdTab === "heroes") {
+      body.append(heroPickRow(renderWardrobe));
+      const cur = heroCostume(wdHero);
+      grid.append(lookCard({ vis: heroVis(wdHero), name: "No costume", sub: HEROES[wdHero].name, on: !cur, pick: () => { delete prog.look.hero[wdHero]; saveProg(); redrawSheet(); } }));
+      for (const o of COSTUMES.filter((q) => q.hero === wdHero)) {
+        const own = costumeOwned(o);
+        grid.append(lookCard({ vis: heroVis(wdHero, o.id), name: o.name, sub: own ? "" : o.lvl10 ? `Reach level 10 with ${HEROES[o.hero].name} in a game` : `In the shop · ${o.price} glitter stars`, on: cur === o, locked: !own,
+          pick: () => { prog.look.hero[wdHero] = o.id; saveProg(); redrawSheet(); } }));
+      }
+    } else if (wdTab === "desk") {
+      for (const d of DESKS) {
+        const own = ownedItem("desk", d);
+        grid.append(lookCard({ vis: deskVis(d.id), name: d.name, sub: own ? "" : `In the shop · ${d.price} glitter stars`, on: document.documentElement.getAttribute("data-desk") === d.id, locked: !own,
+          pick: () => { prog.look.desk = d.id; saveProg(); applyDesk(); } }));
+      }
+    } else {
+      for (const p of POPS) {
+        const own = ownedItem("fx", p);
+        grid.append(lookCard({ vis: popVis(p.id), name: p.name, sub: own ? p.desc : `In the shop · ${p.price} glitter stars`, on: (ownedItem("fx", POPS.find((q) => q.id === prog.look.fx) || POPS[0]) ? prog.look.fx : "ink") === p.id, locked: !own,
+          pick: () => { prog.look.fx = p.id; saveProg(); } }));
+      }
+    }
+    body.append(grid);
+  }
+  function buyItem(key, price, wear) {
+    if (prog.owned[key]) return;
+    if (prog.gstars < price) { sfx("nope"); return; }
+    const now = performance.now();
+    if (shopAsk.id !== key || now - shopAsk.t > 4000) { shopAsk.id = key; shopAsk.t = now; renderLobby(); return; }
+    prog.gstars -= price; prog.owned[key] = 1; shopAsk.id = null;
+    wear(); saveProg(); sfx("gold"); toast("Bought! You're wearing it now. Change it any time in the Wardrobe.");
+    renderLobby();
+  }
+  function shopCard(vis, name, sub, key, price, wear) {
+    const card = mk("div", "look-card");
+    card.append(vis, mk("b", "", name));
+    if (sub) card.append(mk("span", "", sub));
+    const btn = mk("button", "buy"); btn.type = "button";
+    if (prog.owned[key]) { btn.textContent = "Owned"; btn.disabled = true; }
+    else if (shopAsk.id === key && performance.now() - shopAsk.t < 4000) { btn.textContent = `Tap again to buy · ${price} ★`; btn.classList.add("confirm"); }
+    else { btn.textContent = `Buy · ${price} ★`; btn.disabled = prog.gstars < price; }
+    btn.setAttribute("aria-label", `${name}: ${btn.textContent.replace("★", "glitter stars")}`);
+    btn.addEventListener("click", () => { ensureAudio(); buyItem(key, price, wear); });
+    card.append(btn);
+    return card;
+  }
+  function renderShop() {
+    $("shopNote").textContent = `You have ${prog.gstars} glitter ${prog.gstars === 1 ? "star" : "stars"}`;
+    const body = $("shopBody"); body.innerHTML = "";
+    const sec = (title, cards) => { const s = mk("div", "shop-sec"); s.append(mk("h4", "", title)); const g = mk("div", "look-grid"); cards.forEach((cd) => g.append(cd)); s.append(g); body.append(s); };
+    sec("Hero costumes", COSTUMES.filter((o) => !o.lvl10).map((o) => shopCard(heroVis(o.hero, o.id), o.name, HEROES[o.hero].name, o.id, o.price, () => { prog.look.hero[o.hero] = o.id; redrawSheet(); })));
+    sec("Desk mats", DESKS.filter((d) => d.price).map((d) => shopCard(deskVis(d.id), d.name, "Changes the desk around your page", "desk_" + d.id, d.price, () => { prog.look.desk = d.id; applyDesk(); })));
+    sec("Pop effects", POPS.filter((p) => p.price).map((p) => shopCard(popVis(p.id), p.name, p.desc, "fx_" + p.id, p.price, () => { prog.look.fx = p.id; })));
+  }
+
   // ---------- Lobby ----------
   let lobbyOpen = false, lobbyTab = "play", lobbyMap = "notebook";
   function renderDiffs() {
@@ -6149,14 +6566,18 @@
     if (!lobbyOpen) return;
     ensureDaily();
     $("lbStamps").textContent = String(prog.stamps);
+    $("lbStars").textContent = String(prog.gstars);
     for (const tb of document.querySelectorAll(".lb-tab")) tb.setAttribute("aria-selected", String(tb.dataset.tab === lobbyTab));
     $("panePlay").hidden = lobbyTab !== "play"; $("paneResearch").hidden = lobbyTab !== "research"; $("paneDaily").hidden = lobbyTab !== "daily";
+    $("paneWardrobe").hidden = lobbyTab !== "wardrobe"; $("paneShop").hidden = lobbyTab !== "shop";
     $("dailyDot").hidden = !dailyClaimable();
     if (lobbyTab === "play") {
       if (!MAPS[lobbyMap] || !isUnlocked(lobbyMap)) lobbyMap = "notebook";
       $("lessonBox").hidden = prog.tut; $("replayTut").hidden = !prog.tut;
       renderMaps($("startMaps"), "start"); renderDiffs(); renderHeroPicker($("startHeroes")); updateGo();
     } else if (lobbyTab === "research") renderResearch();
+    else if (lobbyTab === "wardrobe") renderWardrobe();
+    else if (lobbyTab === "shop") renderShop();
     else renderDaily();
   }
   function openLobby(tab) {
@@ -6195,6 +6616,8 @@
     const first = !m[diff];
     m[diff] = 1;
     addStamps(Math.round(25 * D().st) * (first ? 2 : 1));
+    runStars = { easy: 1, normal: 2, hard: 3, master: 5 }[diff] || 1;
+    prog.gstars += runStars; saveProg();
     if (diff === "hard") earn("hardwin");
     if (diff === "master") { earn("hardwin"); earn("master"); }
     daily("win");
@@ -6243,7 +6666,7 @@
     if (done) {
       const first = !prog.tut;
       prog.tut = true; saveProg();
-      if (first) { addStamps(40); toast("Lesson complete! +40 stamps for research in the lobby."); }
+      if (first) { addStamps(40); prog.gstars += 3; saveProg(); toast("Lesson complete! +40 stamps and 3 glitter stars. Spend them in the lobby."); }
       earn("lesson");
       if (settings.auto && !waveActive && wave < MAX_WAVE) autoT = 2.5;
     }
@@ -6323,7 +6746,7 @@
     placing = null; selected = null; autoT = 0;
     if (won) {
       $("endTitle").textContent = "Homework saved!";
-      $("endText").textContent = `You held off all ${MAX_WAVE} waves on the ${MAPS[mapId].name.toLowerCase()} (${D().name}) with ${lives} ${lives === 1 ? "life" : "lives"} to spare. You earned ${runStamps} stamps for research, and your stickers earned XP for the Upgrade book.`;
+      $("endText").textContent = `You held off all ${MAX_WAVE} waves on the ${MAPS[mapId].name.toLowerCase()} (${D().name}) with ${lives} ${lives === 1 ? "life" : "lives"} to spare. You earned ${runStamps} stamps for research and ${runStars} glitter ${runStars === 1 ? "star" : "stars"} for the shop, and your stickers earned XP.`;
     } else {
       $("endTitle").textContent = "The doodles took over";
       $("endText").textContent = `Your homework is a scribbly mess. You made it to wave ${wave} on ${D().name}. Best on this page: wave ${prog.best[mapId] || wave}. You still earned ${runStamps} stamps for research, and your stickers earned XP.`;
