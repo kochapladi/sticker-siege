@@ -3778,7 +3778,7 @@
     const m = t.morph; if (!m) return null;
     const p = Math.min(1, m.t / m.dur), u = Math.min(1, p / 0.8);
     const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    return { lift: Math.sin(u * Math.PI) * (reduced ? 10 : 48), sx: reduced ? 1 : Math.cos(e * Math.PI * 4), old: reduced ? p < 0.5 : e < 0.375, sq: p > 0.8 ? Math.sin((p - 0.8) / 0.2 * Math.PI) * 0.2 : 0 };
+    return { lift: Math.sin(u * Math.PI) * (reduced ? 10 : 48), spin: reduced ? 0 : e * Math.PI * 4, sx: reduced ? 1 : Math.cos(e * Math.PI * 4), old: reduced ? p < 0.5 : e < 0.375, sq: p > 0.8 ? Math.sin((p - 0.8) / 0.2 * Math.PI) * 0.2 : 0 };
   }
   function morphStep(t, dt) {
     const m = t.morph; m.t += dt;
@@ -5294,6 +5294,9 @@
     let tagT = null, tagN = shots.length, tagB = bolts.length;
     const tagShots = () => {
       if (!tagT) return;
+      const ns0 = shots[tagN];
+      if (ns0) { const tg = ns0.e || ns0.target; tagT.aimX = tg && tg.x !== undefined ? tg.x : ns0.tx ?? ns0.x + Math.cos(ns0.a || 0) * 40; tagT.aimY = tg && tg.y !== undefined ? tg.y : ns0.ty ?? ns0.y + Math.sin(ns0.a || 0) * 40; }
+      else if (bolts.length > tagB && bolts[tagB].pts && bolts[tagB].pts.length > 1) { tagT.aimX = bolts[tagB].pts[1][0]; tagT.aimY = bolts[tagB].pts[1][1]; }
       const UL = tagT.type !== "hero" && upgLook(tagT);
       if (juicy()) {
         const ns = shots[tagN];
@@ -6283,7 +6286,15 @@
     const a = Math.max(0, p.life / p.max), pr = 1 - a, h = Math.max(0.5, p.z || 0);
     switch (p.k) {
       case "shred": return pushPoint(n, p.x, h + 1, p.y, p.s * 2.6, parseCol(p.color), Math.min(1, p.life / 0.35), p.rot || 0, SHAPES.paper);
-      case "smoke": case "fire": { const e = 1 - (1 - pr) * (1 - pr), s = p.s0 + (p.s1 - p.s0) * e; return pushPoint(n, p.x, h + 4, p.y, s * 2.3, parseCol(p.color), Math.min(1, a * 2.2) * (p.al || 0.9), 0, SHAPES.puff); }
+      case "smoke": case "fire": { const e = 1 - (1 - pr) * (1 - pr), s = p.s0 + (p.s1 - p.s0) * e;
+        if (M3.unit && fxL() >= 2 && M3.puffs < (fxL() >= 3 ? 90 : 55) && s > 5) {
+          M3.puffs++;
+          const rgb = parseCol(p.color), fire = p.k === "fire", al = Math.min(1, a * 2.2) * (p.al || 0.9);
+          model("puff3", gem3("puff"), { x: p.x, y: p.y, h: h + 4, s: s * 0.85, yaw: (p.ph || 0) + pr, tint: fire ? [rgb[0] * 0.75, rgb[1] * 0.75, rgb[2] * 0.75] : rgb, em: fire ? [rgb[0] * 0.45, rgb[1] * 0.4, rgb[2] * 0.3] : [0.05, 0.05, 0.06], op: al > 0.85 ? 1 : al, w: 1 });
+          if (fire) pushGlow(p.x, h + 4, p.y, s * 2.6, rgb, al * 0.35);
+          return n;
+        }
+        return pushPoint(n, p.x, h + 4, p.y, s * 2.3, parseCol(p.color), Math.min(1, a * 2.2) * (p.al || 0.9), 0, SHAPES.puff); }
       case "glow": {
         const e = 1 - (1 - pr) * (1 - pr), r = p.r0 + (p.r1 - p.r0) * e, al = Math.min(1, a * 1.6) * (p.al || 1);
         if (p.add) pushGlow(p.x, h, p.y, r * 1.6, [1, 1, 1], al * 0.8);
@@ -6349,6 +6360,512 @@
   const shotTex = (kind) => texFrom(`s|${kind}`, SHOT_HALF[kind] || 14, 3, (c, h) => drawShot(c, { kind, x: h, y: h, sx: h - 10, sy: h, tx: h + 10, ty: h, a: 0, rot: 0, hist: [], bare: true }));
 
   // ----- the frame -----
+  // ===== real 3D: chunky toon models with ink outlines =====
+  const M3 = { geo: new Map(), unit: null, sg: new Map() };
+  const INK = "#1d2440", GOLD = "#f3cf55";
+  const OUT_VS = "uniform float w; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w; gl_Position = projectionMatrix * mv; }";
+  const OUT_FS = "uniform vec3 col; uniform float op; void main() { gl_FragColor = vec4(col, op); }";
+  function m3Init() {
+    if (M3.unit) return;
+    const T = G3.T;
+    const grad = new T.DataTexture(new Uint8Array([110, 110, 110, 190, 190, 190, 255, 255, 255]), 3, 1, T.RGBFormat);
+    grad.minFilter = grad.magFilter = T.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
+    M3.grad = grad;
+    G3.scene.add(new T.HemisphereLight(0xffffff, 0x9aa0b8, 0.62));
+    const sun = new T.DirectionalLight(0xffffff, 0.5); sun.position.set(-0.5, 1, 0.7); G3.scene.add(sun);
+    M3.unit = {
+      box: new T.BoxGeometry(1, 1, 1), sph: new T.SphereGeometry(1, 12, 8), cyl: new T.CylinderGeometry(1, 1, 1, 12), cone: new T.CylinderGeometry(0, 1, 1, 10),
+      oct: new T.OctahedronGeometry(1), hex: new T.CylinderGeometry(1, 1, 1, 6), pot: new T.CylinderGeometry(1, 0.75, 1, 12), cyl8: new T.CylinderGeometry(1, 1, 1, 8),
+      smile: new T.TorusGeometry(1, 0.3, 4, 8, Math.PI), ring: new T.TorusGeometry(1, 0.16, 6, 20), arc: new T.TorusGeometry(1, 0.11, 6, 16, Math.PI),
+      sphS: new T.SphereGeometry(1, 7, 5), cylS: new T.CylinderGeometry(1, 1, 1, 6), coneS: new T.CylinderGeometry(0, 1, 1, 6), ringS: new T.TorusGeometry(1, 0.16, 4, 12),
+    };
+  }
+  // geometry builder: primitives with a colour each, merged into one mesh
+  function GB() { const T = G3.T; return { parts: [], M: new T.Matrix4(), stack: [] }; }
+  const _e3 = () => new G3.T.Euler(0, 0, 0, "YXZ");
+  function mat4(x, y, z, rx, ry, rz, sx, sy, sz) {
+    const T = G3.T, q = new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, "YXZ"));
+    return new T.Matrix4().compose(new T.Vector3(x, y, z), q, new T.Vector3(sx, sy, sz));
+  }
+  function gA(b, geo, col, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) {
+    b.parts.push({ geo, col, m: b.M.clone().multiply(mat4(x, y, z, rx, ry, rz, sx, sy ?? sx, sz ?? sx)) });
+  }
+  function gPush(b, x, y, z, rx = 0, ry = 0, rz = 0, s = 1) { b.stack.push(b.M.clone()); b.M.multiply(mat4(x, y, z, rx, ry, rz, s, s, s)); }
+  function gPop(b) { b.M = b.stack.pop(); }
+  function gBuild(b, small = 3.2) {
+    const T = G3.T, c = new T.Color(), list = [], U = M3.unit;
+    const LO = new Map([[U.sph, U.sphS], [U.cyl, U.cylS], [U.cone, U.coneS], [U.ring, U.ringS]]);
+    let N = 0;
+    for (const p of b.parts) {
+      let geo = p.geo;
+      const ms = p.m.getMaxScaleOnAxis();
+      if (geo === U.sph && ms < small * 0.3) geo = U.oct;
+      else if (LO.has(geo) && ms < small) geo = LO.get(geo);
+      const g = geo.index ? geo.toNonIndexed() : geo.clone();
+      g.applyMatrix4(p.m);
+      list.push([g, p.col]); N += g.attributes.position.count;
+    }
+    const pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    let o = 0;
+    for (const [g, cc] of list) {
+      const n = g.attributes.position.count;
+      pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+      c.set(cc);
+      for (let i = 0; i < n; i++) { col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b; }
+      o += n; g.dispose();
+    }
+    const out = new T.BufferGeometry();
+    out.setAttribute("position", new T.BufferAttribute(pos, 3));
+    out.setAttribute("normal", new T.BufferAttribute(nor, 3));
+    out.setAttribute("color", new T.BufferAttribute(col, 3));
+    out.computeBoundingSphere();
+    return out;
+  }
+  function extr(key, pts, depth, bev, curve) {
+    let g = M3.sg.get(key);
+    if (g) return g;
+    const T = G3.T, s = new T.Shape();
+    if (curve) curve(s); else { s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); }
+    g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments: 1, curveSegments: 6 });
+    g.translate(0, 0, -depth / 2);
+    M3.sg.set(key, g);
+    return g;
+  }
+  const starPts = (ro, ri) => { const p = []; for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro; p.push([Math.cos(a) * r, Math.sin(a) * r]); } return p; };
+  // a cartoon face looking along +z
+  function face3(b, y, z, s = 1, o = {}) {
+    const U = M3.unit, x = o.x || 0, gap = 4.6 * s;
+    for (const sx of [-1, 1]) {
+      gA(b, U.sph, "#ffffff", x + sx * gap, y, z, 3.2 * s, 3.8 * s, 1.6 * s);
+      gA(b, U.sph, INK, x + sx * gap * 0.92, y - 0.5 * s, z + 1.1 * s, 1.85 * s, 2.3 * s, 1 * s);
+      gA(b, U.sph, "#ffffff", x + sx * gap * 0.92 - 0.6 * s, y + 0.5 * s, z + 1.9 * s, 0.62 * s);
+      if (o.cheek !== false) gA(b, U.sph, "#ff8fab", x + sx * gap * 1.75, y - 4.2 * s, z - 0.2 * s, 1.9 * s, 1.2 * s, 0.6 * s);
+    }
+    if (o.smile !== false) gA(b, U.smile, INK, x, y - 4.1 * s, z + 0.3 * s, 2.6 * s, 2.3 * s, 1.6 * s, 0, 0, Math.PI);
+  }
+
+  // ---- the twelve stickers. Each returns anchor points for its accessories (frame origin = top of the stand) ----
+  const BODY3 = {
+    star(b) {
+      gA(b, extr("star", starPts(20, 9.5), 7, 3), "#ffd23f", 0, 20, 0, 1);
+      face3(b, 20.5, 7.4, 0.95);
+      return { lean: -0.3, top: 40, cy: 20, eye: 20.5, ez: 7.4, es: 0.95, low: 4, w: 17, d: 7, hw: 6, neck: 12, nw: 13 };
+    },
+    rainbow(b) {
+      const U = M3.unit;
+      RAINBOW.slice(0, 5).forEach((col, i) => gA(b, U.arc, col, 0, 5, 0, 19.5 - i * 2.9, 19.5 - i * 2.9, 13));
+      for (const sx of [-1, 1]) [[0, 3, 0, 5], [sx * 4, 1.5, 2, 4], [-sx * 4, 1.5, 2, 3.6]].forEach(([dx, dy, dz, r]) => gA(b, U.sph, "#ffffff", sx * 14.5 + dx, 4 + dy, dz, r));
+      gA(b, U.sph, "#ffffff", 0, 5, 1, 7, 5.5, 5.5);
+      face3(b, 6, 6.2, 0.62, { cheek: false });
+      return { lean: -0.25, top: 25, cy: 12, eye: 6, ez: 6.2, es: 0.62, low: 1, w: 20, d: 6, hw: 3, neck: 3, nw: 8 };
+    },
+    snow(b) {
+      const U = M3.unit;
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3, ca = Math.cos(a + Math.PI / 2), sa = Math.sin(a + Math.PI / 2);
+        gA(b, U.box, "#8fd0ff", ca * 12, 22 + sa * 12, 0, 3.6, 21, 4.6, 0, 0, a);
+        for (const s of [-1, 1]) gA(b, U.box, "#bfe6ff", ca * 16 + Math.cos(a + Math.PI / 2 + s * 0.9) * 3, 22 + sa * 16 + Math.sin(a + Math.PI / 2 + s * 0.9) * 3, 0, 2.6, 7, 4, 0, 0, a - s * 0.9);
+      }
+      gA(b, U.hex, "#e6f7ff", 0, 22, 0, 9.5, 8, 9.5, Math.PI / 2, 0, 0);
+      face3(b, 22.5, 4.5, 0.8);
+      return { lean: -0.3, top: 44, cy: 22, eye: 22.5, ez: 4.5, es: 0.8, low: 2, w: 20, d: 4.5, hw: 5, neck: 14, nw: 9 };
+    },
+    rocket(b) {
+      const U = M3.unit;
+      gA(b, U.cyl, "#f4f5f8", 0, 18, 0, 9, 26, 9);
+      gA(b, U.cone, "#e0525b", 0, 37, 0, 9, 12, 9);
+      gA(b, U.cyl, "#4a5070", 0, 3.5, 0, 6.5, 3, 6.5);
+      for (const a of [Math.PI, Math.PI / 3, -Math.PI / 3]) gA(b, U.box, "#e0525b", Math.sin(a) * 10, 9, Math.cos(a) * 10, 2, 11, 8, 0, a, 0);
+      gA(b, U.ring, "#8f98a8", 0, 26, 8.8, 4.4, 4.4, 6);
+      gA(b, U.sph, "#7cc8ff", 0, 26, 8.6, 4, 4, 1.6);
+      gA(b, U.sph, "#ffffff", -1.2, 27.2, 9.8, 1.1, 1.1, 0.6);
+      face3(b, 16.5, 9.1, 0.72);
+      return { lean: 0, top: 43, cy: 20, eye: 16.5, ez: 9.1, es: 0.72, low: 7, w: 10, d: 9, hw: 6, neck: 30, nw: 9.6 };
+    },
+    zap(b) {
+      gA(b, extr("bolt", [[-5, 22], [10, 22], [3, 6], [12, 6], [-8, -22], [-1, -3], [-10, -3]], 7, 2.5), "#ffd23f", 0, 22, 0, 1);
+      face3(b, 13, 6.2, 0.68, { x: 1 });
+      return { lean: -0.3, top: 44, cy: 22, eye: 13, ez: 6.2, es: 0.68, low: 2, w: 12, d: 6, hw: 6, neck: 6, nw: 9 };
+    },
+    sun(b) {
+      const U = M3.unit;
+      gA(b, U.cyl, "#8b5a2b", 8, 8, 0, 2.8, 17, 2.8, 0, 0, 0.55);
+      gA(b, U.cyl, "#e0525b", 10.5, 4, 0, 3.2, 6, 3.2, 0, 0, 0.55);
+      gA(b, U.ring, "#3d4560", 0, 27, 0, 14, 14, 18);
+      gA(b, U.cyl, "#cdeeff", 0, 27, 0, 13, 2.2, 13, Math.PI / 2, 0, 0);
+      gA(b, U.sph, "#ffffff", -5, 31, 1.4, 2.8, 1.6, 0.5, 0, 0, -0.6);
+      face3(b, 26, 1.6, 0.9);
+      return { lean: -0.35, top: 42, cy: 27, eye: 26, ez: 1.8, es: 0.9, low: 3, w: 16, d: 3, hw: 9, neck: 12, nw: 6 };
+    },
+    heart(b) {
+      gA(b, extr("heart", null, 8, 3, (s) => {
+        s.moveTo(0, -17); s.bezierCurveTo(-6, -10, -20, -2, -18, 7); s.bezierCurveTo(-16, 16, -4, 17, 0, 9);
+        s.bezierCurveTo(4, 17, 16, 16, 18, 7); s.bezierCurveTo(20, -2, 6, -10, 0, -17);
+      }), "#ff6fa0", 0, 19, 0, 1);
+      face3(b, 21, 7.4, 0.9);
+      return { lean: -0.3, top: 34, cy: 19, eye: 21, ez: 7.4, es: 0.9, low: 3, w: 18, d: 7, hw: 10, neck: 10, nw: 10 };
+    },
+    jar(b) {
+      const U = M3.unit;
+      gA(b, U.cyl, "#e3f4ff", 0, 13, 0, 12, 24, 12);
+      gA(b, U.cyl, "#f7a8e0", 0, 6.5, 0, 12.3, 11, 12.3);
+      for (let i = 0; i < 9; i++) { const a = i * 2.4; gA(b, U.oct, i % 2 ? GOLD : "#ffffff", Math.sin(a) * 12.4, 3 + (i % 3) * 3.5, Math.cos(a) * 12.4, 1.3); }
+      gA(b, U.sph, "#e3f4ff", 0, 25, 0, 12, 4.5, 12);
+      gA(b, U.cyl, "#e3f4ff", 0, 30, 0, 5.5, 6, 5.5);
+      gA(b, U.cyl, "#c08a55", 0, 35, 0, 5.2, 6, 5.2);
+      gA(b, U.box, "#ffffff", -7, 18, 9, 1.6, 9, 0.8, 0, 0.6, 0);
+      face3(b, 18, 12.1, 0.85);
+      return { lean: 0, top: 38, cy: 18, eye: 18, ez: 12.1, es: 0.85, low: 5, w: 12.5, d: 12, hw: 6, neck: 29, nw: 7 };
+    },
+    cactus(b) {
+      const U = M3.unit;
+      gA(b, U.pot, "#d9774a", 0, 5, 0, 11, 10, 11);
+      gA(b, U.cyl, "#c4643a", 0, 10.5, 0, 12, 3, 12);
+      gA(b, U.cyl, "#4fb35a", 0, 20, 0, 8, 18, 8);
+      gA(b, U.sph, "#4fb35a", 0, 29, 0, 8);
+      for (const sx of [-1, 1]) {
+        const hy = sx < 0 ? 17 : 21;
+        gA(b, U.cyl, "#4fb35a", sx * 10, hy, 0, 3.4, 7, 3.4, 0, 0, Math.PI / 2);
+        gA(b, U.cyl, "#4fb35a", sx * 13, hy + 4, 0, 3.4, 8, 3.4);
+        gA(b, U.sph, "#4fb35a", sx * 13, hy + 8, 0, 3.4);
+      }
+      for (let i = 0; i < 10; i++) { const a = i * 1.9, y = 14 + (i * 7) % 16; gA(b, U.cone, "#f6f6ef", Math.sin(a) * 8.2, y, Math.cos(a) * 8.2, 0.7, 2.6, 0.7, Math.PI / 2, a, 0); }
+      face3(b, 23, 8.1, 0.72);
+      return { lean: 0, top: 37, cy: 21, eye: 23, ez: 8.1, es: 0.72, low: 11, w: 14, d: 8, hw: 7, neck: 15, nw: 8.6 };
+    },
+    bubble(b) {
+      const U = M3.unit;
+      gA(b, U.cyl, "#9b6bff", 0, 9, 0, 1.8, 18, 1.8);
+      gA(b, U.sph, "#ff6fa0", 0, 1.5, 0, 3);
+      gA(b, U.ring, "#5ec8f2", 0, 28, 0, 11.5, 11.5, 14);
+      gA(b, U.cyl, "#e6f5ff", 0, 28, 0, 10.6, 1.2, 10.6, Math.PI / 2, 0, 0);
+      [[13, 38, 2, 3.4], [17, 31, -1, 2.2], [-14, 40, 1, 2]].forEach(([x, y, z, r]) => gA(b, U.sph, "#cfeeff", x, y, z, r));
+      face3(b, 28, 1.3, 0.72);
+      return { lean: -0.3, top: 40, cy: 28, eye: 28, ez: 1.4, es: 0.72, low: 3, w: 13, d: 3, hw: 8, neck: 15, nw: 3 };
+    },
+    duck(b) {
+      const U = M3.unit;
+      gA(b, U.sph, "#ffd23f", 0, 6, 0, 14, 9, 12);
+      gA(b, U.cone, "#ffd23f", 0, 10, -12, 4, 7, 4, -1.1, 0, 0);
+      gA(b, U.sph, "#f6c12e", 12, 8, -1, 3, 5, 8, 0, 0, -0.3);
+      gA(b, U.sph, "#f6c12e", -12, 8, -1, 3, 5, 8, 0, 0, 0.3);
+      gA(b, U.sph, "#ffd23f", 0, 18, 5, 8.5);
+      gA(b, U.sph, "#ff9a2e", 0, 16, 13, 4.2, 2, 4.4);
+      face3(b, 20.5, 12, 0.6, { smile: false });
+      return { lean: 0, top: 27, cy: 12, eye: 20.5, ez: 12, es: 0.6, low: 3, w: 14, d: 12, hw: 7, neck: 12, nw: 7 };
+    },
+    boat(b) {
+      const U = M3.unit;
+      gA(b, extr("hull", [[-21, 7], [21, 7], [13, -4], [-13, -4]], 12, 1.5), "#f7f7f2", 0, 4, 0, 1);
+      gA(b, U.box, "#4aa8ff", 0, 7, 7.2, 30, 1.6, 0.6);
+      gA(b, extr("sail", [[-12, 0], [12, 0], [0, 22]], 3, 1), "#ffffff", 0, 10, 0, 1);
+      gA(b, U.cyl, "#8b5a2b", 0, 24, 0, 0.8, 30, 0.8);
+      gA(b, extr("flag", [[0, 0], [9, -2.5], [0, -5]], 1, 0.4), "#e0525b", 0.8, 39, 0, 1);
+      face3(b, 3, 7.6, 0.7);
+      return { lean: 0, top: 33, cy: 14, eye: 3, ez: 7.6, es: 0.7, low: 2, w: 20, d: 7, hw: 8, neck: 18, nw: 4 };
+    },
+  };
+
+  // ---- 3D accessories for every upgrade look ----
+  function acc3(b, it, A) {
+    const U = M3.unit, k = it.big ? 1.18 : 1, c = it.gold ? GOLD : it.col, es = A.es || 1;
+    switch (it.acc) {
+      case "spikes": { const n = it.big ? 14 : 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3; gA(b, U.cone, c, Math.sin(a) * 16.5, -1.8, Math.cos(a) * 16.5, 2.2, 7 * k, 2.2, Math.PI / 2, a, 0); } break; }
+      case "flames": [[-6, 0.8], [0, 1.15], [6, 0.8]].forEach(([x, h]) => {
+        const H = 12 * h * k;
+        gA(b, U.sph, c, x, A.top + 1, 0, 4.2, 4.2, 4.2); gA(b, U.cone, c, x, A.top + 1 + H / 2, 0, 4.2, H, 4.2);
+        gA(b, U.cone, "#ffe98a", x, A.top + H * 0.3, 2.4, 2, H * 0.55, 1.5);
+      }); break;
+      case "band": {
+        const y = A.top - 8;
+        gA(b, U.ring, c, 0, y, 0, A.hw + 1.5, A.d + 1.5, 1.6 * k * 6, Math.PI / 2, 0, 0);
+        for (const s of [-1, 1]) gA(b, U.box, c, s * 3, y - 3, -A.d - 3, 2.4, 9, 1.2, 0.4, 0, s * 0.35);
+        break;
+      }
+      case "jet": for (const sx of [-1, 1]) {
+        const x = sx * (A.w + 3.5), y = A.low + 9;
+        gA(b, U.cyl, it.gold ? GOLD : "#c9ced8", x, y, -3, 3.8 * k, 12 * k, 3.8 * k);
+        gA(b, U.cyl, it.col, x, y + 2, -3, 4, 2.4, 4);
+        gA(b, U.cone, it.col, x, y + 7 * k, -3, 3.8 * k, 4, 3.8 * k);
+        gA(b, U.cone, "#ff8a3d", x, y - 9 * k, -3, 3 * k, 8 * k, 3 * k, Math.PI, 0, 0);
+        gA(b, U.cone, "#ffe98a", x, y - 7.5 * k, -3, 1.8 * k, 5 * k, 1.8 * k, Math.PI, 0, 0);
+      } break;
+      case "monocle": {
+        const x = 4.6 * es * 0.92, y = A.eye, z = A.ez + 1.6;
+        gA(b, U.ring, c, x, y, z, 4.4 * k * es, 4.4 * k * es, 5);
+        gA(b, U.cyl, "#d8f0ff", x, y, z - 0.2, 4 * k * es, 0.5, 4 * k * es, Math.PI / 2, 0, 0);
+        gA(b, U.cyl, "#d4a017", x + 4 * es, y - 6 * es, z - 0.4, 0.5, 9 * es, 0.5, 0, 0, 0.3);
+        break;
+      }
+      case "antenna": {
+        gA(b, U.cyl, INK, 0, A.top + 5, 0, 0.9, 10 * k, 0.9);
+        gA(b, U.sph, c, 0, A.top + 10 * k + 1, 0, 3 * k);
+        gA(b, U.sph, "#ffffff", -1, A.top + 10 * k + 2, 1.6, 0.9);
+        break;
+      }
+      case "drops": [-9, -3, 3, 9].forEach((x, i) => {
+        const y = A.low + 1 - (i % 2) * 2, z = A.d + 1;
+        gA(b, U.sph, c, x * A.w / 14, y, z, 2.4 * k); gA(b, U.cone, c, x * A.w / 14, y + 2.6, z, 2.1 * k, 4, 2.1 * k);
+      }); break;
+      case "crown": {
+        const y = A.top + 1, r = 6.5 * k, gem = c === GOLD ? "#e0525b" : c;
+        gA(b, U.sph, "#c0303a", 0, y + 0.5, 0, r * 0.85, 3.2, r * 0.85);
+        gA(b, U.ring, GOLD, 0, y, 0, r, r, 14, Math.PI / 2, 0, 0);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; gA(b, U.cone, GOLD, Math.sin(a) * r, y + 3.6, Math.cos(a) * r, 1.6, 5.5, 1.6); gA(b, U.sph, "#ffffff", Math.sin(a) * r, y + 6.6, Math.cos(a) * r, 0.9); }
+        for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.9; gA(b, U.oct, gem, Math.sin(a) * (r + 1), y, Math.cos(a) * (r + 1), 1.4, 1.6, 0.8, 0, a, 0); }
+        break;
+      }
+      case "wings": for (const sx of [-1, 1]) {
+        for (let f = 0; f < 3; f++) gA(b, U.sph, f === 2 ? it.col : it.gold ? GOLD : "#ffffff", sx * (A.w + 4 + f * 2.5), A.cy + 6 - f * 4, -A.d - 2, 1.6, 4 * k, (11 - f * 2.5) * k, -0.2, 0, sx * (1.25 - f * 0.25));
+      } break;
+      case "shades": {
+        for (const sx of [-1, 1]) { gA(b, U.box, INK, sx * 4.8 * es, A.eye, A.ez + 2.2, 7 * es, 4.6 * es, 1.4); gA(b, U.box, c, sx * 4.8 * es + 1.5 * es, A.eye + 1, A.ez + 3, 2.2 * es, 1 * es, 0.4, 0, 0, 0.5); }
+        gA(b, U.box, INK, 0, A.eye + 1.2 * es, A.ez + 2.2, 3, 1.2, 1);
+        break;
+      }
+      case "halo": gA(b, U.ring, it.gold ? GOLD : "#ffe066", 0, A.top + 7, 0, 7.5 * k, 7.5 * k, 10, Math.PI / 2, 0, 0); break;
+      case "icicles": [-10, -5, 0, 5, 10].forEach((x, i) => gA(b, U.cone, i === 2 ? c : "#cfefff", x * A.w / 14, A.low - 1 - (i % 2 ? 2 : 4) * k, A.d + 0.5, 1.8, (i % 2 ? 5 : 8) * k, 1.8, Math.PI, 0, 0)); break;
+      case "scarf": {
+        gA(b, U.ring, c, 0, A.neck, 0, A.nw + 1, A.d + 1.5, 15, Math.PI / 2, 0, 0);
+        gA(b, U.box, c, A.nw * 0.5, A.neck - 5, A.d + 2, 3.6, 9, 1.4, 0.2, 0, 0.25);
+        gA(b, U.box, "#ffffff", A.nw * 0.5 + 1, A.neck - 8.5, A.d + 2.8, 3.8, 1, 1.2, 0.2, 0, 0.25);
+        break;
+      }
+      case "goggles": {
+        gA(b, U.ring, c, 0, A.eye, 0, A.hw + 2, A.d + 1.2, 10, Math.PI / 2, 0, 0);
+        for (const sx of [-1, 1]) { gA(b, U.cyl, c, sx * 4.8 * es, A.eye, A.ez + 1.5, 4 * es * k, 2.6, 4 * es * k, Math.PI / 2, 0, 0); gA(b, U.sph, "#bfe6ff", sx * 4.8 * es, A.eye, A.ez + 2.8, 3.1 * es, 3.1 * es, 1); }
+        break;
+      }
+      case "sunrays": for (let i = 0; i < 12; i++) {
+        const a = i / 12 * Math.PI * 2, rr = Math.max(A.w, 14) + 2;
+        gA(b, U.cone, i % 2 ? "#ffd23f" : c, Math.cos(a) * rr, A.cy + Math.sin(a) * rr, -A.d - 1.5, 2.6, 10 * k, 1, 0, 0, a - Math.PI / 2);
+      } break;
+      case "bow": {
+        const x = A.hw * 0.7, y = A.top - 1;
+        for (const s of [-1, 1]) gA(b, U.sph, c, x + s * 4.5 * k, y, 1, 4.6 * k, 3.2 * k, 2, 0, 0, s * 0.35);
+        gA(b, U.sph, c, x, y, 1.8, 2, 2, 1.8);
+        break;
+      }
+      case "coins": for (let st = 0; st < (it.big ? 2 : 1); st++) for (let i = 0; i < 4 + st; i++) gA(b, U.cyl, GOLD, A.w + 6 - st * 6, -A.ph + 1 + i * 1.9, 8 + st * 5, 4.4, 1.6, 4.4, 0, 0, (i % 2) * 0.06); break;
+      case "flower": {
+        const x = A.hw * 0.5, y = A.top + 2;
+        for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; gA(b, U.sph, c, x + Math.cos(a) * 3.6 * k, y + Math.sin(a) * 3.6 * k, 1, 2.8 * k, 2.8 * k, 1.4); }
+        gA(b, U.sph, "#ffd23f", x, y, 1.8, 2.4 * k, 2.4 * k, 1.6);
+        break;
+      }
+      case "roots": for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.5; gA(b, U.cyl, i % 2 ? "#8b5a2b" : c, Math.sin(a) * 21, -A.ph + 1, Math.cos(a) * 21, 1.5, 13 * k, 1.5, Math.PI / 2, a, 0); } break;
+      case "leaves": for (const sx of [-1, 1]) {
+        gA(b, U.sph, "#4fb35a", sx * (A.w + 3), A.cy - 2, -1, 2, 5 * k, 10 * k, 0, 0, sx * 0.7);
+        gA(b, U.sph, it.gold ? GOLD : it.col, sx * (A.w + 2), A.cy + 5, -3, 1.6, 3.5 * k, 7 * k, 0, 0, sx * 0.4);
+      } break;
+      case "hat": {
+        const y = A.top - 1;
+        gA(b, U.cyl, INK, 0, y, 0, 9 * k, 1.5, 9 * k);
+        gA(b, U.cyl, "#ffffff", 0, y + 3.5, 0, 7 * k, 5.5, 7 * k);
+        gA(b, U.cyl, INK, 0, y + 1.8, 0, 7.2 * k, 1.8, 7.2 * k);
+        gA(b, U.oct, it.gold ? GOLD : c, 0, y + 3.5, 7 * k + 0.4, 1.8, 1.8, 0.8);
+        break;
+      }
+    }
+  }
+  const WATER3 = (type) => !!TYPES[type].water;
+  function towerGeo(type, UL, level) {
+    const key = `${type}|${UL ? UL.key : "0"}|${level || 1}`;
+    let g = M3.geo.get(key);
+    if (g) return g;
+    m3Init();
+    const U = M3.unit, b = GB(), water = WATER3(type);
+    const tier = UL ? UL.tier : 0, bandCol = !UL ? "#c9ced8" : tier >= 5 ? GOLD : UL.col;
+    let ph;
+    if (water) {
+      ph = 0;
+      gA(b, U.ring, bandCol, 0, 2, 0, 17, 17, 22 + tier * 2, Math.PI / 2, 0, 0);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; gA(b, U.box, tier >= 5 ? UL.col : "#ffffff", Math.sin(a) * 17, 2, Math.cos(a) * 17, 4, 5.4 + tier * 0.4, 5.4 + tier * 0.4, 0, a, 0); }
+    } else {
+      ph = 4 + tier * 0.5;
+      gA(b, U.cyl, "#fbfbf6", 0, ph / 2, 0, 16.5, ph, 16.5);
+      gA(b, U.ring, bandCol, 0, ph - 0.6, 0, 16.5, 16.5, 8 + tier * 2.2, Math.PI / 2, 0, 0);
+      if (tier >= 3) { const n = tier >= 4 ? 12 : 8; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; gA(b, U.sph, tier >= 5 ? UL.col : "#ffffff", Math.sin(a) * 16.5, ph + 0.5, Math.cos(a) * 16.5, 1.4 + (tier - 3) * 0.3); } }
+    }
+    if (UL && UL.sec) {
+      const S = UL.sec, z = water ? 20.6 : 17, y = water ? 2.5 : ph * 0.5;
+      if (S.t >= 2 && !S.placed) {
+        for (const s of [-1, 1]) gA(b, U.box, S.col, s * 1.8, y - 4, z + 0.4, 2.4, 5, 0.8, 0, 0, s * 0.3);
+        gA(b, U.cyl, GOLD, 0, y + 0.5, z + 1, 4.4, 1.4, 4.4, Math.PI / 2, 0, 0);
+        gA(b, U.oct, S.col, 0, y + 0.5, z + 1.9, 1.8, 1.8, 0.6);
+      } else {
+        gA(b, U.cyl, S.col, 0, y, z, 3.8, 1.2, 3.8, Math.PI / 2, 0, 0);
+        if (S.i === 0) gA(b, U.oct, "#ffffff", 0, y, z + 0.8, 1.7, 1.7, 0.5);
+        else if (S.i === 1) gA(b, U.sph, "#ffffff", 0, y, z + 0.7, 1.4, 1.4, 0.5);
+        else { gA(b, U.box, "#ffffff", 0, y, z + 0.7, 3.6, 1, 0.5); gA(b, U.box, "#ffffff", 0, y, z + 0.7, 1, 3.6, 0.5); }
+      }
+    }
+    // body and accessories share one frame, leaning back a little so flat stickers show their face
+    const probe = GB(); const A0 = BODY3[type](probe);
+    const sc = 1.22 + tier * 0.035;
+    gPush(b, 0, ph, 0, A0.lean, 0, 0, sc);
+    const A = BODY3[type](b); A.ph = ph;
+    if (UL) for (const it of UL.items) acc3(b, it, A);
+    gPop(b);
+    g = gBuild(b);
+    g.userData = { A, ph, sc };
+    M3.geo.set(key, g);
+    return g;
+  }
+
+  // ---- doodles ----
+  function blob3(b, c0, sx = 1, sy = 0.85, sz = 1) { gA(b, M3.unit.sph, c0, 0, sy, 0, sx, sy, sz); }
+  function eyes3(b, y, z, s = 1, gap = 0.34, x = 0) {
+    const U = M3.unit;
+    for (const sx of [-1, 1]) {
+      gA(b, U.sph, "#ffffff", x + sx * gap * s, y, z, 0.25 * s, 0.3 * s, 0.16 * s);
+      gA(b, U.sph, INK, x + sx * gap * s * 0.9, y - 0.03 * s, z + 0.1 * s, 0.14 * s, 0.18 * s, 0.1 * s);
+      gA(b, U.sph, "#ffffff", x + sx * gap * s * 0.9 - 0.05 * s, y + 0.05 * s, z + 0.17 * s, 0.05 * s);
+    }
+  }
+  const DOODLE3 = {
+    scribble(b, C) { blob3(b, C[0]); const U = M3.unit; for (let i = 0; i < 3; i++) gA(b, U.ring, C[1], 0, 0.8, 0, 1.02, 1.02, 0.9, 0.6 + i * 0.9, i * 1.1, 0.4); eyes3(b, 1.15, 0.72); },
+    smudge(b, C) { blob3(b, C[0], 1.05, 0.8, 1.05); const U = M3.unit; [[0.7, 0.9, 0.3], [-0.6, 1, -0.2], [0, 1.3, -0.5]].forEach(([x, y, z]) => gA(b, U.sph, C[1], x, y, z, 0.42)); eyes3(b, 1.05, 0.75); },
+    plane(b, C) {
+      const U = M3.unit;
+      for (const s of [-1, 1]) gA(b, U.box, C[2], s * 0.45, 0.5, 0, 0.95, 0.07, 2, 0, s * 0.22, s * 0.25);
+      gA(b, U.box, C[0], 0, 0.3, -0.1, 0.12, 0.5, 1.8);
+      eyes3(b, 0.62, 0.75, 0.7, 0.3);
+    },
+    eraser(b, C) { const U = M3.unit; gA(b, U.box, C[0], 0, 0.6, 0.25, 1.15, 1.05, 1.15); gA(b, U.box, C[1], 0, 0.6, -0.5, 1.2, 1.1, 0.8); eyes3(b, 0.82, 0.86); },
+    highlighter(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.55, -0.1, 0.5, 1.7, 0.5, Math.PI / 2, 0, 0); gA(b, U.cone, C[2], 0, 0.55, 0.95, 0.5, 0.5, 0.5, Math.PI / 2, 0, 0); gA(b, U.cyl, C[1], 0, 0.55, -1.05, 0.52, 0.3, 0.52, Math.PI / 2, 0, 0); eyes3(b, 1, 0.25, 0.8, 0.28); },
+    blot(b, C) { DOODLE3.droplet(b, C); gA(b, M3.unit.sph, C[2], -0.35, 1.2, 0.5, 0.18); },
+    droplet(b, C) { const U = M3.unit; gA(b, U.sph, C[0], 0, 0.85, 0, 0.85); gA(b, U.cone, C[0], 0, 1.9, -0.05, 0.62, 1, 0.62, -0.15, 0, 0); eyes3(b, 1.05, 0.72, 0.9); },
+    drip(b, C) { DOODLE3.droplet(b, C); gA(b, M3.unit.sph, "#ffffff", -0.3, 1.25, 0.55, 0.16); },
+    clip(b, C) { const U = M3.unit; gA(b, U.ring, C[1], 0, 0.35, 0, 0.62, 1.15, 1.6, Math.PI / 2, 0, 0); gA(b, U.ring, C[0], 0, 0.42, 0.1, 0.4, 0.85, 1.6, Math.PI / 2, 0, 0); for (const s of [-1, 1]) gA(b, U.cyl, INK, s * 0.25, 0.6, 0.5, 0.05, 0.6, 0.05); eyes3(b, 0.95, 0.55, 0.85, 0.3); },
+    pen(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.5, -0.3, 0.45, 1.5, 0.45, Math.PI / 2, 0, 0); gA(b, U.cyl, C[1], 0, 0.5, 0.6, 0.48, 0.6, 0.48, Math.PI / 2, 0, 0); gA(b, U.cone, C[2], 0, 0.5, 1.1, 0.3, 0.5, 0.3, Math.PI / 2, 0, 0); eyes3(b, 0.95, 0, 0.8, 0.28); },
+    stain(b, C) { const U = M3.unit; gA(b, U.sph, C[0], 0, 0.45, 0, 1.25, 0.45, 1.2); gA(b, U.ring, C[1], 0, 0.75, 0, 0.9, 0.9, 2, Math.PI / 2, 0, 0); gA(b, U.sph, C[2], 0.7, 0.3, 0.9, 0.3); gA(b, U.sph, C[2], -0.9, 0.25, -0.5, 0.25); eyes3(b, 0.95, 0.65, 1.1); },
+    scissors(b, C) {
+      const U = M3.unit;
+      for (const s of [-1, 1]) { gA(b, U.cone, C[1], s * 0.22, 0.5, 0.55, 0.32, 1.7, 0.1, Math.PI / 2, s * 0.22, 0); gA(b, U.ring, C[2], s * 0.42, 0.5, -0.85, 0.42, 0.42, 1.8, Math.PI / 2, 0, 0); }
+      gA(b, U.sph, C[0], 0, 0.6, -0.15, 0.22); eyes3(b, 0.9, -0.05, 0.8, 0.3);
+    },
+    dust(b, C) { const U = M3.unit; [[0, 0.8, 0, 0.75], [0.55, 0.6, 0.1, 0.5], [-0.55, 0.6, 0.1, 0.5], [0, 0.6, -0.5, 0.5], [0, 1.3, -0.1, 0.45]].forEach(([x, y, z, r]) => gA(b, U.sph, r > 0.6 ? C[0] : C[1], x, y, z, r)); eyes3(b, 1, 0.68); },
+    ghost(b, C) { const U = M3.unit; gA(b, U.sph, C[0], 0, 1.15, 0, 0.82); gA(b, U.cyl8, C[0], 0, 0.55, 0, 0.82, 1.1, 0.82); for (const s of [-1, 1]) gA(b, U.sph, INK, s * 0.28, 1.25, 0.72, 0.12, 0.2, 0.08); gA(b, U.sph, INK, 0, 0.9, 0.78, 0.12, 0.14, 0.06); },
+    chalk(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.45, 0, 0.45, 2, 0.45, Math.PI / 2, 0, 0); gA(b, U.cyl, "#ff9a2e", 0, 0.45, -0.9, 0.47, 0.25, 0.47, Math.PI / 2, 0, 0); eyes3(b, 0.88, 0.4, 0.8, 0.28); },
+    bit(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.42, 0, 0.42, 0.9, 0.42, Math.PI / 2, 0, 0); eyes3(b, 0.82, 0.15, 0.75, 0.26); },
+    duster(b, C) { const U = M3.unit; gA(b, U.box, C[1], 0, 0.3, 0, 1.6, 0.6, 1.05); gA(b, U.box, C[0], 0, 0.85, 0, 1.45, 0.55, 0.95); gA(b, U.cyl, C[0], 0, 1.25, 0, 0.3, 0.4, 0.3); eyes3(b, 0.85, 0.5, 0.9, 0.4); },
+    crayon(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.45, -0.15, 0.42, 1.4, 0.42, Math.PI / 2, 0, 0); gA(b, U.cyl, "#ffffff", 0, 0.45, -0.2, 0.44, 0.7, 0.44, Math.PI / 2, 0, 0); gA(b, U.cone, C[0], 0, 0.45, 0.8, 0.42, 0.55, 0.42, Math.PI / 2, 0, 0); eyes3(b, 0.88, -0.1, 0.75, 0.26); },
+    glue(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.65, 0, 0.62, 1.3, 0.62); gA(b, U.cone, C[1], 0, 1.6, 0, 0.42, 0.65, 0.42); gA(b, U.box, C[2], 0, 0.6, 0.6, 0.8, 0.45, 0.06); eyes3(b, 1.05, 0.62, 0.8, 0.28); },
+    splodge(b, C) { blob3(b, C[0], 1.05, 0.8, 1.05); const U = M3.unit; [[0.9, 0.3, 0.3], [-0.85, 0.35, -0.3], [0.2, 0.3, -0.95]].forEach(([x, y, z]) => gA(b, U.sph, C[0], x, y, z, 0.35)); eyes3(b, 1.05, 0.75); },
+    dot(b, C) { gA(b, M3.unit.sph, C[0], 0, 0.9, 0, 0.9); eyes3(b, 1.1, 0.78, 0.9); },
+    tube(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.55, -0.1, 0.62, 1.7, 0.62, Math.PI / 2, 0, 0); gA(b, U.cyl, C[1], 0, 0.55, 0.9, 0.32, 0.35, 0.32, Math.PI / 2, 0, 0); gA(b, U.box, C[1], 0, 0.55, -1, 1.3, 0.25, 0.12); gA(b, U.box, C[2], 0, 0.6, 0, 1.28, 0.5, 0.4); eyes3(b, 1.05, 0.3, 0.9, 0.3); },
+    ant(b, C) {
+      const U = M3.unit;
+      gA(b, U.sph, C[0], 0, 0.55, -0.75, 0.5, 0.45, 0.6); gA(b, U.sph, C[1], 0, 0.55, 0, 0.32); gA(b, U.sph, C[0], 0, 0.65, 0.6, 0.42);
+      for (const s of [-1, 1]) for (let i = 0; i < 3; i++) gA(b, U.cyl, C[0], s * 0.4, 0.3, -0.35 + i * 0.35, 0.05, 0.75, 0.05, 0, 0, s * 1.1);
+      for (const s of [-1, 1]) gA(b, U.cyl, C[0], s * 0.18, 1.05, 0.85, 0.04, 0.5, 0.04, 0.5, 0, -s * 0.4);
+      eyes3(b, 0.78, 0.92, 0.75, 0.28);
+    },
+    beetle(b, C) { const U = M3.unit; gA(b, U.sph, C[0], 0, 0.5, -0.1, 0.95, 0.7, 1.05); gA(b, U.box, C[2], 0, 1.05, -0.1, 0.06, 0.2, 1.8); gA(b, U.sph, C[2], 0, 0.45, 0.85, 0.42); eyes3(b, 0.62, 1.15, 0.75, 0.3); },
+    snail(b, C, e) {
+      const U = M3.unit;
+      if (!(e && e.shellT > 0)) { gA(b, U.sph, C[1], 0, 0.3, 0.2, 0.55, 0.3, 1.15); for (const s of [-1, 1]) { gA(b, U.cyl, C[1], s * 0.2, 0.75, 1, 0.06, 0.6, 0.06, 0.3, 0, -s * 0.2); gA(b, U.sph, "#ffffff", s * 0.26, 1.05, 1.1, 0.14); gA(b, U.sph, INK, s * 0.26, 1.05, 1.22, 0.07); } }
+      gA(b, U.sph, C[0], 0, 0.85, -0.2, 0.7, 0.75, 0.75); gA(b, U.ring, C[2], 0.05, 0.85, -0.2, 0.75, 0.75, 1.6, 0, Math.PI / 2, 0); gA(b, U.ring, C[2], 0.1, 0.9, -0.15, 0.38, 0.38, 1.4, 0, Math.PI / 2, 0);
+    },
+    queen(b, C) { DOODLE3.ant(b, C); const U = M3.unit; gA(b, U.cyl, C[2], 0, 1.15, 0.6, 0.28, 0.25, 0.28); for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; gA(b, U.cone, C[2], Math.sin(a) * 0.24, 1.36, 0.6 + Math.cos(a) * 0.24, 0.08, 0.2, 0.08); } },
+    frog(b, C) { const U = M3.unit; gA(b, U.sph, C[0], 0, 0.6, 0, 0.95, 0.65, 1); gA(b, U.sph, C[2], 0, 0.45, 0.45, 0.6, 0.4, 0.5); for (const s of [-1, 1]) { gA(b, U.sph, C[0], s * 0.42, 1.12, 0.45, 0.3); gA(b, U.sph, C[1], s * 0.75, 0.2, -0.4, 0.35, 0.2, 0.55); } eyes3(b, 1.2, 0.68, 0.85, 0.5); gA(b, U.smile, INK, 0, 0.75, 0.88, 0.25, 0.18, 0.2, 0, 0, Math.PI); },
+    brolly(b, C) { const U = M3.unit; gA(b, U.cyl8, C[0], 0, 1.35, 0, 1.05, 0.1, 1.05); gA(b, new G3.T.CylinderGeometry(0, 1, 1, 8), C[0], 0, 1.65, 0, 1.05, 0.55, 1.05); gA(b, U.cyl, INK, 0, 0.65, 0, 0.06, 1.4, 0.06); gA(b, U.sph, C[1], 0, 2, 0, 0.12); gA(b, U.sph, C[2], 0, 0.6, 0, 0.42, 0.55, 0.42); eyes3(b, 0.8, 0.38, 0.75, 0.24); },
+    cloud(b, C) { const U = M3.unit; [[0, 0.95, 0, 0.8], [0.7, 0.75, 0, 0.6], [-0.7, 0.75, 0, 0.6], [0.35, 1.35, -0.2, 0.55], [-0.3, 1.3, -0.25, 0.5]].forEach(([x, y, z, r], i) => gA(b, U.sph, i ? C[1] : C[0], x, y, z, r)); eyes3(b, 1.05, 0.78, 1); gA(b, U.smile, INK, 0, 0.8, 0.8, 0.18, 0.14, 0.12, 0, 0, Math.PI); },
+  };
+  function enemyGeo(e) {
+    const def = ENEMIES[e.kind], C = e.col ? [e.col, "#ffffff", e.col] : KILL_COLS[e.kind] || ["#24357f", "#4a5bc0", "#ffffff"];
+    const key = `${e.kind}|${e.col || ""}|${e.kind === "snail" && e.shellT > 0 ? 1 : 0}`;
+    let g = M3.geo.get(key);
+    if (g) return g;
+    m3Init();
+    const b = GB();
+    (DOODLE3[e.kind] || DOODLE3.dot)(b, C, e);
+    if (def.boss) { gA(b, M3.unit.oct, GOLD, 0, 2.15, 0, 0.18); }
+    g = gBuild(b, def.boss ? 0.12 : 0.32); M3.geo.set(key, g);
+    return g;
+  }
+  function makeModel() {
+    const T = G3.T, g = new T.Group();
+    const body = new T.Mesh(M3.unit.box, new T.MeshToonMaterial({ vertexColors: true, gradientMap: M3.grad }));
+    const line = new T.Mesh(M3.unit.box, new T.ShaderMaterial({ uniforms: { w: { value: 1.2 }, col: { value: new T.Color(0x1d2440) }, op: { value: 1 } }, vertexShader: OUT_VS, fragmentShader: OUT_FS, side: T.BackSide }));
+    g.rotation.order = "YXZ";
+    g.add(line, body); g.userData = { body, line };
+    return g;
+  }
+  // place a toon model. o: {x, y (page), h, yaw, rx, rz, sx, sy, sz, tint [r,g,b], flash, em [r,g,b], op, w}
+  function model(name, geo, o) {
+    const g = pool(name, makeModel), { body, line } = g.userData;
+    body.geometry = geo; line.geometry = geo;
+    g.position.set(o.x, o.h || 0, o.y);
+    g.rotation.set(o.rx || 0, o.yaw || 0, o.rz || 0);
+    const s = o.s || 1;
+    g.scale.set((o.sx ?? 1) * s, (o.sy ?? 1) * s, (o.sz ?? o.sx ?? 1) * s);
+    const m = body.material, tn = o.tint || [1, 1, 1], f = o.flash || 0, em = o.em;
+    m.color.setRGB(tn[0], tn[1], tn[2]);
+    if (em) m.emissive.setRGB(em[0] + f, em[1] + f, em[2] + f); else m.emissive.setRGB(f, f, f);
+    const op = o.op ?? 1;
+    m.transparent = op < 0.99; m.opacity = op; m.depthWrite = op >= 0.99;
+    const lm = line.material;
+    lm.uniforms.op.value = op; lm.transparent = op < 0.99; lm.depthWrite = op >= 0.99;
+    lm.uniforms.w.value = o.w ?? 1.15;
+    line.visible = o.line !== false && op > 0.15;
+    body.renderOrder = line.renderOrder = op < 0.99 ? 5 : 0;
+    return g;
+  }
+  const yawTo = (dx, dy) => Math.atan2(dx, dy);
+  const angLerp = (a, b, k) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + d * k; };
+  // 3D projectiles
+  function shotGeo(kind) {
+    const key = "shot|" + kind;
+    let g = M3.geo.get(key);
+    if (g !== undefined) return g;
+    m3Init();
+    const U = M3.unit, b = GB();
+    switch (kind) {
+      case "star": case "hbolt": gA(b, extr("sstar", starPts(9, 4.2), 3, 1.5), "#ffd23f", 0, 0, 0, 1); break;
+      case "rocket":
+        gA(b, U.cyl, "#f4f5f8", 0, 0, 0, 3.6, 13, 3.6, Math.PI / 2, 0, 0); gA(b, U.cone, "#e0525b", 0, 0, 9, 3.6, 5, 3.6, Math.PI / 2, 0, 0);
+        for (const a of [0, 2.09, 4.19]) gA(b, U.box, "#e0525b", Math.sin(a) * 3.8, Math.cos(a) * 3.8, -5, 1, 4, 4, 0, 0, -a);
+        break;
+      case "cannon": gA(b, U.sph, "#3d4560", 0, 0, 0, 6); gA(b, U.sph, "#ffffff", -2, 2.4, 2.4, 1.3); break;
+      case "bomblet": gA(b, U.sph, "#3d4560", 0, 0, 0, 4); gA(b, U.cyl, "#e0525b", 0, 4, 0, 0.8, 2.5, 0.8); break;
+      case "ice": gA(b, U.oct, "#bfe6ff", 0, 0, 0, 5, 8, 5); break;
+      case "thorn": gA(b, U.cone, "#4fb35a", 0, 0, 0, 2.2, 10, 2.2, Math.PI / 2, 0, 0); break;
+      case "meteor": gA(b, U.sph, "#8b5a2b", 0, 0, 0, 22); gA(b, U.sph, "#6e401c", 9, 9, 14, 6); gA(b, U.sph, "#6e401c", -10, 4, 15, 4.5); break;
+      case "comet": gA(b, U.sph, "#dff3ff", 0, 0, 0, 20); gA(b, U.oct, "#ffffff", 8, 9, 13, 6); break;
+      case "pencil": gA(b, U.cyl, "#ffd23f", 0, 0, -2, 2.6, 16, 2.6, Math.PI / 2, 0, 0); gA(b, U.cone, "#f2d3a8", 0, 0, 8, 2.6, 5, 2.6, Math.PI / 2, 0, 0); gA(b, U.cyl, "#ff8fab", 0, 0, -10.5, 2.6, 2.5, 2.6, Math.PI / 2, 0, 0); break;
+      default: M3.geo.set(key, null); return null;
+    }
+    g = gBuild(b); M3.geo.set(key, g);
+    return g;
+  }
+  function orbit3(tw, UL, t, lift) {
+    const list = [];
+    if (UL.tier >= 4) list.push(["gem", UL.tier >= 5 ? GOLD : UL.col, 3]);
+    for (const it of UL.items) if (ACC_SLOT[it.acc] === "orbit") list.push([it.acc, it.gold ? GOLD : it.col, it.big ? 4 : 3]);
+    list.forEach(([kind, col, n], j) => {
+      for (let i = 0; i < n; i++) {
+        const a = t * (1.3 + j * 0.4) * (j % 2 ? -1 : 1) + i * Math.PI * 2 / n + j, r = R + 10 + j * 6;
+        const x = tw.x + Math.cos(a) * r, y = tw.y + Math.sin(a) * r, h = 26 + j * 8 + Math.sin(a * 2 + t) * 5 + lift;
+        if (kind === "bubbles") model("orb3", gem3("bub"), { x, y, h, s: 4.5, tint: [1, 1, 1], em: [0.1, 0.12, 0.15], w: 0.8 });
+        else model("orb3", gem3(kind === "sparks" ? "spark" : "gem"), { x, y, h, s: kind === "sparks" ? 3.2 : 4.2, yaw: t * 3 + i, rz: kind === "sparks" ? t * 4 : 0, tint: parseCol(col), em: kind === "sparks" ? [0.35, 0.3, 0.1] : [0.12, 0.12, 0.12], w: 0.9 });
+      }
+    });
+  }
+  function gem3(kind) {
+    const key = "gem3|" + kind;
+    let g = M3.geo.get(key);
+    if (g) return g;
+    const U = M3.unit, b = GB();
+    if (kind === "puff") { gA(b, U.sph, "#ffffff", 0, 0, 0, 1); gA(b, U.sph, "#ffffff", 0.55, 0.35, 0.2, 0.6); gA(b, U.sph, "#ffffff", -0.5, 0.3, -0.25, 0.55); gA(b, U.sph, "#ffffff", 0.1, -0.4, 0.5, 0.5); }
+    else if (kind === "ring") gA(b, new G3.T.TorusGeometry(1, 0.05, 6, 40), "#ffffff", 0, 0, 0, 1, 1, 1, Math.PI / 2, 0, 0);
+    else if (kind === "bub") { gA(b, U.sph, "#d8f2ff", 0, 0, 0, 1); gA(b, U.sph, "#ffffff", -0.4, 0.45, 0.6, 0.25); }
+    else if (kind === "spark") { gA(b, U.oct, "#ffffff", 0, 0, 0, 0.5, 1.3, 0.5); gA(b, U.oct, "#ffffff", 0, 0, 0, 1.3, 0.5, 0.5); }
+    else gA(b, U.oct, "#ffffff", 0, 0, 0, 0.9, 1.3, 0.9);
+    g = gBuild(b, 0.3); M3.geo.set(key, g);
+    return g;
+  }
   function render3D(now) {
     const t = now / 1000;
     const running = started && !over && !paused && !menuOpen && hitstop <= 0;
@@ -6357,6 +6874,7 @@
     if (G3.bgStamp !== bgStamp) { G3.bgStamp = bgStamp; G3.paperTex.needsUpdate = true; }
     for (const name in G3.pools) G3.pools[name].n = 0;
     G3.nq = 0; G3.ng = 0;
+    m3Init(); M3.puffs = 0;
 
     // camera shake
     const cam = G3.cam;
@@ -6459,13 +6977,18 @@
       } else {
         const mp = morphPose(tw), tv = mp && mp.old ? { ...tw, paths: tw.morph.paths, level: tw.morph.level } : tw;
         const UL = upgLook(tv);
-        if (UL && UL.tier >= 4 && settings.vfx) for (let i = 0; i < 3; i++) {
-          const a = t * 1.3 + i * 2.09;
-          spriteOf("ustar", gemTex(UL.tier >= 5 ? "#f3cf55" : UL.col).tex, tw.x + Math.cos(a) * (R + 12), tw.y + Math.sin(a) * (R + 12) * 0.6, R * 1.2 + Math.sin(a * 2) * 6 + lift, 11, t * 2);
-        }
-        const msx = mp ? (Math.abs(mp.sx) < 0.05 ? 0.05 : mp.sx) : 1;
-        standee({ x: tw.x, y: tw.y, tex: UL ? towerTexU(tv, UL) : towerTex(tw.type, tv.level), mid: R * 1.12, lift: lift + (mp ? mp.lift : 0), sx: msx / sq, sy: sq * (mp ? 1 - mp.sq : 1), rot: (tw.rot || 0) * 0.5 + Math.sin(kick * 9) * 0.1 * kick,
-          tint, flash: Math.max(0, (tw.sheen || 0) - 0.5) * 0.5, depth: 2.2 });
+        if (UL) orbit3(tw, UL, t, lift);
+        // turn to face whatever it last shot at
+        let aimX = tw.aimX, aimY = tw.aimY;
+        if (tw.type === "sun" && tw.beams && tw.beams.length && !tw.beams[0].e.dead) { aimX = tw.beams[0].e.x; aimY = tw.beams[0].e.y; }
+        if (aimX !== undefined && Math.hypot(aimX - tw.x, aimY - tw.y) > 4) tw.yaw3 = angLerp(tw.yaw3 ?? 0, yawTo(aimX - tw.x, aimY - tw.y), Math.min(1, dt * 14 || 0.2));
+        const yaw = (tw.yaw3 || 0) + (mp ? mp.spin : 0);
+        const geo = towerGeo(tw.type, UL, tv.level);
+        const bk = kick * kick * 3.5;
+        model("tower3", geo, { x: tw.x - Math.sin(yaw) * bk, y: tw.y - Math.cos(yaw) * bk, h: lift + (mp ? mp.lift : 0) + (TYPES[tw.type].water ? Math.sin(t * 2.4 + tw.x) * 1.2 : 0), yaw,
+          rz: TYPES[tw.type].water ? Math.sin(t * 1.8 + tw.y) * 0.06 : 0, sx: 1 / sq * (mp ? 1 + mp.sq : 1), sy: sq * (mp ? 1 - mp.sq : 1),
+          tint, flash: Math.max(0, (tw.sheen || 0) - 0.5) * 0.45 + (mp && mp.old === false && tw.morph && tw.morph.t < tw.morph.dur * 0.55 ? 0.35 : 0), w: 1.25 });
+        if (UL && UL.tier >= 5 && settings.vfx) pushGlow(tw.x, 6, tw.y, R * 3.2 + Math.sin(t * 4) * 6, parseCol(UL.col), 0.32);
       }
     }
     for (const d of drops) {
@@ -6492,15 +7015,21 @@
       else if (e.slowT > 0) tint = [0.82, 0.92, 1];
       if (e.burnT > 0) tint = [1, 0.78 + Math.sin(t * 20) * 0.08, 0.62];
       const roll = e.roll ? Math.cos(e.roll * Math.PI * 2) : 1;
-      const tex = enemyTex(e, frame);
       const x = e.x - Math.cos(e.a) * kb * 5, y = e.y - Math.sin(e.a) * kb * 5;
       const wb = Math.cos((1 - sq) * 13);
-      standee({ x, y, tex, clip: true, mid: def.r * 1.05, lift: bob + hop + fly + bub, sx: flip * (1 + sq * 0.26 * wb), sy: (1 - sq * 0.22 * wb) * roll, tint, flash: fl * 0.95, depth: 1.2, opacity: e.hidden ? 0.3 : 1,
-        rot: e.kind === "scribble" ? Math.sin(t * 6 + e.seed) * 0.12 : 0 });
-      const m = standeeMid(x, y, def.r * 1.05 + bob + hop + fly + bub);
+      const ma = e.a ?? 0, walk = fxOn && !e.stunT && !def.fly ? Math.sin(t * 11 + e.seed * 9) : 0;
+      const ty3 = Math.max(-1.75, Math.min(1.75, yawTo(Math.cos(ma), Math.sin(ma))));
+      e.yaw3 = angLerp(e.yaw3 ?? ty3, ty3, Math.min(1, dt * 10 || 0.15));
+      const rr = def.r * 1.2;
+      model("doodle3", enemyGeo(e), { x, y, h: bob + hop + fly + bub, yaw: e.yaw3 + (e.kind === "scissors" && e.dashT > 0 ? Math.sin(t * 40) * 0.2 : 0),
+        rz: walk * 0.1 + (e.kind === "plane" ? Math.sin(t * 3 + e.seed) * 0.25 : 0), rx: e.kind === "plane" ? -0.12 : 0,
+        sx: rr * (1 + sq * 0.3 * wb), sy: rr * (1 - sq * 0.26 * wb) * Math.abs(roll) * (1 + Math.abs(walk) * 0.04), sz: rr * (1 + sq * 0.3 * wb),
+        tint: e.shiny ? [1, 0.93, 0.6] : tint, flash: fl * 0.9 + (e.shiny ? 0.08 + Math.sin(t * 6) * 0.06 : 0), op: e.hidden ? 0.3 : 1, w: def.boss ? 1.5 : 1.05, line: def.boss || (enemies.length < 70 && fxPerf > 0.6) });
+      if (e.shiny && settings.vfx) pushGlow(x, def.r, y, def.r * 3.4, [1, 0.85, 0.3], 0.35);
+      const m = { x, y, h: def.r * 0.95 + bob + hop + fly + bub };
       if (e.stunT > 0 && e.stunKind === "ice") {
         const box = pool("ice", () => new G3.T.Mesh(G3.boxG, new G3.T.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.45, depthWrite: false })));
-        box.position.set(m.x, m.h, m.y); box.rotation.set(LEAN, 0.3, 0); box.scale.set(def.r * 2.5, def.r * 2.6, def.r * 1.6); box.renderOrder = 5;
+        box.position.set(m.x, m.h, m.y); box.rotation.set(0, 0.3, 0); box.scale.set(def.r * 2.5, def.r * 2.4, def.r * 2.5); box.renderOrder = 5;
       } else if (e.stunT > 0 && e.stunKind === "bubble") {
         const sph = pool("bubble", () => new G3.T.Mesh(G3.sphG, new G3.T.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.32, depthWrite: false })));
         sph.position.set(m.x, m.h, m.y); sph.scale.setScalar(def.r + (e.bub && e.bub.giant ? 20 : 10)); sph.renderOrder = 5;
@@ -6530,7 +7059,17 @@
       const spin = s.kind === "star" || s.kind === "hbolt" || s.kind === "wish" || s.kind === "tumble" || s.kind === "thorn";
       const rot = spin ? -(s.rot || 0) : -(s._ang3 ?? 0);
       const half = SHOT_HALF[s.kind] || 14;
-      spriteOf("shot", shotTex(s.kind).tex, x, y, h, half * 2 * (s.kind === "wish" ? 1.4 : 1.1), rot);
+      const sg = shotGeo(s.kind);
+      if (sg) {
+        const p0 = s._p3 || [x, h, y], dx = x - p0[0], dh = h - p0[1], dz = y - p0[2];
+        if (Math.abs(dx) + Math.abs(dz) + Math.abs(dh) > 0.3) { s._yw = Math.atan2(dx, dz); s._pt = -Math.atan2(dh, Math.hypot(dx, dz)); }
+        s._p3 = [x, h, y];
+        const spinS = s.kind === "star" || s.kind === "hbolt";
+        model("shot3", sg, { x, y, h, yaw: spinS ? 0 : s._yw || 0, rx: spinS ? -1.05 : s._pt || 0, rz: spinS ? t * 12 + (s.seed || 0) : s.kind === "rocket" ? t * 8 : 0,
+          s: s.kind === "meteor" || s.kind === "comet" ? 1 : 1.1, em: s.kind === "comet" ? [0.25, 0.3, 0.35] : s.kind === "meteor" ? [0.25, 0.1, 0] : [0.08, 0.08, 0.08], w: 1 });
+        if (s.kind === "meteor" || s.kind === "comet") pushGlow(x, h, y, 110, s.kind === "comet" ? [0.6, 0.85, 1] : [1, 0.55, 0.2], 0.55);
+        if (s.kind === "rocket" && settings.vfx) { const yw = s._yw || 0; pushGlow(x - Math.sin(yw) * 9, h, y - Math.cos(yw) * 9, 26, [1, 0.6, 0.2], 0.8); }
+      } else spriteOf("shot", shotTex(s.kind).tex, x, y, h, half * 2 * (s.kind === "wish" ? 1.4 : 1.1), rot);
       if (settings.vfx && juicy() && (TRAIL[s.kind] || s.pc) && s.kind !== "rainbow") {
         const tu = s._tru || (s._tru = []), L0 = tu[tu.length - 1];
         if (!L0 || Math.abs(L0[0] - x) + Math.abs(L0[1] - h) + Math.abs(L0[2] - y) > 0.5) { tu.push([x, h, y]); if (tu.length > 12) tu.shift(); }
@@ -6550,7 +7089,7 @@
     // magnifier beams
     for (const tw of towers) {
       if (tw.type !== "sun" || !tw.beams || !tw.beams.length) continue;
-      const lens = standeeMid(tw.x - 3, tw.y, R * 1.25);
+      const lens = { x: tw.x + Math.sin(tw.yaw3 || 0) * 4, y: tw.y + Math.cos(tw.yaw3 || 0) * 4, h: 33 };
       for (const b of tw.beams) {
         const e = b.e; if (e.dead) continue;
         const em = standeeMid(e.x, e.y, ENEMIES[e.kind].r);
@@ -6590,7 +7129,14 @@
     // --- particles ---
     let n = 0;
     for (const p of parts) {
-      if (p.k) { if (!GROUND_K[p.k]) n = draw3K(p, n); continue; }
+      if (p.k) {
+        if (!GROUND_K[p.k]) n = draw3K(p, n);
+        else if (p.k === "wave" && p.r1 > 50 && juicy()) {
+          const pr = 1 - Math.max(0, p.life / p.max), ee = 1 - Math.pow(1 - pr, 3), r = p.r0 + (p.r1 - p.r0) * ee;
+          model("shock3", gem3("ring"), { x: p.x, y: p.y, h: 4 + pr * 10, sx: r, sy: (p.wd || 4) * (1 - pr) * 2 + 2, sz: r * (p.flat || 1), tint: parseCol(p.color + "1)"), em: parseCol(p.color + "1)").map((v) => v * 0.7), op: Math.max(0, 1 - pr) * 0.9, w: 0.5 });
+        }
+        continue;
+      }
       const a = Math.max(0, p.life / p.max);
       if (p.ring || p.ghost || p.slash) continue;
       if (p.flash) { n = pushPoint(n, p.x, 12, p.y, p.r * 2.6 * (0.55 + 0.45 * (1 - a)), parseCol(p.color), a * 0.9, 0, SHAPES.soft); continue; }
@@ -6648,7 +7194,8 @@
     if (placing && hover.inside && started && !over) {
       const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
       const tex = placing === "hero" ? texFrom(`h|${heroId}|${prog.look.hero[heroId] || ""}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
-      standee({ x: hover.x, y: hover.y, tex, mid: R * 1.12, lift: 10 + Math.sin(t * 5) * 2, opacity: ok ? 0.9 : 0.45, tint: ok ? [1, 1, 1] : [1, 0.6, 0.6], back: false });
+      if (placing === "hero") standee({ x: hover.x, y: hover.y, tex, mid: R * 1.12, lift: 10 + Math.sin(t * 5) * 2, opacity: ok ? 0.9 : 0.45, tint: ok ? [1, 1, 1] : [1, 0.6, 0.6], back: false });
+      else model("ghost3", towerGeo(placing, null, 1), { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55] });
     }
 
     for (const name in G3.pools) { const p = G3.pools[name]; for (let i = p.n; i < p.items.length; i++) p.items[i].visible = false; }
@@ -7622,7 +8169,7 @@
     packShape(c, hw, hh, z);
     const sw = Math.sin(t * 1.3) * hw;
     const g = c.createLinearGradient(-hw + sw, -hh, hw - sw, hh);
-    HOLO.forEach((col, i) => g.addColorStop(((i / (HOLO.length - 1)) + hue) % 1.0001, col));
+    HOLO.forEach((col, i) => g.addColorStop(Math.min(1, ((i / (HOLO.length - 1)) + hue) % 1.0001), col));
     c.fillStyle = g; c.fill(); c.shadowColor = "transparent";
     c.save(); c.clip();
     // diagonal foil stripes
@@ -7697,7 +8244,7 @@
     }
     const o = res.o, rb = !!o.prize;
     c.fillStyle = "#fffdf6"; c.fill();
-    if (rb) { const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); HOLO.forEach((col, i) => g.addColorStop(((i / 4) + t * 0.15) % 1.0001, col)); c.strokeStyle = g; }
+    if (rb) { const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); HOLO.forEach((col, i) => g.addColorStop(Math.min(1, ((i / 4) + t * 0.15) % 1.0001), col)); c.strokeStyle = g; }
     else c.strokeStyle = o.col;
     c.lineWidth = cw * 0.06; c.stroke();
     // rarity ribbon
