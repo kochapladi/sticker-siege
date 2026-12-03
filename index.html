@@ -2544,6 +2544,267 @@
       c.restore();
     }
   }
+
+  // ---------- Upgrade looks: every path changes how a sticker looks and how its shots glow ----------
+  // [path colour, accessory at tier 2, accessory at tier 4]
+  const UPG_LOOK = {
+    star:    [["#e0525b", "spikes", "flames"], ["#3d7bff", "band", "jet"], ["#2f9e5a", "monocle", "antenna"]],
+    rainbow: [["#2f8fd6", "drops", "crown"], ["#ff9a2e", "band", "wings"], ["#9b6bff", "shades", "halo"]],
+    snow:    [["#2f8fd6", "icicles", "crown"], ["#5ec8f2", "spikes", "orbit"], ["#8f7bff", "scarf", "wings"]],
+    rocket:  [["#e0525b", "band", "flames"], ["#ff9a2e", "jet", "wings"], ["#2f9e5a", "monocle", "antenna"]],
+    zap:     [["#e8b400", "sparks", "crown"], ["#9b6bff", "band", "halo"], ["#2f8fd6", "goggles", "jet"]],
+    sun:     [["#ff7a1a", "flames", "sunrays"], ["#2f8fd6", "monocle", "orbit"], ["#e0525b", "band", "wings"]],
+    heart:   [["#ff6fa0", "bow", "wings"], ["#e0525b", "sparks", "crown"], ["#e8b400", "band", "halo"]],
+    jar:     [["#e8b400", "coins", "crown"], ["#ff6fa0", "bow", "orbit"], ["#2f9e5a", "band", "wings"]],
+    cactus:  [["#e0525b", "spikes", "crown"], ["#ff9a2e", "flower", "orbit"], ["#8b5a2b", "roots", "leaves"]],
+    bubble:  [["#2f8fd6", "bubbles", "crown"], ["#9b6bff", "band", "wings"], ["#2f9e5a", "goggles", "jet"]],
+    duck:    [["#2f8fd6", "goggles", "jet"], ["#e8b400", "bow", "crown"], ["#ff6fa0", "band", "bubbles"]],
+    boat:    [["#e0525b", "band", "flames"], ["#e8b400", "coins", "crown"], ["#2f8fd6", "monocle", "hat"]],
+  };
+  const ACC_SLOT = { spikes: "rim", flames: "top", band: "top", jet: "low", monocle: "eye", antenna: "top", drops: "low", crown: "top", wings: "side",
+    shades: "eye", halo: "top", icicles: "low", orbit: "orbit", scarf: "low", sparks: "orbit", goggles: "eye", sunrays: "rim", bow: "top", coins: "low",
+    flower: "top", roots: "low", leaves: "side", bubbles: "orbit", hat: "top" };
+  const ACC_BACK = new Set(["spikes", "jet", "wings", "sunrays", "leaves", "halo"]);
+  const ACC_NAME = { spikes: "spiky edge", flames: "flame crown", band: "headband", jet: "jet boosters", monocle: "monocle", antenna: "antenna", drops: "paint drips",
+    crown: "crown", wings: "wings", shades: "sunglasses", halo: "halo", icicles: "icicles", orbit: "orbiting gems", scarf: "scarf", sparks: "sparks",
+    goggles: "goggles", sunrays: "sun rays", bow: "bow", coins: "coin stack", flower: "flower", roots: "roots", leaves: "leaves", bubbles: "bubbles", hat: "captain's hat" };
+  // where things sit on each sticker: top of the head, eye line, bottom edge
+  const DECO_POS = { star: [-25, 2, 20], rainbow: [-16, 2, 15], snow: [-23, 0, 22], rocket: [-25, -4, 22], zap: [-24, 0, 22], sun: [-23, -3, 22],
+    heart: [-18, 0, 20], jar: [-24, 4, 23], cactus: [-25, 0, 23], bubble: [-24, -4, 22], duck: [-20, -4, 20], boat: [-18, 2, 18] };
+  const hexA = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},`; };
+  function upgLook(t) {
+    const kit = UPG_LOOK[t.type], p = t.paths;
+    if (!kit || !p) return null;
+    let d = 0; for (let i = 1; i < 3; i++) if (p[i] > p[d]) d = i;
+    const tier = p[d] || 0;
+    if (!tier) return null;
+    let si = -1; for (let i = 0; i < 3; i++) if (i !== d && p[i] > 0 && (si < 0 || p[i] > p[si])) si = i;
+    const L = { d, tier, col: kit[d][0], si, sT: si >= 0 ? p[si] : 0, p: p.slice(), items: [] };
+    const used = new Set();
+    const put = (acc, col, big, gold) => { const sl = ACC_SLOT[acc]; if (used.has(sl)) return; used.add(sl); L.items.push({ acc, col, big, gold }); };
+    if (tier >= 4) put(kit[d][2], kit[d][0], true, tier >= 5);
+    if (tier >= 2) put(kit[d][1], kit[d][0], tier >= 3, false);
+    if (L.sT >= 2) put(kit[si][1], kit[si][0], false, false);
+    L.key = `${p.join("")}`;
+    return L;
+  }
+  function accDraw(c, acc, col, big, gold, pos, tm) {
+    const [top, eye, low] = pos, k = big ? 1.18 : 1, dark = "rgba(30,32,48,0.85)";
+    c.lineJoin = "round"; c.lineCap = "round";
+    const edge = () => { c.lineWidth = 1.6; c.strokeStyle = dark; c.stroke(); };
+    switch (acc) {
+      case "spikes": {
+        const n = big ? 14 : 10;
+        for (let i = 0; i < n; i++) {
+          const a = i / n * Math.PI * 2 + 0.2, r0 = R * 0.9, r1 = R * (1.22 + (big ? 0.1 : 0));
+          c.beginPath(); c.moveTo(Math.cos(a - 0.17) * r0, Math.sin(a - 0.17) * r0); c.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); c.lineTo(Math.cos(a + 0.17) * r0, Math.sin(a + 0.17) * r0);
+          c.closePath(); c.fillStyle = gold ? "#f3cf55" : col; c.fill(); edge();
+        }
+        break;
+      }
+      case "sunrays": {
+        c.save(); c.rotate(tm * 0.6);
+        for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(-3.5, -R * 0.9); c.lineTo(0, -R * 1.5 * k); c.lineTo(3.5, -R * 0.9); c.closePath(); c.fillStyle = i % 2 ? "#ffd23f" : col; c.fill(); }
+        c.restore(); break;
+      }
+      case "flames": {
+        const f = 1 + Math.sin(tm * 14) * 0.08;
+        [[-8, 0.8], [0, 1.15], [8, 0.8]].forEach(([x, h]) => {
+          const H = 13 * h * k * f;
+          c.beginPath(); c.moveTo(x - 5, top + 3); c.quadraticCurveTo(x - 6, top - H * 0.6, x, top - H); c.quadraticCurveTo(x + 6, top - H * 0.6, x + 5, top + 3); c.closePath();
+          c.fillStyle = gold ? "#ffd23f" : col; c.fill(); edge();
+          c.beginPath(); c.moveTo(x - 2.5, top + 2); c.quadraticCurveTo(x, top - H * 0.55, x + 2.5, top + 2); c.closePath(); c.fillStyle = "#ffe98a"; c.fill();
+        });
+        break;
+      }
+      case "band": {
+        const y = top + 7;
+        c.beginPath(); c.moveTo(-15, y + 2); c.quadraticCurveTo(0, y - 3, 15, y + 2); c.lineWidth = 6 * k; c.strokeStyle = dark; c.stroke();
+        c.lineWidth = 4.4 * k; c.strokeStyle = col; c.stroke();
+        c.beginPath(); c.moveTo(14, y + 1); c.quadraticCurveTo(22, y - 2 + Math.sin(tm * 6) * 2, 26, y + 5); c.moveTo(14, y + 2); c.quadraticCurveTo(21, y + 6, 24, y + 11 + Math.sin(tm * 6 + 1) * 2);
+        c.lineWidth = 3.4; c.strokeStyle = col; c.stroke();
+        break;
+      }
+      case "jet": {
+        for (const sx of [-1, 1]) {
+          c.save(); c.translate(sx * R * 0.92, low - 6); c.rotate(sx * 0.18);
+          c.beginPath(); c.roundRect(-4.5, -10, 9, 15, 3); c.fillStyle = gold ? "#f3cf55" : "#c9ced8"; c.fill(); edge();
+          c.fillStyle = col; c.fillRect(-4.5, -5, 9, 3);
+          const fl = (big ? 13 : 9) * (0.85 + Math.sin(tm * 30 + sx) * 0.15);
+          c.beginPath(); c.moveTo(-3.5, 5); c.quadraticCurveTo(0, 5 + fl * 1.3, 3.5, 5); c.closePath(); c.fillStyle = "#ff8a3d"; c.fill();
+          c.beginPath(); c.moveTo(-2, 5); c.quadraticCurveTo(0, 5 + fl * 0.8, 2, 5); c.closePath(); c.fillStyle = "#ffe98a"; c.fill();
+          c.restore();
+        }
+        break;
+      }
+      case "monocle": {
+        c.beginPath(); c.arc(8, eye, 6.5 * k, 0, 7); c.fillStyle = "rgba(200,235,255,0.35)"; c.fill();
+        c.lineWidth = 3; c.strokeStyle = dark; c.stroke(); c.lineWidth = 2; c.strokeStyle = gold ? "#f3cf55" : col; c.stroke();
+        c.beginPath(); c.moveTo(13, eye + 4); c.quadraticCurveTo(17, eye + 14, 12, low - 2); c.lineWidth = 1.2; c.strokeStyle = "#d4a017"; c.stroke();
+        c.beginPath(); c.arc(6, eye - 2.5, 1.6, 0, 7); c.fillStyle = "rgba(255,255,255,0.9)"; c.fill();
+        break;
+      }
+      case "goggles": {
+        c.beginPath(); c.moveTo(-R * 0.95, eye); c.lineTo(R * 0.95, eye); c.lineWidth = 4; c.strokeStyle = col; c.stroke();
+        for (const x of [-7.5, 7.5]) {
+          c.beginPath(); c.arc(x, eye, 6 * k, 0, 7); c.fillStyle = "rgba(150,215,255,0.6)"; c.fill(); c.lineWidth = 3; c.strokeStyle = gold ? "#f3cf55" : "#5a6170"; c.stroke();
+          c.beginPath(); c.arc(x - 2, eye - 2, 1.6, 0, 7); c.fillStyle = "#fff"; c.fill();
+        }
+        break;
+      }
+      case "shades": {
+        c.beginPath(); c.moveTo(-13, eye - 3); c.lineTo(13, eye - 3); c.lineWidth = 2.5; c.strokeStyle = "#1d1f2b"; c.stroke();
+        for (const x of [-7, 7]) {
+          c.beginPath(); c.moveTo(x - 6, eye - 3.5); c.lineTo(x + 6, eye - 3.5); c.lineTo(x + 5, eye + 3); c.quadraticCurveTo(x, eye + 6, x - 5, eye + 3); c.closePath();
+          c.fillStyle = "#1d1f2b"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = col; c.stroke();
+          c.beginPath(); c.moveTo(x - 3.5, eye - 1.5); c.lineTo(x - 0.5, eye - 1.5); c.lineWidth = 1.4; c.strokeStyle = "rgba(255,255,255,0.8)"; c.stroke();
+        }
+        break;
+      }
+      case "antenna": {
+        c.beginPath(); c.moveTo(4, top + 4); c.quadraticCurveTo(8, top - 6, 6, top - 13 * k); c.lineWidth = 2.2; c.strokeStyle = "#5a6170"; c.stroke();
+        const g = 0.5 + Math.sin(tm * 5) * 0.5;
+        c.beginPath(); c.arc(6, top - 13 * k, 7, 0, 7); c.fillStyle = hexA(col) + (0.15 + g * 0.25) + ")"; c.fill();
+        c.beginPath(); c.arc(6, top - 13 * k, 3.6, 0, 7); c.fillStyle = gold ? "#f3cf55" : col; c.fill(); edge();
+        break;
+      }
+      case "drops": {
+        [[-12, 6], [-2, 10], [9, 7]].forEach(([x, h], i) => {
+          const H = h * k * (0.9 + Math.sin(tm * 3 + i) * 0.1);
+          c.beginPath(); c.moveTo(x - 3.5, low - 3); c.lineTo(x - 3.5, low + H - 3); c.arc(x, low + H - 3, 3.5, Math.PI, 0, true); c.lineTo(x + 3.5, low - 3); c.closePath();
+          c.fillStyle = PAINTS[i % PAINTS.length]; c.fill(); edge();
+        });
+        break;
+      }
+      case "icicles": {
+        [[-13, 7], [-6, 11], [1, 8], [8, 12], [14, 6]].forEach(([x, h]) => {
+          c.beginPath(); c.moveTo(x - 3, low - 2); c.lineTo(x, low + h * k); c.lineTo(x + 3, low - 2); c.closePath();
+          c.fillStyle = "#dff3ff"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = col; c.stroke();
+        });
+        break;
+      }
+      case "scarf": {
+        c.beginPath(); c.moveTo(-15, low - 6); c.quadraticCurveTo(0, low, 15, low - 6); c.lineWidth = 7; c.strokeStyle = dark; c.stroke(); c.lineWidth = 5.5; c.strokeStyle = col; c.stroke();
+        c.beginPath(); c.moveTo(-9, low - 4); c.lineTo(-13, low + 9 + Math.sin(tm * 5) * 2); c.lineWidth = 5; c.stroke();
+        c.lineWidth = 1.2; c.strokeStyle = "rgba(255,255,255,0.8)"; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(-14, low - 5); c.quadraticCurveTo(0, low + 1, 14, low - 5); c.stroke(); c.setLineDash([]);
+        break;
+      }
+      case "crown": {
+        const y = top + 3, w = 13 * k, h = 11 * k;
+        c.beginPath(); c.moveTo(-w, y); c.lineTo(-w, y - h * 0.6); c.lineTo(-w * 0.5, y - h * 0.25); c.lineTo(0, y - h); c.lineTo(w * 0.5, y - h * 0.25); c.lineTo(w, y - h * 0.6); c.lineTo(w, y); c.closePath();
+        c.fillStyle = "#f3cf55"; c.fill(); edge();
+        c.fillStyle = col; for (const x of [-w * 0.55, 0, w * 0.55]) { c.beginPath(); c.arc(x, y - 3, 2.2, 0, 7); c.fill(); }
+        if (gold) { c.fillStyle = "#fff"; c.save(); c.translate(0, y - h - 3); c.rotate(tm * 2); starPath(c, 4, 0.4); c.fill(); c.restore(); }
+        break;
+      }
+      case "halo": {
+        c.save(); c.translate(0, top - 6 + Math.sin(tm * 3) * 1.5); c.scale(1, 0.32);
+        c.beginPath(); c.arc(0, 0, 14 * k, 0, 7); c.lineWidth = 9; c.strokeStyle = hexA(col) + "0.35)"; c.stroke();
+        c.lineWidth = 4.5; c.strokeStyle = gold ? "#ffd23f" : "#ffe98a"; c.stroke();
+        c.restore(); break;
+      }
+      case "wings": {
+        for (const sx of [-1, 1]) {
+          c.save(); c.translate(sx * R * 0.75, -4); c.scale(sx * k, k); c.rotate(-0.25 + Math.sin(tm * 8) * 0.12);
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(14, -16, 22, -12); c.quadraticCurveTo(20, -6, 16, -4); c.quadraticCurveTo(20, 0, 17, 3); c.quadraticCurveTo(12, 6, 0, 6); c.closePath();
+          c.fillStyle = gold ? "#fff3b0" : "#ffffff"; c.fill(); c.lineWidth = 1.8; c.strokeStyle = col; c.stroke();
+          c.beginPath(); c.moveTo(5, 1); c.lineTo(15, -7); c.moveTo(5, 3); c.lineTo(14, 1); c.lineWidth = 1; c.stroke();
+          c.restore();
+        }
+        break;
+      }
+      case "leaves": {
+        for (const sx of [-1, 1]) {
+          c.save(); c.translate(sx * R * 0.8, 4); c.scale(sx * k, k); c.rotate(-0.5 + Math.sin(tm * 2 + sx) * 0.08);
+          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(10, -14, 22, -8); c.quadraticCurveTo(12, 4, 0, 0); c.fillStyle = "#3cbf7a"; c.fill(); edge();
+          c.beginPath(); c.moveTo(2, -1); c.quadraticCurveTo(10, -6, 18, -7); c.lineWidth = 1; c.strokeStyle = "#1f7a4a"; c.stroke();
+          c.restore();
+        }
+        break;
+      }
+      case "roots": {
+        c.lineWidth = 3; c.strokeStyle = col;
+        [[-10, -16, 10], [0, 2, 12], [10, 16, 9]].forEach(([x, x2, h]) => { c.beginPath(); c.moveTo(x, low - 3); c.quadraticCurveTo((x + x2) / 2, low + h * 0.4, x2, low + h * k); c.stroke(); });
+        break;
+      }
+      case "orbit": case "sparks": case "bubbles": {
+        const n = big ? 4 : 3, rr = R + 7;
+        for (let i = 0; i < n; i++) {
+          const a = tm * 1.6 + i / n * Math.PI * 2, x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.55 - 2;
+          c.save(); c.translate(x, y);
+          if (acc === "orbit") { c.rotate(a); c.beginPath(); c.moveTo(0, -5); c.lineTo(3.5, 0); c.lineTo(0, 5); c.lineTo(-3.5, 0); c.closePath(); c.fillStyle = gold ? "#f3cf55" : col; c.fill(); edge(); }
+          else if (acc === "bubbles") { c.beginPath(); c.arc(0, 0, 4 + (i % 2) * 1.5, 0, 7); c.fillStyle = "rgba(190,230,255,0.45)"; c.fill(); c.lineWidth = 1.3; c.strokeStyle = col; c.stroke(); c.beginPath(); c.arc(-1.4, -1.4, 1.2, 0, 7); c.fillStyle = "#fff"; c.fill(); }
+          else { c.beginPath(); c.moveTo(-3, -5); c.lineTo(1, -1); c.lineTo(-1, 0); c.lineTo(3, 5); c.lineWidth = 2.4; c.strokeStyle = col; c.stroke(); }
+          c.restore();
+        }
+        break;
+      }
+      case "bow": {
+        c.save(); c.translate(11, top + 6); c.rotate(0.3); c.scale(k, k);
+        for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(sx * 10, -9, sx * 10, 0); c.quadraticCurveTo(sx * 10, 8, 0, 0); c.fillStyle = col; c.fill(); edge(); }
+        c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fillStyle = gold ? "#f3cf55" : "#fff"; c.fill(); edge();
+        c.restore(); break;
+      }
+      case "flower": {
+        c.save(); c.translate(3, top - 2); c.scale(k, k); c.rotate(tm * 0.5);
+        for (let i = 0; i < 5; i++) { c.rotate(Math.PI * 2 / 5); c.beginPath(); c.ellipse(0, -5, 3.2, 5, 0, 0, 7); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = dark; c.stroke(); }
+        c.beginPath(); c.arc(0, 0, 3, 0, 7); c.fillStyle = "#ffd23f"; c.fill(); edge();
+        c.restore(); break;
+      }
+      case "coins": {
+        for (let i = 0; i < (big ? 4 : 3); i++) {
+          c.beginPath(); c.ellipse(14, low - 1 - i * 3.6, 6.5, 2.8, 0, 0, 7); c.fillStyle = i % 2 ? "#e8b400" : "#f3cf55"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = "#8a5d00"; c.stroke();
+        }
+        break;
+      }
+      case "hat": {
+        const y = top + 6;
+        c.beginPath(); c.ellipse(0, y, 16 * k, 4, 0, 0, 7); c.fillStyle = "#1d2a5a"; c.fill(); edge();
+        c.beginPath(); c.moveTo(-11 * k, y - 1); c.quadraticCurveTo(-12 * k, y - 12 * k, 0, y - 13 * k); c.quadraticCurveTo(12 * k, y - 12 * k, 11 * k, y - 1); c.closePath(); c.fillStyle = "#24357f"; c.fill(); edge();
+        c.fillStyle = col; c.fillRect(-11 * k, y - 5, 22 * k, 3);
+        c.save(); c.translate(0, y - 8 * k); starPath(c, 3.6, 0.45); c.fillStyle = "#f3cf55"; c.fill(); c.restore();
+        break;
+      }
+    }
+  }
+  // draws the parts of an upgraded sticker's look behind ("back") or in front of ("front") the sticker
+  function drawDeco(c, t, layer, x, y, s, rot, tm, L) {
+    L = L || upgLook(t);
+    if (!L) return;
+    const pos = DECO_POS[t.type] || [-R, 0, R];
+    c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
+    if (layer === "back") {
+      if (L.tier >= 4) {
+        const pr = 1 + Math.sin(tm * 3) * 0.06, g = c.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 1.75 * pr);
+        g.addColorStop(0, hexA(L.col) + (L.tier >= 5 ? "0.55)" : "0.38)")); g.addColorStop(1, hexA(L.col) + "0)");
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 1.75 * pr, 0, 7); c.fill();
+      }
+      if (L.tier >= 5) {
+        c.save(); c.rotate(tm * 0.4);
+        for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(-5, 0); c.lineTo(0, -R * 1.65); c.lineTo(5, 0); c.closePath(); c.fillStyle = "rgba(255,226,120,0.32)"; c.fill(); }
+        c.restore();
+      }
+      for (const it of L.items) if (ACC_BACK.has(it.acc)) accDraw(c, it.acc, it.col, it.big, it.gold, pos, tm);
+    } else {
+      if (L.tier >= 3) {
+        c.save(); silhouette(c, t.type, t.level || 1); c.lineWidth = L.tier >= 5 ? 4 : 3; c.strokeStyle = L.tier >= 5 ? "#f3cf55" : L.col;
+        c.setLineDash(L.tier >= 5 ? [] : [6, 4]); c.lineDashOffset = -tm * 10; c.stroke(); c.restore();
+      }
+      for (const it of L.items) if (!ACC_BACK.has(it.acc)) accDraw(c, it.acc, it.col, it.big, it.gold, pos, tm);
+      // little pins along the bottom edge: one per path you have bought into, showing its tier
+      const pins = L.p.map((v, i) => [v, i]).filter(([v]) => v > 0);
+      pins.forEach(([v, i], j) => {
+        const px = (j - (pins.length - 1) / 2) * 12, py = pos[2] + 7;
+        c.beginPath(); c.arc(px, py, 5.4, 0, 7); c.fillStyle = UPG_LOOK[t.type][i][0]; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+        c.fillStyle = "#fff"; c.font = "bold 7.5px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(v), px, py + 0.4);
+      });
+      if (L.tier >= 5) for (let i = 0; i < 3; i++) {
+        const a = -tm * 1.2 + i * 2.09, rr = R + 12;
+        c.save(); c.translate(Math.cos(a) * rr, Math.sin(a) * rr * 0.6 - 4); c.rotate(tm * 3); starPath(c, 3.8, 0.45); c.fillStyle = i ? "#fff3b0" : "#f3cf55"; c.fill(); c.restore();
+      }
+    }
+    c.restore();
+  }
   function drawSticker(c, type, x, y, s, level, rot, lift, alpha = 1, sheen = 0, style) {
     const sty = style || (TYPES[type] && type !== "hero" ? stickerStyle(type) : "classic");
     c.save();
@@ -3365,6 +3626,14 @@
     burst(t.x, t.y, 16, cols, 160);
     for (let i = 0; i < 10; i++) fx({ x: t.x + (Math.random() - 0.5) * 44, y: t.y + 12, vx: 0, vy: -50 - Math.random() * 70, life: 0.9, max: 0.9, size: 4.5, color: cols[0], shape: "spark", g: 0, rot: Math.random() * 6 });
     ring(t.x, t.y, R, R * 2.6, top ? "rgba(243,190,40," : "rgba(130,148,178,", 0.45, 4);
+    { const kit = UPG_LOOK[t.type] && UPG_LOOK[t.type][pi], UL = upgLook(t);
+      if (kit && UL && UL.d === pi) {
+        ring(t.x, t.y, R * 0.8, R * 3.2, hexA(kit[0]), 0.6, 5); burst(t.x, t.y, 12, [kit[0], "#ffffff"], 190);
+        const acc = st.tier === 2 ? kit[1] : st.tier === 4 ? kit[2] : null;
+        if (acc && UL.items.some((it) => it.acc === acc)) say(t.x, t.y - 46, `New look: ${ACC_NAME[acc]}!`, kit[0], 1.8, 17);
+        else if (st.tier === 3) say(t.x, t.y - 46, "Glowing shots!", kit[0], 1.8, 17);
+        else if (st.tier === 5) say(t.x, t.y - 46, "Legendary look!", "#c98a00", 2.2, 20);
+      } }
     if (top) { fx({ pillar: true, x: t.x, y: t.y, life: 0.9, max: 0.9 }); word(t.x, t.y - 64, up[0].toUpperCase() + "!", "#e0a800", true); addShake(4); earn("tier5"); }
     say(t.x, t.y - 36, up[0], "#24357f", 1.4);
     sfx(top ? "levelup" : "upgrade");
@@ -4598,9 +4867,22 @@
     }
     if (frenzyT > 0) frenzyT -= dt;
     const armada = towers.some((o) => o.type === "duck" && o.st && o.st.armada && !(o.stun > 0));
+    let tagT = null, tagN = shots.length;
+    const tagShots = () => {
+      if (!tagT) return;
+      const UL = tagT.type !== "hero" && upgLook(tagT);
+      if (UL && UL.tier >= 3) {
+        for (let i = tagN; i < shots.length; i++) if (!shots[i].pc) { shots[i].pc = UL.col; shots[i].pt = UL.tier; }
+        if (tagT.kick > (tagT._k0 || 0) + 0.05 && settings.vfx && UL.tier >= 4) {
+          ring(tagT.x, tagT.y, R * 0.7, R * (UL.tier >= 5 ? 2.1 : 1.6), hexA(UL.tier >= 5 ? "#f3cf55" : UL.col), 0.3, UL.tier >= 5 ? 4 : 3);
+          if (UL.tier >= 5) burst(tagT.x, tagT.y, 4, [UL.col, "#fff3b0"], 90);
+        }
+      }
+    };
     for (const t of towers) {
+      tagShots(); tagT = t; tagN = shots.length;
       t.pop = Math.max(0, t.pop - dt * 4);
-      t.kick = Math.max(0, t.kick - dt * 6);
+      t.kick = Math.max(0, t.kick - dt * 6); t._k0 = t.kick;
       t.sheen = Math.max(0, (t.sheen || 0) - dt * 1.6);
       if (settings.vfx && t.level >= 2 && !t.sheen && Math.random() < dt * 0.12) t.sheen = 1;
       if (t.glue > 0) t.glue -= dt;
@@ -4625,6 +4907,7 @@
         else t.cd = 0.1;
       }
     }
+    tagShots();
 
     updateDrops(dt);
     updateSpikes(dt);
@@ -4916,6 +5199,20 @@
     }
   }
   function drawShot(c, s) {
+      if (s.pc && settings.vfx && !ARC_H[s.kind] && typeof s.x === "number") {
+        const tr = s._tr || (s._tr = []);
+        tr.push(s.x, s.y); if (tr.length > 16) tr.splice(0, 2);
+        c.save(); c.lineCap = "round"; c.lineJoin = "round";
+        for (let i = 2; i < tr.length; i += 2) {
+          const a = i / tr.length;
+          c.beginPath(); c.moveTo(tr[i - 2], tr[i - 1]); c.lineTo(tr[i], tr[i + 1]);
+          c.strokeStyle = hexA(s.pt >= 5 ? "#f3cf55" : s.pc) + (a * 0.55).toFixed(2) + ")"; c.lineWidth = (s.pt - 1) * 2.2 * a; c.stroke();
+        }
+        const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9 + s.pt * 2);
+        g.addColorStop(0, hexA(s.pc) + "0.5)"); g.addColorStop(1, hexA(s.pc) + "0)");
+        c.fillStyle = g; c.beginPath(); c.arc(s.x, s.y, 9 + s.pt * 2, 0, 7); c.fill();
+        c.restore();
+      }
       if (s.kind === "ice") {
         c.save(); c.translate(s.x, s.y); c.rotate(Math.atan2(s.ty - s.y, s.tx - s.x));
         c.fillStyle = "#bfe6ff"; c.strokeStyle = "#2f8fd6"; c.lineWidth = 1;
@@ -5057,7 +5354,12 @@
       const s = 1 + tw.pop * 0.25 + tw.kick * 0.06;
       const rot = tw.rot + Math.sin(tw.kick * 9) * 0.1 * tw.kick, lift = tw.pop * 6 + tw.kick * 2 + (tw === selected ? 3 : 0);
       if (tw.type === "hero") drawHeroOnBoard(tw, s, rot, lift);
-      else drawSticker(ctx, tw.type, tw.x, tw.y, s, tw.level, rot, lift, 1, tw.sheen || 0);
+      else {
+        const UL = upgLook(tw);
+        if (UL) drawDeco(ctx, tw, "back", tw.x, tw.y, s, rot, t, UL);
+        drawSticker(ctx, tw.type, tw.x, tw.y, s, tw.level, rot, lift, 1, tw.sheen || 0);
+        if (UL) drawDeco(ctx, tw, "front", tw.x, tw.y, s, rot, t, UL);
+      }
       if (tw.glue > 0) {
         ctx.save(); ctx.translate(tw.x, tw.y); ctx.globalAlpha = Math.min(1, tw.glue) * 0.9;
         ctx.fillStyle = "#fbfbf6"; ctx.strokeStyle = "#cfd3dc"; ctx.lineWidth = 1;
@@ -5439,6 +5741,8 @@
     G3.tex.set(key, o);
     return o;
   }
+  const towerTexU = (tw, UL) => { const sty = stickerStyle(tw.type); return texFrom(`tu|${tw.type}|${tw.level}|${sty}|${UL.key}`, 46, 3, (c, h) => { drawDeco(c, tw, "back", h, h, 1, 0, 0, UL); drawSticker(c, tw.type, h, h, 1, tw.level, 0, 0, 1, 0, sty); drawDeco(c, tw, "front", h, h, 1, 0, 0, UL); }); };
+  const gemTex = (col) => texFrom(`gem|${col}`, 8, 3, (c, h) => { c.translate(h, h); starPath(c, 7, 0.45); c.fillStyle = col; c.fill(); c.lineWidth = 1; c.strokeStyle = "#fff"; c.stroke(); });
   const towerTex = (type, level) => { const sty = stickerStyle(type); return texFrom(`t|${type}|${level}|${sty}`, 42, 3, (c, h) => drawSticker(c, type, h, h, 1, level, 0, 0, 1, 0, sty)); };
   const dropTex = (big) => texFrom(`d|${big}`, 20, 3, (c, h) => drawDrop(c, { x: h, y: h, t: 1, fly: 0.5, life: 99, autoT: 1, seed: 0, big }, 0));
   const enemyVariants = {};
@@ -5669,7 +5973,12 @@
         }
         standee({ x: tw.x, y: tw.y, tex: G3.heroTex, mid: R * 1.2, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5, tint, depth: 2.2 });
       } else {
-        standee({ x: tw.x, y: tw.y, tex: towerTex(tw.type, tw.level), mid: R * 1.12, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5 + Math.sin(kick * 9) * 0.1 * kick,
+        const UL = upgLook(tw);
+        if (UL && UL.tier >= 4 && settings.vfx) for (let i = 0; i < 3; i++) {
+          const a = t * 1.3 + i * 2.09;
+          spriteOf("ustar", gemTex(UL.tier >= 5 ? "#f3cf55" : UL.col).tex, tw.x + Math.cos(a) * (R + 12), tw.y + Math.sin(a) * (R + 12) * 0.6, R * 1.2 + Math.sin(a * 2) * 6 + lift, 11, t * 2);
+        }
+        standee({ x: tw.x, y: tw.y, tex: UL ? towerTexU(tw, UL) : towerTex(tw.type, tw.level), mid: R * 1.12, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5 + Math.sin(kick * 9) * 0.1 * kick,
           tint, flash: Math.max(0, (tw.sheen || 0) - 0.5) * 0.5, depth: 2.2 });
       }
     }
@@ -5735,6 +6044,11 @@
       const rot = spin ? -(s.rot || 0) : -(s._ang3 ?? 0);
       const half = SHOT_HALF[s.kind] || 14;
       spriteOf("shot", shotTex(s.kind).tex, x, y, h, half * 2 * (s.kind === "wish" ? 1.4 : 1.1), rot);
+      if (s.pc && settings.vfx) {
+        s._tru = s._tru || []; s._tru.push([x, h, y]); if (s._tru.length > 9) s._tru.shift();
+        ribbon(s._tru, 1.5 + (s.pt - 2) * 1.6, parseCol(s.pt >= 5 ? "#f3cf55" : s.pc), 0.55);
+        if (s.pt >= 5 && running && Math.random() < 0.35) fx({ x, y, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, life: 0.4, max: 0.4, size: 3, color: "#fff3b0", shape: "spark", g: 0, rot: 0, h0: h });
+      }
       if (s.kind === "rainbow" && settings.vfx) {
         s._tr3 = s._tr3 || []; s._tr3.push([x, h, y]); if (s._tr3.length > 12) s._tr3.shift();
         RAINBOW.forEach((col, i) => ribbon(s._tr3.map(([a, b, c]) => [a, b + 6 - i * 2.4, c]), 2.6, parseCol(col), 0.85));
@@ -6237,7 +6551,7 @@
     upanel.innerHTML = "";
     const head = mk("div", "up-head");
     const cv = document.createElement("canvas"); cv.width = 80; cv.height = 80;
-    const c = cv.getContext("2d"); c.scale(2, 2); drawSticker(c, t.type, 20, 21, 0.62, t.level, -0.06, 1.5);
+    const c = cv.getContext("2d"); c.scale(2, 2); drawDeco(c, t, "back", 20, 21, 0.5, -0.06, 0); drawSticker(c, t.type, 20, 21, 0.5, t.level, -0.06, 1.5); drawDeco(c, t, "front", 20, 21, 0.5, -0.06, 0);
     const close = mk("button", "up-close", "Close"); close.type = "button";
     close.addEventListener("click", () => { selected = null; updateInfo(true); });
     head.append(cv, mk("b", "", `${TYPES[t.type].name} ${t.paths.join("-")}`), close);
