@@ -6619,6 +6619,7 @@
     ...POPS.filter((p) => p.capsule).map((p) => ({ key: "fx_" + p.id, name: p.name, kind: "fx", it: p }))];
   const capLeft = () => capItems().filter((o) => !prog.owned[o.key]);
   let capShow = null, capBusy = false;
+  const capOut = () => !settings.devNoLimit && prog.cap.today >= CAP_DAY;
   function capDay() { if (prog.cap.day !== dayKey()) { prog.cap.day = dayKey(); prog.cap.today = 0; } }
   function capRoll() {
     if (prog.cap.since >= CAP_PITY - 1) return CAP_ODDS.find((o) => o.prize);
@@ -6628,7 +6629,7 @@
   }
   function openCapsule(free) {
     capDay();
-    if (capBusy || prog.cap.today >= CAP_DAY) { sfx("nope"); return; }
+    if (capBusy || capOut()) { sfx("nope"); return; }
     if (free) { if (prog.cap.free === dayKey()) return; prog.cap.free = dayKey(); }
     else { if (prog.stamps < CAP_COST) { sfx("nope"); return; } prog.stamps -= CAP_COST; }
     prog.cap.today++; prog.cap.n++;
@@ -6879,7 +6880,7 @@
     capDay();
     const box = mk("div", "packs shop-sec");
     const h = mk("h4", "", "Mystery sticker packs"); h.append(mk("small", "", "Tear one open and see what's inside!")); box.append(h);
-    const out = prog.cap.today >= CAP_DAY;
+    const out = capOut();
     const freeOk = prog.cap.free !== dayKey();
     const fan = mk("button", "pack-fan"); fan.type = "button"; fan.append(packFan());
     fan.setAttribute("aria-label", freeOk ? "Open your free pack" : `Open a pack for ${CAP_COST} stamps`);
@@ -6918,7 +6919,7 @@
     }
     tbl.append(tb); side.append(tbl);
     box.append(fan, side);
-    box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each pack prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. Max ${CAP_DAY} packs a day. Opened in total: ${prog.cap.n}. On average a pack gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
+    box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each pack prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. ${settings.devNoLimit ? "Daily limit is off (developer menu)." : `Max ${CAP_DAY} packs a day.`} Opened in total: ${prog.cap.n}. On average a pack gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
     return box;
   }
 
@@ -7005,6 +7006,12 @@
       saveProg(); sfx("coin"); msg.textContent = `${what.options[what.selectedIndex].text} ${n > 0 ? "+" : ""}${n}`; amt.value = ""; devRender2();
     });
     body.append(mk("div", "now", "Own amount (negative takes away):"), custom);
+    const lim = mk("button", settings.devNoLimit ? "go" : "", settings.devNoLimit ? "Pack daily limit: OFF (tap to turn on)" : "Pack daily limit: ON (tap to turn off)"); lim.type = "button";
+    lim.setAttribute("aria-pressed", String(!!settings.devNoLimit));
+    lim.addEventListener("click", () => { settings.devNoLimit = !settings.devNoLimit; saveSettings(); devRender(); $("devBody").querySelector(".msg").textContent = settings.devNoLimit ? "No daily limit for packs" : "Daily limit is back"; });
+    const fr = mk("button", "", "Give today's free pack again"); fr.type = "button";
+    fr.addEventListener("click", () => { prog.cap.free = ""; prog.cap.today = 0; saveProg(); msg.textContent = "Free pack is back, today's count is 0"; });
+    body.append(mk("div", "now", "Mystery packs:"), lim, fr);
     const lock = mk("button", "", "Lock menu again"); lock.type = "button";
     lock.addEventListener("click", () => { devOk = false; try { sessionStorage.removeItem("ssDev"); } catch (e) {} devClose(); });
     body.append(msg, lock);
