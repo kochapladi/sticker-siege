@@ -397,35 +397,40 @@
   .mastery { display: grid; gap: 4px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   .mastery b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 17px; }
   .shop-sec { display: grid; gap: 8px; }
-  .capsule { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 16px; background: #fff; border: 2px solid var(--gold); border-radius: 14px; padding: 12px; color: var(--graphite); }
-  .capsule h4 { grid-column: 1 / -1; }
-  .cap-machine { position: relative; width: 150px; height: 190px; }
-  .cap-dome { position: absolute; left: 10px; top: 0; width: 130px; height: 120px; border-radius: 65px 65px 12px 12px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(220,236,255,0.55) 40%, rgba(190,215,245,0.6)); border: 3px solid #24357f; overflow: hidden; }
-  .cap-dome i { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.25); background: linear-gradient(180deg, var(--c) 50%, #fff 50%); }
-  .cap-base { position: absolute; left: 4px; top: 112px; width: 142px; height: 78px; border-radius: 10px; background: #e0525b; border: 3px solid #24357f; display: grid; place-items: center; }
-  .cap-base b { width: 34px; height: 34px; border-radius: 50%; background: #ffd23f; border: 3px solid #24357f; }
-  .cap-base b::after { content: ""; display: block; width: 6px; height: 24px; margin: 2px auto; background: #24357f; border-radius: 3px; }
-  .capsule.spin .cap-base b { animation: capTurn 0.9s ease-in-out; }
-  .capsule.spin .cap-dome { animation: capShake 0.9s ease-in-out; }
-  @keyframes capTurn { to { transform: rotate(360deg); } }
-  @keyframes capShake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px) rotate(-2deg); } 50% { transform: translateX(3px) rotate(2deg); } 75% { transform: translateX(-2px); } }
-  .cap-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .packs { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 12px 18px; padding: 14px; border-radius: 16px; color: var(--graphite);
+    background: radial-gradient(circle at 12% 30%, #fff4fb, transparent 55%), radial-gradient(circle at 90% 0%, #eef6ff, transparent 50%), #fff;
+    border: 2px solid transparent; background-clip: padding-box; position: relative; }
+  .packs::before { content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: 18px; background: linear-gradient(120deg, #ff8ad1, #a96eff, #50aaff, #5bd77a, #ffd23f); }
+  .packs h4 { grid-column: 1 / -1; font-size: 20px !important; }
+  .packs h4 small { font-family: var(--hand, inherit); font-size: 15px; color: var(--muted); margin-left: 8px; }
+  .pack-fan { width: 190px; height: 210px; justify-self: center; cursor: pointer; border: 0; background: none; padding: 0; border-radius: 12px; }
+  .pack-fan:disabled { cursor: default; }
+  .pack-fan canvas { width: 190px; height: 210px; display: block; }
+  @media (prefers-reduced-motion: no-preference) { .pack-fan:not(:disabled) canvas { animation: packBob 2.4s ease-in-out infinite; } }
+  @keyframes packBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
+  .cap-side { display: grid; gap: 10px; align-content: start; min-width: 0; }
   .cap-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .cap-btns button { font: inherit; font-size: 16px; border: 0; border-radius: 10px; min-height: 44px; padding: 6px 14px; cursor: pointer; background: var(--gold); color: #3a2800; box-shadow: 0 2px 0 #a87400; }
-  .cap-btns button.free { background: #2f8a4c; color: #fff; box-shadow: 0 2px 0 #1d5e31; }
+  .cap-btns button { font: inherit; font-size: 16px; border: 0; border-radius: 10px; min-height: 46px; padding: 6px 16px; cursor: pointer; background: linear-gradient(120deg, #ff8ad1, #a96eff); color: #fff; box-shadow: 0 3px 0 #6b3fb0; }
+  .cap-btns button.free { background: linear-gradient(120deg, #5bd77a, #2f8a4c); box-shadow: 0 3px 0 #1d5e31; }
   .cap-btns button:disabled { background: #eceef3; color: var(--muted); box-shadow: none; cursor: default; }
-  .cap-result { min-height: 52px; display: flex; gap: 10px; align-items: center; background: #fff8e1; border-radius: 10px; padding: 6px 10px; font-size: 17px; }
-  .cap-result canvas, .cap-result .swatch { width: 48px; height: 48px; flex: none; }
-  .cap-result .swatch { width: 64px; height: 40px; border-radius: 6px; background: var(--desk-pat), var(--desk); }
+  .cap-result { min-height: 52px; display: flex; gap: 10px; align-items: center; background: #f7f1ff; border-radius: 10px; padding: 6px 10px; font-size: 17px; }
+  .cap-result canvas { width: 48px; height: 48px; flex: none; }
   .cap-odds { width: 100%; border-collapse: collapse; font-size: 15px; }
   .cap-odds th, .cap-odds td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
   .cap-odds td.p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cap-odds .bar { display: block; height: 6px; border-radius: 3px; background: #f5b729; margin-top: 2px; }
+  .cap-odds .bar { display: block; height: 6px; border-radius: 3px; margin-top: 2px; }
+  .cap-odds .rar { display: inline-block; font-size: 12px; color: #fff; border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
   .cap-odds tr.prize td { color: #7a3fb0; font-weight: 600; }
   .cap-meter { display: grid; gap: 4px; font-size: 15px; }
-  .capsule .small { grid-column: 1 / -1; }
-  @media (max-width: 620px) { .capsule { grid-template-columns: 1fr; } .cap-machine { margin: 0 auto; } }
-  @media (prefers-reduced-motion: reduce) { .capsule.spin .cap-base b, .capsule.spin .cap-dome { animation: none; } }
+  .cap-meter .tbar i { background: linear-gradient(90deg, #ff8ad1, #a96eff, #50aaff); }
+  .packs .small { grid-column: 1 / -1; }
+  @media (max-width: 620px) { .packs { grid-template-columns: 1fr; } }
+  .pack-open { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 45%, rgba(60,40,110,0.88), rgba(10,10,30,0.94)); touch-action: none; }
+  .pack-open canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .po-ui { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 10px; padding: 0 16px; text-align: center; }
+  .po-ui p { margin: 0; color: #fff; font-size: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); max-width: 560px; }
+  .po-ui button { font: inherit; font-size: 18px; min-height: 48px; padding: 6px 28px; border: 0; border-radius: 12px; background: var(--gold); color: #3a2800; box-shadow: 0 3px 0 #a87400; cursor: pointer; }
+  .po-ui .hint { color: rgba(255,255,255,0.7); font-size: 15px; }
   .shop-sec h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
   .lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -12px; position: relative; z-index: 1; }
   .lb-tab {
@@ -654,12 +659,16 @@
     </section>
     <section class="lb-pane" id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
       <h3>Shop <small id="shopNote"></small></h3>
-      <p class="small">Try your luck in the capsule machine with stamps, or spend glitter stars on hero costumes, desk mats and pop effects. You get glitter stars for every win (more on harder difficulties), for each new sticker in your sticker book, for the lesson and for the daily bonus.</p>
+      <p class="small">Try your luck with mystery sticker packs (paid with stamps), or spend glitter stars on hero costumes, desk mats and pop effects. You get glitter stars for every win (more on harder difficulties), for each new sticker in your sticker book, for the lesson and for the daily bonus.</p>
       <div class="wd-body" id="shopBody"></div>
     </section>
   </div>
 </div>
 <div class="tut-spot" id="tutSpot" hidden></div>
+<div class="pack-open" id="packOpen" hidden role="dialog" aria-modal="true" aria-label="Opening a mystery pack">
+  <canvas id="packCv"></canvas>
+  <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poOk" type="button" hidden>Nice!</button></div>
+</div>
 
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="card">
@@ -6540,13 +6549,13 @@
     } else if (wdTab === "desk") {
       for (const d of DESKS) {
         const own = ownedItem("desk", d);
-        grid.append(lookCard({ vis: deskVis(d.id), name: d.name, sub: own ? "" : d.capsule ? "Only from the capsule machine" : `In the shop · ${d.price} glitter stars`, on: document.documentElement.getAttribute("data-desk") === d.id, locked: !own,
+        grid.append(lookCard({ vis: deskVis(d.id), name: d.name, sub: own ? "" : d.capsule ? "Only from mystery packs" : `In the shop · ${d.price} glitter stars`, on: document.documentElement.getAttribute("data-desk") === d.id, locked: !own,
           pick: () => { prog.look.desk = d.id; saveProg(); applyDesk(); } }));
       }
     } else {
       for (const p of POPS) {
         const own = ownedItem("fx", p);
-        grid.append(lookCard({ vis: popVis(p.id), name: p.name, sub: own ? p.desc : p.capsule ? "Only from the capsule machine" : `In the shop · ${p.price} glitter stars`, on: (ownedItem("fx", POPS.find((q) => q.id === prog.look.fx) || POPS[0]) ? prog.look.fx : "ink") === p.id, locked: !own,
+        grid.append(lookCard({ vis: popVis(p.id), name: p.name, sub: own ? p.desc : p.capsule ? "Only from mystery packs" : `In the shop · ${p.price} glitter stars`, on: (ownedItem("fx", POPS.find((q) => q.id === prog.look.fx) || POPS[0]) ? prog.look.fx : "ink") === p.id, locked: !own,
           pick: () => { prog.look.fx = p.id; saveProg(); } }));
       }
     }
@@ -6574,16 +6583,16 @@
     card.append(btn);
     return card;
   }
-  // Capsule machine: a lucky draw paid with stamps you earn by playing. Nothing here costs real money,
-  // the odds below are the real ones the code uses, and every 12th capsule without a prize is a prize.
+  // Mystery sticker packs: a lucky draw paid with stamps you earn by playing. Nothing here costs real money,
+  // the odds below are the real ones the code uses, and every 12th pack without a prize is a prize.
   const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12, CAP_DUPE = 4;
   const CAP_ODDS = [
-    { id: "s20",  w: 34, label: "20 stamps",          give: () => { prog.stamps += 20; } },
-    { id: "s50",  w: 26, label: "50 stamps",          give: () => { prog.stamps += 50; } },
-    { id: "s150", w: 6,  label: "150 stamps",         give: () => { prog.stamps += 150; } },
-    { id: "g1",   w: 20, label: "1 glitter star",     give: () => { prog.gstars += 1; } },
-    { id: "g3",   w: 6,  label: "3 glitter stars",    give: () => { prog.gstars += 3; } },
-    { id: "item", w: 8,  label: "Capsule prize",      prize: true },
+    { id: "s20",  w: 34, label: "20 stamps",       rar: "Common",   col: "#7d8aa3", kind: "stamp", n: 20,  give: () => { prog.stamps += 20; } },
+    { id: "s50",  w: 26, label: "50 stamps",       rar: "Uncommon", col: "#2f9e5a", kind: "stamp", n: 50,  give: () => { prog.stamps += 50; } },
+    { id: "g1",   w: 20, label: "1 glitter star",  rar: "Uncommon", col: "#3b82f6", kind: "star",  n: 1,   give: () => { prog.gstars += 1; } },
+    { id: "s150", w: 6,  label: "150 stamps",      rar: "Rare",     col: "#9b5de5", kind: "stamp", n: 150, give: () => { prog.stamps += 150; } },
+    { id: "g3",   w: 6,  label: "3 glitter stars", rar: "Rare",     col: "#e09a00", kind: "star",  n: 3,   give: () => { prog.gstars += 3; } },
+    { id: "item", w: 8,  label: "Pack prize",      rar: "Prize",    col: "#e0478f", prize: true },
   ];
   const capItems = () => [...DESKS.filter((d) => d.capsule).map((d) => ({ key: "desk_" + d.id, name: d.name, kind: "desk", it: d })),
     ...POPS.filter((p) => p.capsule).map((p) => ({ key: "fx_" + p.id, name: p.name, kind: "fx", it: p }))];
@@ -6607,61 +6616,288 @@
     if (o.prize) {
       prog.cap.since = 0;
       const all = capItems(), pick = all[Math.floor(Math.random() * all.length)];
-      if (!prog.owned[pick.key]) { prog.owned[pick.key] = 1; res = { prize: pick, text: `Capsule prize: ${pick.name}! Wear it in the Wardrobe.` }; }
-      else { prog.gstars += CAP_DUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; res = { prize: pick, text: `Capsule prize: ${pick.name}, but you have it already. It turns into ${CAP_DUPE} glitter stars!` }; }
-    } else { prog.cap.since++; o.give(); res = { text: `You got ${o.label}.` }; }
+      if (!prog.owned[pick.key]) { prog.owned[pick.key] = 1; res = { o, prize: pick, text: `Pack prize: ${pick.name}! Wear it in the Wardrobe.` }; }
+      else { prog.gstars += CAP_DUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; res = { o, prize: pick, dupe: true, text: `Pack prize: ${pick.name}, but you have it already. It turns into ${CAP_DUPE} glitter stars!` }; }
+    } else { prog.cap.since++; o.give(); res = { o, text: `You got ${o.label}.` }; }
     prog.cap.got[o.id] = (prog.cap.got[o.id] || 0) + 1;
     saveProg();
-    capBusy = true; capShow = { text: "The capsule rolls out…" }; sfx("paper"); renderLobby();
-    const box = document.querySelector(".capsule"); if (box) { box.classList.remove("spin"); void box.offsetWidth; box.classList.add("spin"); }
-    setTimeout(() => { capBusy = false; capShow = res; sfx(o.prize ? "badge" : "coin"); renderLobby(); }, reduced ? 150 : 900);
+    capBusy = true; capShow = null; renderLobby();
+    packOpen(res);
+  }
+
+  // ----- pack art
+  const DISPLAY_FONT = '"Bagel Fat One", "Arial Rounded MT Bold", system-ui, sans-serif';
+  const HOLO = ["#ff8ad1", "#a96eff", "#50aaff", "#5bd77a", "#ffd23f"];
+  function packShape(c, hw, hh, z) {
+    c.beginPath(); c.moveTo(-hw, -hh + z);
+    for (let x = -hw; x < hw - 0.1; x += z * 2) { c.lineTo(x + z, -hh); c.lineTo(x + 2 * z, -hh + z); }
+    c.lineTo(hw, hh - z);
+    for (let x = hw; x > -hw + 0.1; x -= z * 2) { c.lineTo(x - z, hh); c.lineTo(x - 2 * z, hh - z); }
+    c.closePath();
+  }
+  function packArt(c, w, h, t, hue = 0) {
+    const hw = w / 2, hh = h / 2, z = w / 22;
+    c.save();
+    c.shadowColor = "rgba(0,0,0,0.35)"; c.shadowBlur = w * 0.08; c.shadowOffsetY = w * 0.04;
+    packShape(c, hw, hh, z);
+    const sw = Math.sin(t * 1.3) * hw;
+    const g = c.createLinearGradient(-hw + sw, -hh, hw - sw, hh);
+    HOLO.forEach((col, i) => g.addColorStop(((i / (HOLO.length - 1)) + hue) % 1.0001, col));
+    c.fillStyle = g; c.fill(); c.shadowColor = "transparent";
+    c.save(); c.clip();
+    // diagonal foil stripes
+    c.globalAlpha = 0.18; c.fillStyle = "#fff";
+    for (let x = -w * 1.5; x < w * 1.5; x += w * 0.18) { c.beginPath(); c.moveTo(x, -hh); c.lineTo(x + w * 0.07, -hh); c.lineTo(x + w * 0.07 + h * 0.5, hh); c.lineTo(x + h * 0.5, hh); c.fill(); }
+    c.globalAlpha = 1;
+    // moving shine
+    const sx = ((t * 0.45) % 1.6 - 0.3) * w * 2 - w;
+    const sg = c.createLinearGradient(sx - w * 0.3, -hh, sx + w * 0.3, hh);
+    sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,0.6)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = sg; c.fillRect(-hw, -hh, w, h);
+    // crimped seals
+    c.fillStyle = "rgba(255,255,255,0.45)"; c.fillRect(-hw, -hh + z * 1.4, w, z * 0.7); c.fillRect(-hw, hh - z * 2.1, w, z * 0.7);
+    c.restore();
+    c.lineWidth = Math.max(2, w * 0.022); c.strokeStyle = "#24357f"; c.lineJoin = "round"; packShape(c, hw, hh, z); c.stroke();
+    // big peel-off "?" sticker
+    c.save(); c.translate(0, h * 0.03); c.rotate(-0.1);
+    c.fillStyle = "#fff"; starPath(c, w * 0.36, 0.72); c.fill(); c.lineWidth = Math.max(2, w * 0.02); c.stroke();
+    c.fillStyle = "#24357f"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `${Math.round(w * 0.34)}px ${DISPLAY_FONT}`; c.fillText("?", 0, w * 0.02);
+    c.restore();
+    c.font = `${Math.round(w * 0.1)}px ${DISPLAY_FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+    c.lineWidth = w * 0.03; c.strokeStyle = "#24357f"; c.fillStyle = "#fff";
+    for (const [s, y] of [["MYSTERY", -hh * 0.66], ["STICKERS", hh * 0.7]]) { c.strokeText(s, 0, y); c.fillText(s, 0, y); }
+    c.restore();
+  }
+  function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function deskArt(c, id, w, h) {
+    c.save(); rrect(c, -w / 2, -h / 2, w, h, w * 0.08); c.clip();
+    if (id === "rainbow") { c.fillStyle = "#3b2a5c"; c.fillRect(-w / 2, -h / 2, w, h); const cols = ["#ff5a5a", "#ffc83c", "#5ad778", "#50aaff", "#aa6eff"]; for (let i = -12; i < 12; i++) { c.fillStyle = cols[(i + 20) % 5]; c.globalAlpha = 0.45; c.beginPath(); const x = i * w * 0.12; c.moveTo(x, -h / 2); c.lineTo(x + w * 0.12, -h / 2); c.lineTo(x + w * 0.12 + h, h / 2); c.lineTo(x + h, h / 2); c.fill(); } }
+    else { c.fillStyle = "#1b6f96"; c.fillRect(-w / 2, -h / 2, w, h); c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = w * 0.025; for (let y = -h / 2 + h * 0.15; y < h / 2; y += h * 0.2) { c.beginPath(); for (let x = -w / 2; x <= w / 2; x += 2) c.lineTo(x, y + Math.sin(x / w * 18) * h * 0.04); c.stroke(); } }
+    c.globalAlpha = 1; c.fillStyle = "#fdfcf7"; c.shadowColor = "rgba(0,0,0,0.4)"; c.shadowBlur = 6; c.fillRect(-w * 0.26, -h * 0.2, w * 0.52, h * 0.4);
+    c.restore();
+  }
+  function prizeIcon(c, o, prize, s) {
+    // draws the prize centred at 0,0 inside a box about s wide
+    if (prize) {
+      if (prize.kind === "fx") c.drawImage(popVis(prize.it.id), -s * 0.5, -s * 0.5, s, s);
+      else deskArt(c, prize.it.id, s * 0.95, s * 0.66);
+      return;
+    }
+    if (o.kind === "star") {
+      const pos = o.n === 1 ? [[0, 0, 1]] : [[-s * 0.26, s * 0.08, 0.7], [s * 0.26, s * 0.08, 0.7], [0, -s * 0.14, 0.85]];
+      for (const [x, y, k] of pos) { c.save(); c.translate(x, y); c.fillStyle = "#ffd23f"; starPath(c, s * 0.36 * k, 0.48); c.fill(); c.lineWidth = s * 0.035; c.strokeStyle = "#b07a00"; c.stroke(); c.fillStyle = "rgba(255,255,255,0.6)"; c.beginPath(); c.arc(-s * 0.08 * k, -s * 0.1 * k, s * 0.05 * k, 0, 7); c.fill(); c.restore(); }
+      return;
+    }
+    // a postage stamp with a perforated edge
+    const w = s * 0.78, h = s * 0.92, r = s * 0.035;
+    c.save(); c.rotate(-0.06);
+    c.fillStyle = "#fffaf0"; c.fillRect(-w / 2, -h / 2, w, h);
+    c.globalCompositeOperation = "destination-out";
+    for (let x = -w / 2; x <= w / 2 + 0.1; x += r * 3) { c.beginPath(); c.arc(x, -h / 2, r, 0, 7); c.arc(x, h / 2, r, 0, 7); c.fill(); }
+    for (let y = -h / 2; y <= h / 2 + 0.1; y += r * 3) { c.beginPath(); c.arc(-w / 2, y, r, 0, 7); c.arc(w / 2, y, r, 0, 7); c.fill(); }
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = o.col; c.fillRect(-w / 2 + r * 2.4, -h / 2 + r * 2.4, w - r * 4.8, h - r * 4.8);
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `${Math.round(s * (o.n >= 100 ? 0.3 : 0.38))}px ${DISPLAY_FONT}`; c.fillText(String(o.n), 0, -s * 0.04);
+    c.font = `${Math.round(s * 0.11)}px ${DISPLAY_FONT}`; c.fillText("STAMPS", 0, h * 0.3);
+    c.restore();
+  }
+  function cardFace(c, res, cw, ch, back, t) {
+    c.save();
+    rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09);
+    if (back) {
+      const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); g.addColorStop(0, "#24357f"); g.addColorStop(1, "#4a2f8f");
+      c.fillStyle = g; c.fill(); c.lineWidth = cw * 0.035; c.strokeStyle = "#fff"; c.stroke();
+      c.save(); c.clip(); c.fillStyle = "rgba(255,255,255,0.13)";
+      for (let y = -ch / 2; y < ch / 2 + 20; y += cw * 0.2) for (let x = -cw / 2; x < cw / 2 + 20; x += cw * 0.2) { c.save(); c.translate(x + ((y / (cw * 0.2)) % 2 ? cw * 0.1 : 0), y); starPath(c, cw * 0.045, 0.5); c.fill(); c.restore(); }
+      c.restore();
+      c.fillStyle = "#ffd23f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(cw * 0.42)}px ${DISPLAY_FONT}`; c.fillText("?", 0, cw * 0.03);
+      c.restore(); return;
+    }
+    const o = res.o, rb = !!o.prize;
+    c.fillStyle = "#fffdf6"; c.fill();
+    if (rb) { const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); HOLO.forEach((col, i) => g.addColorStop(((i / 4) + t * 0.15) % 1.0001, col)); c.strokeStyle = g; }
+    else c.strokeStyle = o.col;
+    c.lineWidth = cw * 0.06; c.stroke();
+    // rarity ribbon
+    c.fillStyle = rb ? "#e0478f" : o.col; rrect(c, -cw * 0.34, -ch / 2 + cw * 0.08, cw * 0.68, cw * 0.15, cw * 0.075); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(cw * 0.085)}px ${DISPLAY_FONT}`;
+    c.fillText(res.dupe ? "DOUBLE!" : o.rar.toUpperCase(), 0, -ch / 2 + cw * 0.155);
+    c.save(); c.translate(0, -ch * 0.02); prizeIcon(c, o, res.prize, cw * 0.62); c.restore();
+    if (res.dupe) {
+      c.save(); c.translate(cw * 0.2, ch * 0.12); c.rotate(-0.25);
+      c.fillStyle = "#ffd23f"; starPath(c, cw * 0.2, 0.6); c.fill(); c.lineWidth = cw * 0.02; c.strokeStyle = "#b07a00"; c.stroke();
+      c.fillStyle = "#3a2800"; c.font = `${Math.round(cw * 0.1)}px ${DISPLAY_FONT}`; c.fillText("+" + CAP_DUPE, 0, cw * 0.01); c.restore();
+    }
+    c.fillStyle = "#24357f"; c.font = `${Math.round(cw * (res.prize ? 0.085 : 0.095))}px ${DISPLAY_FONT}`;
+    c.fillText(res.prize ? res.prize.name : o.label, 0, ch / 2 - cw * 0.16);
+    c.restore();
+  }
+
+  // ----- opening animation
+  const PO = { res: null, t: 0, last: 0, raf: 0, parts: [], popped: false, w: 0, h: 0, dpr: 1, tore: false };
+  const T_DROP = 0.55, T_SHAKE = 1.35, T_TEAR = 1.75, T_RISE = 2.35, T_CENTER = 2.75, T_FLIP = 3.15;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const easeBack = (x) => { x = Math.min(1, Math.max(0, x)); const k = 1.7; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+  function poSize() {
+    const cv = $("packCv"); PO.dpr = Math.min(2, window.devicePixelRatio || 1);
+    PO.w = innerWidth; PO.h = innerHeight; cv.width = Math.round(PO.w * PO.dpr); cv.height = Math.round(PO.h * PO.dpr);
+  }
+  function packOpen(res) {
+    PO.res = res; PO.t = reduced ? T_CENTER : 0; PO.parts = []; PO.popped = false; PO.tore = false; PO.last = performance.now();
+    $("packOpen").hidden = false; $("poOk").hidden = true; $("poText").textContent = ""; $("poHint").hidden = false;
+    poSize(); sfx("paper");
+    cancelAnimationFrame(PO.raf); PO.raf = requestAnimationFrame(poFrame);
+  }
+  function poBurst(x, y, n, cols, sp) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.75);
+      PO.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: 1.2 + Math.random() * 0.8, age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, k: Math.random() < 0.35 ? "star" : "conf", s: 4 + Math.random() * 6 });
+    }
+  }
+  function poFrame(now) {
+    const dt = Math.min(0.05, (now - PO.last) / 1000); PO.last = now; PO.t += dt;
+    const t = PO.t, res = PO.res, o = res.o, cv = $("packCv"), c = cv.getContext("2d");
+    c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.clearRect(0, 0, PO.w, PO.h);
+    const S = Math.min(PO.w / 560, PO.h / 640, 1.5);
+    const cx = PO.w / 2, cy = PO.h * 0.45;
+    const pw = 200 * S, ph = 270 * S, cw = 170 * S, ch = 230 * S;
+    const hot = o.prize ? HOLO : [o.col, "#ffffff", o.col];
+    // rays behind the card after the reveal
+    if (t > T_FLIP) {
+      const k = ease((t - T_FLIP) / 0.4);
+      c.save(); c.translate(cx, cy); c.rotate(t * 0.35);
+      for (let i = 0; i < 14; i++) {
+        c.rotate(Math.PI * 2 / 14);
+        c.fillStyle = (o.prize ? HOLO[i % HOLO.length] : o.col); c.globalAlpha = 0.22 * k;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(-30 * S, -480 * S * k); c.lineTo(30 * S, -480 * S * k); c.fill();
+      }
+      c.globalAlpha = 0.5 * k; const gl = c.createRadialGradient(0, 0, 0, 0, 0, 200 * S); gl.addColorStop(0, "#fff"); gl.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 200 * S, 0, 7); c.fill();
+      c.restore(); c.globalAlpha = 1;
+    }
+    // the pack
+    let py = cy, prot = 0, palpha = 1;
+    if (t < T_DROP) { py = -ph + (cy + ph) * easeBack(t / T_DROP); prot = (1 - t / T_DROP) * -0.3; }
+    else if (t < T_TEAR) { const k = (t - T_DROP) / (T_TEAR - T_DROP); prot = Math.sin(t * 34) * 0.07 * k * k; py = cy + Math.sin(t * 25) * 3 * k; }
+    else { const k = ease((t - T_RISE + 0.25) / 0.6); py = cy + k * PO.h * 0.7; palpha = 1 - k; }
+    const tearY = -ph / 2 + 30 * S; // local y of the tear line
+    // card (sits inside the pack until it rises)
+    let cyCard = cy + 20 * S, cscale = 0.9;
+    if (t >= T_TEAR) { const k = ease((t - T_TEAR) / (T_RISE - T_TEAR)); cyCard = cy + 20 * S - k * 150 * S; }
+    if (t >= T_RISE) { const k = ease((t - T_RISE) / (T_CENTER - T_RISE)); cyCard = cy + 20 * S - 150 * S + k * 130 * S; cscale = 0.9 + k * 0.25; }
+    if (t >= T_CENTER) { cyCard = cy; cscale = 1.15 + Math.sin(Math.max(0, t - T_FLIP) * 2.2) * 0.02; }
+    const drawCard = () => {
+      const f = Math.min(1, Math.max(0, (t - T_CENTER) / (T_FLIP - T_CENTER)));
+      const sx = Math.abs(Math.cos(f * Math.PI)) || 0.001;
+      c.save(); c.translate(cx, cyCard); c.scale(sx * cscale, cscale * (1 + Math.sin(f * Math.PI) * 0.06));
+      cardFace(c, res, cw, ch, f < 0.5, t); c.restore();
+    };
+    if (palpha > 0) {
+      c.save(); c.globalAlpha = palpha; c.translate(cx, py); c.rotate(prot);
+      if (t < T_TEAR) {
+        packArt(c, pw, ph, t);
+        if (t > T_SHAKE) { // tear line racing across
+          const k = (t - T_SHAKE) / (T_TEAR - T_SHAKE);
+          c.strokeStyle = "#fff"; c.lineWidth = 3 * S; c.setLineDash([7 * S, 6 * S]);
+          c.beginPath(); c.moveTo(-pw / 2, tearY); c.lineTo(-pw / 2 + pw * k, tearY + Math.sin(k * 20) * 2); c.stroke(); c.setLineDash([]);
+          c.fillStyle = "#fff"; c.beginPath(); c.arc(-pw / 2 + pw * k, tearY, 5 * S, 0, 7); c.fill();
+        }
+      } else {
+        // card behind the pack body, then the body (below the tear) on top
+        c.restore(); c.save(); c.globalAlpha = 1; drawCard(); c.restore();
+        c.save(); c.globalAlpha = palpha; c.translate(cx, py); c.rotate(prot);
+        c.save(); c.beginPath(); c.rect(-pw, tearY, pw * 2, ph); c.clip(); packArt(c, pw, ph, t); c.restore();
+        // the torn-off strip flies away
+        const k = (t - T_TEAR) / 0.8;
+        if (k < 1) {
+          c.save(); c.translate(pw * 0.6 * k, -260 * S * k + 300 * S * k * k); c.rotate(k * 2.2); c.globalAlpha = palpha * (1 - k);
+          c.beginPath(); c.rect(-pw, -ph, pw * 2, ph / 2 + tearY + ph / 2); c.clip(); packArt(c, pw, ph, t); c.restore();
+        }
+      }
+      c.restore();
+    } else drawCard();
+    if (!PO.tore && t >= T_TEAR) { PO.tore = true; sfx("peel"); poBurst(cx, cy - ph / 2 + 30 * S, 14, ["#ffffff", ...HOLO], 260 * S); }
+    if (!PO.popped && t >= T_FLIP) {
+      PO.popped = true;
+      poBurst(cx, cy, o.prize ? 90 : o.rar === "Rare" ? 60 : 36, hot.concat(["#ffd23f"]), (o.prize ? 520 : 400) * S);
+      sfx(o.prize ? "badge" : o.rar === "Rare" ? "gold" : "coin");
+      $("poText").textContent = res.text; $("poHint").hidden = true; $("poOk").hidden = false; $("poOk").focus();
+    }
+    // particles
+    for (const p of PO.parts) {
+      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * S * dt; p.vx *= 0.99; p.rot += p.vr * dt;
+      const a = 1 - p.age / p.life; if (a <= 0) continue;
+      c.save(); c.globalAlpha = a; c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col;
+      if (p.k === "star") { starPath(c, p.s * S * 1.1, 0.45); c.fill(); } else c.fillRect(-p.s * S / 2, -p.s * S / 4, p.s * S, p.s * S / 2);
+      c.restore();
+    }
+    PO.parts = PO.parts.filter((p) => p.age < p.life);
+    if (!$("packOpen").hidden) PO.raf = requestAnimationFrame(poFrame);
+  }
+  function packClose() {
+    if ($("packOpen").hidden) return;
+    $("packOpen").hidden = true; cancelAnimationFrame(PO.raf);
+    capBusy = false; capShow = PO.res; renderLobby();
+  }
+  $("packOpen").addEventListener("pointerdown", (e) => {
+    if (e.target === $("poOk")) return;
+    if (PO.t < T_CENTER) PO.t = T_CENTER; else if (PO.popped && PO.t > T_FLIP + 0.4) packClose();
+  });
+  $("poOk").addEventListener("click", packClose);
+  addEventListener("keydown", (e) => { if ($("packOpen").hidden) return; if (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && PO.popped)) { e.preventDefault(); packClose(); } }, true);
+  addEventListener("resize", () => { if (!$("packOpen").hidden) poSize(); });
+
+  function packFan() {
+    const cv = cvs(380, 420); const c = cv.getContext("2d"); c.scale(2, 2);
+    [[-0.28, 62, 112, 0.35], [0.26, 128, 112, 0.6], [0, 95, 102, 0]].forEach(([r, x, y, hue]) => { c.save(); c.translate(x, y); c.rotate(r); packArt(c, 104, 140, 1.2 + hue * 3, hue); c.restore(); });
+    return cv;
   }
   function capsuleBox() {
     capDay();
-    const box = mk("div", "capsule shop-sec");
-    box.append(mk("h4", "", "Capsule machine"));
-    const m = mk("div", "cap-machine"); m.setAttribute("aria-hidden", "true");
-    const dome = mk("div", "cap-dome");
-    const cols = ["#ff5a5a", "#ffd23f", "#5bd77a", "#50aaff", "#a96eff", "#ff8ad1", "#ff9f40", "#3fd0d0"];
-    [[8, 70], [38, 78], [70, 72], [96, 66], [20, 42], [52, 48], [84, 40], [40, 16], [66, 18]].forEach(([x, y], i) => {
-      const c = mk("i"); c.style.left = x + "px"; c.style.top = y + "px"; c.style.setProperty("--c", cols[i % cols.length]); c.style.transform = `rotate(${i * 47}deg)`; dome.append(c);
-    });
-    const base = mk("div", "cap-base"); base.append(mk("b"));
-    m.append(dome, base);
+    const box = mk("div", "packs shop-sec");
+    const h = mk("h4", "", "Mystery sticker packs"); h.append(mk("small", "", "Tear one open and see what's inside!")); box.append(h);
+    const out = prog.cap.today >= CAP_DAY;
+    const freeOk = prog.cap.free !== dayKey();
+    const fan = mk("button", "pack-fan"); fan.type = "button"; fan.append(packFan());
+    fan.setAttribute("aria-label", freeOk ? "Open your free pack" : `Open a pack for ${CAP_COST} stamps`);
+    fan.disabled = capBusy || out || (!freeOk && prog.stamps < CAP_COST);
+    fan.addEventListener("click", () => { ensureAudio(); openCapsule(freeOk); });
     const side = mk("div", "cap-side");
     const left = capLeft().length, all = capItems().length;
     const btns = mk("div", "cap-btns");
-    const out = prog.cap.today >= CAP_DAY;
-    if (prog.cap.free !== dayKey()) {
-      const fb = mk("button", "free", "Free capsule today"); fb.type = "button"; fb.disabled = capBusy || out;
+    if (freeOk) {
+      const fb = mk("button", "free", "Free pack today"); fb.type = "button"; fb.disabled = capBusy || out;
       fb.addEventListener("click", () => { ensureAudio(); openCapsule(true); }); btns.append(fb);
     }
-    const pb = mk("button", "", out ? `That's ${CAP_DAY} for today. New capsules tomorrow!` : `Open a capsule · ${CAP_COST} stamps`); pb.type = "button";
+    const pb = mk("button", "", out ? `That's ${CAP_DAY} for today. New packs tomorrow!` : `Open a pack · ${CAP_COST} stamps`); pb.type = "button";
     pb.disabled = capBusy || out || prog.stamps < CAP_COST;
     pb.addEventListener("click", () => { ensureAudio(); openCapsule(false); }); btns.append(pb);
     side.append(btns);
     const res = mk("div", "cap-result"); res.setAttribute("aria-live", "polite");
-    if (capShow && capShow.prize) res.append(capShow.prize.kind === "fx" ? popVis(capShow.prize.it.id) : deskVis(capShow.prize.it.id));
-    res.append(mk("span", "", capShow ? capShow.text : `You have ${prog.stamps} stamps. Capsules opened today: ${prog.cap.today} of ${CAP_DAY}.`));
+    if (capShow && capShow.prize) res.append(capShow.prize.kind === "fx" ? popVis(capShow.prize.it.id) : (() => { const q = cvs(96, 96); const c = q.getContext("2d"); c.translate(48, 48); deskArt(c, capShow.prize.it.id, 90, 60); return q; })());
+    res.append(mk("span", "", capShow ? capShow.text : `You have ${prog.stamps} stamps. Packs opened today: ${prog.cap.today} of ${CAP_DAY}.`));
     side.append(res);
     const meter = mk("div", "cap-meter");
     const to = CAP_PITY - prog.cap.since;
-    meter.append(mk("span", "", `Lucky meter: a capsule prize is guaranteed in ${to} ${to === 1 ? "capsule" : "capsules"} at most.`));
+    meter.append(mk("span", "", `Lucky meter: a pack prize is guaranteed in ${to} ${to === 1 ? "pack" : "packs"} at most.`));
     const bar = mk("div", "tbar"); const f = mk("i"); f.style.width = `${Math.round(100 * prog.cap.since / (CAP_PITY - 1))}%`; bar.append(f); meter.append(bar);
     side.append(meter);
     const tbl = mk("table", "cap-odds");
-    tbl.innerHTML = "<caption class='small' style='text-align:left'>The real chances for every capsule</caption><thead><tr><th>Prize</th><th style='text-align:right'>Chance</th><th style='text-align:right'>You got</th></tr></thead>";
+    tbl.innerHTML = "<caption class='small' style='text-align:left'>The real chances for every pack</caption><thead><tr><th>Prize</th><th style='text-align:right'>Chance</th><th style='text-align:right'>You got</th></tr></thead>";
     const tb = mk("tbody");
     for (const o of CAP_ODDS) {
       const tr = mk("tr", o.prize ? "prize" : "");
-      const td = mk("td", "", o.prize ? `Capsule prize (you have ${all - left} of ${all})` : o.label);
-      const b = mk("i", "bar"); b.style.width = `${o.w * 2}%`; td.append(b);
+      const td = mk("td", "", o.prize ? `Pack prize (you have ${all - left} of ${all})` : o.label);
+      const rt = mk("span", "rar", o.rar); rt.style.background = o.prize ? "linear-gradient(90deg,#ff8ad1,#a96eff,#50aaff)" : o.col; td.append(rt);
+      const b = mk("i", "bar"); b.style.width = `${o.w * 2}%`; b.style.background = o.prize ? "linear-gradient(90deg,#ff8ad1,#a96eff,#50aaff,#5bd77a,#ffd23f)" : o.col; td.append(b);
       tr.append(td, mk("td", "p", `${o.w}% (1 in ${Math.round(100 / o.w * 10) / 10})`), mk("td", "p", String(prog.cap.got[o.id] || 0)));
       tb.append(tr);
     }
     tbl.append(tb); side.append(tbl);
-    box.append(m, side);
-    box.append(mk("p", "small", `Capsules cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each capsule prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. Max ${CAP_DAY} capsules a day. Opened in total: ${prog.cap.n}. On average a capsule gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
+    box.append(fan, side);
+    box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each pack prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. Max ${CAP_DAY} packs a day. Opened in total: ${prog.cap.n}. On average a pack gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
     return box;
   }
   function renderShop() {
