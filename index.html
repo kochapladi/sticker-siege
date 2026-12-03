@@ -572,6 +572,24 @@
     border-radius: 50%; border: 4px solid var(--gold); box-shadow: 0 0 0 4px rgba(255,255,255,0.75), inset 0 0 0 4px rgba(255,255,255,0.75);
     pointer-events: none;
   }
+  .tour {
+    position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50;
+    width: min(480px, calc(100% - 32px)); background: #fffdf4; color: var(--graphite);
+    border: 2px solid var(--gold); border-radius: 16px; box-shadow: 0 14px 34px rgba(0,0,0,0.4);
+    padding: 12px 14px 12px 78px; display: grid; gap: 6px; font-size: 17px; line-height: 1.3; min-height: 92px;
+  }
+  .tour canvas { position: absolute; left: 10px; top: 12px; width: 60px; height: 60px; }
+  .tour .tut-step { font-family: var(--display); color: var(--ink); font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .tour b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 19px; line-height: 1.1; }
+  .tour p { margin: 0; }
+  .tour .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tour .btn { min-height: 38px; font-size: 15px; padding: 4px 14px; }
+  .tour .bar { height: 5px; border-radius: 3px; background: #eee6c8; overflow: hidden; }
+  .tour .bar i { display: block; height: 100%; background: var(--gold); transition: width 0.3s; }
+  .tour.pop { animation: tourPop 0.35s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes tourPop { 0% { transform: translateX(-50%) translateY(14px) scale(0.96); opacity: 0.4; } 100% { transform: translateX(-50%); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .tour.pop { animation: none; } }
+  .lobby.touring .lb-pane { padding-bottom: 150px; }
   .tut-hi { box-shadow: 0 0 0 3px var(--gold), 0 0 0 8px rgba(245,183,41,0.35) !important; }
   @media (prefers-reduced-motion: no-preference) {
     .tut-spot { animation: tutPulse 1s ease-in-out infinite; }
@@ -678,6 +696,7 @@
       <h3>3. Pick a hero</h3>
       <div class="heroes" id="startHeroes"></div>
       <button class="linkbtn" id="replayTut" type="button" hidden>Play the lesson again</button>
+      <button class="linkbtn" id="tourBtn" type="button" hidden>Take the lobby tour again</button>
       <div class="lb-go">
         <p id="goNote"></p>
         <button class="btn primary big" id="playBtn" type="button">Play</button>
@@ -711,6 +730,18 @@
   </div>
 </div>
 <div class="tut-spot" id="tutSpot" hidden></div>
+<div class="tour" id="tour" hidden role="dialog" aria-live="polite" aria-labelledby="tourTitle">
+  <canvas id="tourCv" width="120" height="120" aria-hidden="true"></canvas>
+  <span class="tut-step"><span id="tourStep"></span><span id="tourRw"></span></span>
+  <b id="tourTitle"></b>
+  <p id="tourText"></p>
+  <div class="bar"><i id="tourBar"></i></div>
+  <div class="row">
+    <button class="btn ghost" id="tourBack" type="button">Back</button>
+    <button class="btn primary" id="tourNext" type="button">Next</button>
+    <button class="linkbtn" id="tourSkip" type="button">Skip tour</button>
+  </div>
+</div>
 <div class="dev" id="dev" hidden role="dialog" aria-modal="true" aria-labelledby="devTitle">
   <div class="dev-card">
     <h2 id="devTitle">Developer menu</h2>
@@ -1496,7 +1527,7 @@
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
-    mxp: {}, gstars: 0, stk: {}, endl: {}, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
+    mxp: {}, gstars: 0, stk: {}, endl: {}, tour: false, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
@@ -1508,6 +1539,7 @@
     if (p) {
       prog.stamps = p.stamps || 0; Object.assign(prog.res, p.res || {}); Object.assign(prog.medals, p.medals || {});
       prog.daily = p.daily || null;
+      prog.tour = !!p.tour;
       prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
       Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {}); Object.assign(prog.stk, p.stk || {}); Object.assign(prog.endl, p.endl || {});
       if (p.cap) { Object.assign(prog.cap, p.cap); prog.cap.got = { ...(p.cap.got || {}) }; }
@@ -7210,7 +7242,7 @@
     $("dailyDot").hidden = !dailyClaimable();
     if (lobbyTab === "play") {
       if (!MAPS[lobbyMap] || !isUnlocked(lobbyMap)) lobbyMap = "notebook";
-      $("lessonBox").hidden = prog.tut; $("replayTut").hidden = !prog.tut;
+      $("lessonBox").hidden = prog.tut; $("replayTut").hidden = !prog.tut; $("tourBtn").hidden = !prog.tut || tour.on;
       renderMaps($("startMaps"), "start"); renderDiffs(); renderHeroPicker($("startHeroes")); updateGo();
     } else if (lobbyTab === "research") renderResearch();
     else if (lobbyTab === "stickers") renderStickers();
@@ -7218,6 +7250,84 @@
     else if (lobbyTab === "shop") renderShop();
     else renderDaily();
   }
+  // ---------- Lobby tour: walks through every part of the lobby once the first lesson is done ----------
+  const TOUR = [
+    { tab: "play", hi: ".lobby-top .stats", art: "star", title: "Welcome to the lobby!",
+      text: "Here you get ready between games. Up top you see your stamps and glitter stars. You earn both by playing." },
+    { tab: "play", hi: "#startMaps", art: "rainbow", title: "Pages",
+      text: "Each page has its own road and its own doodles. Reach wave 5 on a page to open the next one. The dots show which difficulties you have won." },
+    { tab: "play", hi: "#diffs", art: "snow", title: "Difficulty",
+      text: "Harder difficulties give you fewer lives and tougher doodles, but they pay more stamps. Win on Hard to unlock Sticker master." },
+    { tab: "play", hi: "#modes", art: "rocket", title: "Classic or Endless",
+      text: "Classic has 15 waves. Once you have won a page, try Endless there: the waves never stop. How far can you get?" },
+    { tab: "play", hi: "#startHeroes", hero: true, title: "Heroes",
+      text: "Pick one hero for each game. Heroes level up by themselves during the game and learn powers you can use." },
+    { tab: "stickers", hi: "#tabStickers", art: "zap", title: "Stickers",
+      text: "You start with four stickers. Reach a sticker's goal, then unlock it here with stamps. A red dot means one is ready." },
+    { tab: "research", hi: "#tabResearch", art: "sun", title: "Research",
+      text: "Spend stamps on research to make every game easier: more glitter, more lives, stronger stickers." },
+    { tab: "daily", hi: "#tabDaily", art: "heart", title: "Daily tasks",
+      text: "Three new tasks every day. Finish them in any game, then come back here to claim your stamps." },
+    { tab: "wardrobe", hi: "#tabWardrobe", art: "bubble", title: "Wardrobe",
+      text: "Change how your stickers, roads, heroes and desk look. Use a sticker a lot and it earns new styles." },
+    { tab: "shop", hi: "#tabShop", art: "jar", title: "Shop",
+      text: "Open mystery sticker packs with stamps (the odds are always shown) or buy costumes and desk mats with glitter stars." },
+    { tab: "play", hi: "#lbUpg", art: "cactus", title: "Upgrade book",
+      text: "Stickers earn XP on the page. Spend it in the Upgrade book to open their strongest upgrades." },
+    { tab: "play", hi: "#playBtn", art: "duck", title: "You're ready!", last: true,
+      text: "Pick a page, a difficulty and a hero, then press Play. Have fun!" },
+  ];
+  const TOUR_RW = 20;
+  const tour = { on: false, i: 0 };
+  function tourGo(i) {
+    if (i < 0) i = 0;
+    if (i >= TOUR.length) { tourEnd(true); return; }
+    tour.i = i; const st = TOUR[i];
+    tutClearHi();
+    if (lobbyTab !== st.tab) { lobbyTab = st.tab; renderLobby(); }
+    const el = document.querySelector(st.hi);
+    if (el) {
+      el.classList.add("tut-hi");
+      const tabHi = st.hi.startsWith("#tab");
+      const target = tabHi ? $("pane" + st.tab[0].toUpperCase() + st.tab.slice(1)) : el;
+      if (st.hi === ".lobby-top .stats" || tabHi) $("lobby").scrollTo({ top: 0, behavior: "smooth" });
+      else target.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    $("tourStep").textContent = `Lobby tour · ${i + 1} of ${TOUR.length}`;
+    $("tourRw").textContent = prog.tour ? "" : `+${TOUR_RW} stamps at the end`;
+    $("tourTitle").textContent = st.title; $("tourText").textContent = st.text;
+    $("tourBar").style.width = `${((i + 1) / TOUR.length) * 100}%`;
+    $("tourBack").hidden = i === 0; $("tourSkip").hidden = !!st.last;
+    $("tourNext").textContent = st.last ? "Let's play!" : "Next";
+    const c = $("tourCv").getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 60, 60);
+    if (st.hero) drawHero(c, settings.hero, 30, 30, 0.9, 1, 0, 1); else drawSticker(c, st.art, 30, 31, 1, 1, -0.06, 2);
+    const card = $("tour"); card.classList.remove("pop"); void card.offsetWidth; card.classList.add("pop");
+    if (i) sfx("tink");
+  }
+  function tourStart() {
+    if (!lobbyOpen) return;
+    tour.on = true; $("tour").hidden = false; $("lobby").classList.add("touring");
+    tourGo(0); $("tourNext").focus({ preventScroll: true });
+  }
+  function tourEnd(done) {
+    tour.on = false; tutClearHi(); $("tour").hidden = true; $("lobby").classList.remove("touring");
+    const first = !prog.tour;
+    prog.tour = true; saveProg();
+    if (done && first) { addStamps(TOUR_RW); sfx("gold"); toast(`Tour done! +${TOUR_RW} stamps`); }
+    lobbyTab = "play"; renderLobby();
+    if (done) $("playBtn").scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  $("tourNext").addEventListener("click", () => { ensureAudio(); tourGo(tour.i + 1); });
+  $("tourBack").addEventListener("click", () => tourGo(tour.i - 1));
+  $("tourSkip").addEventListener("click", () => tourEnd(false));
+  $("tourBtn").addEventListener("click", () => { ensureAudio(); tourStart(); });
+  window.addEventListener("keydown", (e) => {
+    if (!tour.on) return;
+    if (e.key === "Escape") tourEnd(false);
+    else if (e.key === "ArrowRight") tourGo(tour.i + 1);
+    else if (e.key === "ArrowLeft") tourGo(tour.i - 1);
+  });
+  function maybeTour() { if (lobbyOpen && prog.tut && !prog.tour && !tour.on) setTimeout(() => { if (lobbyOpen && !tour.on && $("packOpen").hidden && $("dev").hidden) tourStart(); }, 700); }
   function openLobby(tab) {
     tutStop();
     if (started) { started = false; reset(mapId); }
@@ -7228,8 +7338,9 @@
     if (typeof tab === "string") lobbyTab = tab;
     renderLobby();
     $("lobby").scrollTop = 0;
+    maybeTour();
   }
-  function closeLobby() { lobbyOpen = false; $("lobby").hidden = true; }
+  function closeLobby() { if (tour.on) { tour.on = false; tutClearHi(); $("tour").hidden = true; $("lobby").classList.remove("touring"); } lobbyOpen = false; $("lobby").hidden = true; }
   function startGame(id, d, lesson) {
     diff = d;
     endless = !lesson && !!settings.endless && endlessOpen(id);
@@ -7305,7 +7416,7 @@
     if (done) {
       const first = !prog.tut;
       prog.tut = true; saveProg();
-      if (first) { addStamps(40); prog.gstars += 3; saveProg(); toast("Lesson complete! +40 stamps and 3 glitter stars. Spend them in the lobby."); }
+      if (first) { addStamps(40); prog.gstars += 3; saveProg(); toast("Lesson complete! +40 stamps and 3 glitter stars. Back in the lobby, a short tour shows you around."); }
       earn("lesson");
       if (settings.auto && !waveActive && wave < lastWave()) autoT = 2.5;
     }
