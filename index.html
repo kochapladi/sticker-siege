@@ -175,6 +175,10 @@
     background: #fff; border: 1.5px solid var(--line); border-radius: 10px;
     padding: 8px 12px; color: var(--graphite); cursor: pointer;
   }
+  .fxrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 8px 6px 12px; font-size: 18px; color: var(--graphite); }
+  .fxseg { display: flex; background: #eef1f6; border-radius: 9px; padding: 3px; gap: 2px; }
+  .fxseg button { font: inherit; font-size: 15px; border: 0; background: transparent; color: var(--graphite); padding: 6px 10px; border-radius: 7px; cursor: pointer; min-height: 34px; }
+  .fxseg button[aria-checked="true"] { background: var(--ink); color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
   .switch i { width: 44px; height: 26px; border-radius: 999px; background: #c9cfdc; position: relative; flex: none; transition: background 0.15s; }
   .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.3); transition: transform 0.15s; }
   .switch[aria-checked="true"] i { background: var(--ink); }
@@ -774,13 +778,15 @@
       <h3>Settings</h3>
       <div class="settings">
         <button class="switch" type="button" role="switch" id="swSound" aria-checked="true"><span>Sound</span><i></i></button>
-        <button class="switch" type="button" role="switch" id="swVfx" aria-checked="true"><span>Visual effects</span><i></i></button>
+        <div class="fxrow"><span>Effects</span><div class="fxseg" role="radiogroup" aria-label="Effects">
+          <button type="button" role="radio" data-fxq="simple" aria-checked="false">Simple</button><button type="button" role="radio" data-fxq="normal" aria-checked="true">Normal</button><button type="button" role="radio" data-fxq="extra" aria-checked="false">Extra</button></div></div>
+        <button class="switch" type="button" role="switch" id="swCalm" aria-checked="false"><span>Reduce motion</span><i></i></button>
         <button class="switch" type="button" role="switch" id="swNums" aria-checked="true"><span>Damage numbers</span><i></i></button>
         <button class="switch" type="button" role="switch" id="swAuto" aria-checked="false"><span>Auto-start waves</span><i></i></button>
         <button class="switch" type="button" role="switch" id="swFast" aria-checked="false"><span>Double speed</span><i></i></button>
         <button class="switch" type="button" role="switch" id="sw3d" aria-checked="true"><span>3D view</span><i></i></button>
       </div>
-      <p class="small">Visual effects covers bursts, splats, trails, screen shake and hit words. Turn it off if the game feels slow on an older iPad. 3D view tilts the page and stands the stickers and doodles up; turn it off for the flat page.</p>
+      <p class="small">Effects: Simple keeps only small bursts, Normal adds trails, explosions and big moments, Extra adds even more sparks. The game also uses fewer particles by itself when the page gets crowded. Reduce motion stops screen shake, flashes and spinning light (it is also on when your iPad's Reduce Motion is on). 3D view tilts the page and stands the stickers and doodles up; turn it off for the flat page.</p>
     </section>
     <section id="secHero">
       <h3>Hero</h3>
@@ -1525,10 +1531,13 @@
   ];
 
   // ---------- Settings & progress (per browser) ----------
-  const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
+  const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal", calm: false };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
     mxp: {}, gstars: 0, stk: {}, endl: {}, tour: false, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
+  // the old on/off effects switch became Effects: Simple / Normal / Extra
+  if (!["simple", "normal", "extra"].includes(settings.fxq)) settings.fxq = settings.vfx === false ? "simple" : "normal";
+  settings.vfx = true;
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
     if (p) { Object.assign(prog.best, p.best || {}); Object.assign(prog.badges, p.badges || {}); Object.assign(prog.txp, p.txp || {}); Object.assign(prog.unl, p.unl || {}); }
@@ -1690,7 +1699,8 @@
   }
   if (!HEROES[settings.hero]) settings.hero = "sparkle";
   heroId = settings.hero; setHeroType(heroId);
-  const reduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const osReduced = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let reduced = osReduced || !!settings.calm;
 
   // ---------- Game state ----------
   let coins, lives, wave, waveActive, queue, waveTime, spawnN, autoT, lostThisWave;
@@ -2581,10 +2591,11 @@
     let si = -1; for (let i = 0; i < 3; i++) if (i !== d && p[i] > 0 && (si < 0 || p[i] > p[si])) si = i;
     const L = { d, tier, col: kit[d][0], si, sT: si >= 0 ? p[si] : 0, p: p.slice(), items: [] };
     const used = new Set();
-    const put = (acc, col, big, gold) => { const sl = ACC_SLOT[acc]; if (used.has(sl)) return; used.add(sl); L.items.push({ acc, col, big, gold }); };
+    const put = (acc, col, big, gold) => { const sl = ACC_SLOT[acc]; if (used.has(sl)) return false; used.add(sl); L.items.push({ acc, col, big, gold }); return true; };
     if (tier >= 4) put(kit[d][2], kit[d][0], true, tier >= 5);
     if (tier >= 2) put(kit[d][1], kit[d][0], tier >= 3, false);
-    if (L.sT >= 2) put(kit[si][1], kit[si][0], false, false);
+    // the second path: a sewn-on patch at tier 1; at tier 2 its own accessory, or a medal when that spot is taken
+    L.sec = si >= 0 ? { i: si, t: L.sT, col: kit[si][0], placed: L.sT >= 2 && put(kit[si][1], kit[si][0], false, false) } : null;
     L.key = `${p.join("")}`;
     return L;
   }
@@ -2774,6 +2785,16 @@
     const pos = DECO_POS[t.type] || [-R, 0, R];
     c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
     if (layer === "back") {
+      // a die-cut backing in the main path's colour that grows with every tier (stripes from tier 3, gold at 5)
+      { const sty = stickerStyle(t.type), lv = t.level || 1;
+        const band = sprite(`band|${t.type}|${lv}|${sty}|${L.tier}|${L.col}`, 46, (bc) => {
+          const w = (sty === "classic" ? 11 : 19) + L.tier * 2.2;
+          silhouette(bc, t.type, lv);
+          bc.lineWidth = w + 3; bc.strokeStyle = "rgba(29,36,64,0.55)"; bc.stroke();
+          bc.lineWidth = w; bc.strokeStyle = L.tier >= 5 ? "#f3cf55" : L.col; bc.stroke();
+          if (L.tier >= 3) { bc.lineCap = "butt"; bc.setLineDash(L.tier >= 5 ? [2, 9] : L.tier >= 4 ? [2.5, 7] : [4, 10]); bc.strokeStyle = L.tier >= 5 ? L.col : L.tier >= 4 ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.6)"; bc.stroke(); bc.setLineDash([]); }
+        });
+        c.drawImage(band, -46, -46, 92, 92); }
       if (L.tier >= 4) {
         const pr = 1 + Math.sin(tm * 3) * 0.06, g = c.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 1.75 * pr);
         g.addColorStop(0, hexA(L.col) + (L.tier >= 5 ? "0.55)" : "0.38)")); g.addColorStop(1, hexA(L.col) + "0)");
@@ -2786,11 +2807,26 @@
       }
       for (const it of L.items) if (ACC_BACK.has(it.acc)) accDraw(c, it.acc, it.col, it.big, it.gold, pos, tm);
     } else {
-      if (L.tier >= 3) {
+      if (L.tier >= 5) {
         c.save(); silhouette(c, t.type, t.level || 1); c.lineWidth = L.tier >= 5 ? 4 : 3; c.strokeStyle = L.tier >= 5 ? "#f3cf55" : L.col;
         c.setLineDash(L.tier >= 5 ? [] : [6, 4]); c.lineDashOffset = -tm * 10; c.stroke(); c.restore();
       }
       for (const it of L.items) if (!ACC_BACK.has(it.acc)) accDraw(c, it.acc, it.col, it.big, it.gold, pos, tm);
+      const sc2 = L.sec;
+      if (sc2 && !sc2.placed) {
+        const px = R * 0.64, py = pos[2] * 0.4;
+        if (sc2.t >= 2) for (const sx of [-1, 1]) {
+          c.beginPath(); c.moveTo(px + sx * 1.5, py + 3); c.lineTo(px + sx * 7, py + 15); c.lineTo(px + sx * 3.5, py + 13); c.lineTo(px + sx * 1, py + 16); c.closePath();
+          c.fillStyle = sx < 0 ? sc2.col : "#ffffff"; c.fill(); c.lineWidth = 1.2; c.strokeStyle = "rgba(29,36,64,0.8)"; c.stroke();
+        }
+        c.beginPath(); c.arc(px, py, sc2.t >= 2 ? 8.5 : 7, 0, 7); c.fillStyle = sc2.t >= 2 ? "#f3cf55" : sc2.col; c.fill();
+        c.lineWidth = 1.4; c.strokeStyle = "rgba(29,36,64,0.85)"; c.stroke();
+        c.beginPath(); c.arc(px, py, sc2.t >= 2 ? 6 : 5.2, 0, 7); c.fillStyle = sc2.col; c.fill();
+        c.setLineDash([1.4, 1.6]); c.lineWidth = 1; c.strokeStyle = "rgba(255,255,255,0.95)"; c.beginPath(); c.arc(px, py, sc2.t >= 2 ? 4.6 : 3.9, 0, 7); c.stroke(); c.setLineDash([]);
+        c.fillStyle = "#fff"; c.save(); c.translate(px, py);
+        if (sc2.i === 0) { starPath(c, 2.6, 0.45); c.fill(); } else if (sc2.i === 1) { c.beginPath(); c.arc(0, 0, 1.6, 0, 7); c.fill(); } else { c.fillRect(-2.2, -0.7, 4.4, 1.4); c.fillRect(-0.7, -2.2, 1.4, 4.4); }
+        c.restore();
+      }
       // little pins along the bottom edge: one per path you have bought into, showing its tier
       const pins = L.p.map((v, i) => [v, i]).filter(([v]) => v > 0);
       pins.forEach(([v, i], j) => {
@@ -3099,8 +3135,7 @@
       c.beginPath(); c.arc(0, 0, def.r + 7, 0, 7); c.stroke(); c.setLineDash([]);
       c.restore();
     }
-    if (fl > 0 && fxOn && !bare) { c.fillStyle = `rgba(255,214,90,${fl * 0.45})`; c.beginPath(); c.arc(0, 0, def.r + 8, 0, 7); c.fill(); }
-    c.scale(1 + sq * 0.22, 1 - sq * 0.18);
+    { const wb = Math.cos((1 - sq) * 13); c.scale(1 + sq * 0.26 * wb, 1 - sq * 0.22 * wb); }
     if (e.kind === "scribble") {
       c.rotate(Math.sin(t * 6 + e.seed) * 0.15);
       c.strokeStyle = e.enraged ? "#8c2d6b" : "#2b3a8c"; c.lineWidth = e.enraged ? 2.4 : 2; c.lineJoin = "round";
@@ -3388,7 +3423,11 @@
         c.beginPath(); c.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); c.lineTo(Math.cos(a + 0.2) * (r0 + 6), Math.sin(a + 0.2) * (r0 + 6) - 3); c.lineTo(Math.cos(a + 0.3) * (r0 + 10), Math.sin(a + 0.3) * (r0 + 10)); c.stroke();
       }
     }
-    if (fl > 0) { c.fillStyle = `rgba(255,255,255,${fl * 0.6})`; c.beginPath(); c.arc(0, 0, def.r + 1, 0, 7); c.fill(); }
+    if (fl > 0) {
+      // white hit flash: added light only brightens the doodle, the pale paper around it stays the same
+      c.globalCompositeOperation = "lighter"; c.fillStyle = `rgba(255,255,255,${(fl * 0.72).toFixed(3)})`; c.beginPath(); c.arc(0, 0, def.r + 2, 0, 7); c.fill();
+      c.globalCompositeOperation = "source-over"; c.fillStyle = `rgba(255,255,255,${(fl * 0.25).toFixed(3)})`; c.fill();
+    }
     if (e.slowT > 0) {
       c.strokeStyle = "rgba(80,170,240,0.75)"; c.lineWidth = 2; c.setLineDash([3, 4]);
       c.beginPath(); c.arc(0, 0, def.r + 5, 0, 7); c.stroke(); c.setLineDash([]);
@@ -3403,8 +3442,370 @@
   }
 
   // ---------- Effects helpers (all respect the Visual effects setting) ----------
-  function fx(p) { if (settings.vfx && parts.length < 900) parts.push(p); }
+  // ---------- Effects quality, budget and pre-drawn pieces ----------
+  // Effects: Simple / Normal / Extra sets how many particles may be alive at once. The budget also
+  // shrinks when the page is crowded (endless waves) or when frames get slow, so the iPad stays smooth.
+  const fxL = () => settings.fxq === "simple" ? 1 : settings.fxq === "extra" ? 3 : 2;
+  const juicy = () => fxL() >= 2;
+  const FX_BASE = [0, 260, 720, 1200], FX_MUL = [0, 0.5, 1, 1.4];
+  let fxPerf = 1, fxAvg = 1 / 60, slowmoT = 0, slowmoK = 1, timeK = 1, cine = null, scrFlash = 0, killWordT = 0;
+  function fxCap() { return Math.round(FX_BASE[fxL()] * Math.max(0.3, Math.min(1, 1.3 - enemies.length / 70)) * fxPerf); }
+  function fx(p) {
+    if (!settings.vfx) return;
+    const cap = fxCap(), n = parts.length;
+    if (n >= cap + (p.ess ? 90 : 0)) return;
+    if (!p.ess && n > cap * 0.7 && Math.random() < 0.5) return;
+    parts.push(p);
+  }
+  function fxTick(raw) {
+    fxAvg = fxAvg * 0.94 + raw * 0.06;
+    if (fxAvg > 1 / 42) fxPerf = Math.max(0.35, fxPerf - raw * 0.6);
+    else if (fxAvg < 1 / 54) fxPerf = Math.min(1, fxPerf + raw * 0.15);
+  }
+  const fxN = (n) => Math.max(1, Math.round(n * FX_MUL[fxL()]));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function toRGBA(col) {
+    if (typeof col !== "string") return "rgba(36,53,127,";
+    if (col.startsWith("rgba(")) return col.endsWith(",") ? col : col.replace(/,[^,]*\)$/, ",");
+    if (col[0] === "#") { if (col.length === 4) col = "#" + col[1] + col[1] + col[2] + col[2] + col[3] + col[3]; return hexA(col.slice(0, 7)); }
+    return "rgba(36,53,127,";
+  }
+  // recurring glows, puffs and sparks are drawn once into small canvases and then just stamped
+  const SPR = new Map();
+  function sprite(key, half, draw) {
+    let cv = SPR.get(key);
+    if (!cv) {
+      cv = document.createElement("canvas"); cv.width = cv.height = half * 4;
+      const c = cv.getContext("2d"); c.setTransform(2, 0, 0, 2, half * 2, half * 2); c.lineJoin = "round"; c.lineCap = "round";
+      draw(c, half); SPR.set(key, cv);
+    }
+    return cv;
+  }
+  const glowSpr = (rgba) => sprite("g" + rgba, 32, (c, h) => {
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, h);
+    g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.2, rgba + "0.95)"); g.addColorStop(0.55, rgba + "0.4)"); g.addColorStop(1, rgba + "0)");
+    c.fillStyle = g; c.fillRect(-h, -h, h * 2, h * 2);
+  });
+  const PUFF = [[-9, 5, 12], [9, 4, 13], [0, -7, 14], [-15, -5, 8], [15, -6, 8]];
+  const puffSpr = (col) => sprite("p" + col, 32, (c) => {
+    c.fillStyle = "#3a3f55"; for (const [x, y, r] of PUFF) { c.beginPath(); c.arc(x, y, r + 2.4, 0, 7); c.fill(); }
+    c.fillStyle = col; for (const [x, y, r] of PUFF) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    c.fillStyle = "rgba(255,255,255,0.5)"; c.beginPath(); c.arc(-4, -11, 5.5, 0, 7); c.arc(8, -1, 3, 0, 7); c.fill();
+  });
+  function burstPath(c, n, r0, r1) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? r0 : r1 * (i % 4 === 0 ? 0.82 : 1); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); }
+  const hitSpr = (col) => sprite("h" + col, 32, (c, h) => {
+    burstPath(c, 8, h * 0.42, h * 0.9); c.fillStyle = col; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1d2440"; c.stroke();
+    burstPath(c, 8, h * 0.24, h * 0.52); c.fillStyle = "#fff"; c.fill();
+  });
+  const muzSpr = (col) => sprite("m" + col, 32, (c, h) => {
+    const P = [[h * 0.98, 0], [h * 0.42, -h * 0.2], [h * 0.3, -h * 0.62], [h * 0.02, -h * 0.26], [-h * 0.3, -h * 0.42], [-h * 0.16, 0], [-h * 0.3, h * 0.42], [h * 0.02, h * 0.26], [h * 0.3, h * 0.62], [h * 0.42, h * 0.2]];
+    c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+    c.fillStyle = col; c.fill(); c.lineWidth = 2.2; c.strokeStyle = "rgba(29,36,64,0.7)"; c.stroke();
+    c.beginPath(); c.ellipse(h * 0.2, 0, h * 0.36, h * 0.16, 0, 0, 7); c.fillStyle = "#fff"; c.fill();
+  });
+  const twkSpr = (col) => sprite("t" + col, 16, (c, h) => {
+    c.fillStyle = col; c.globalAlpha = 0.35; c.beginPath(); c.arc(0, 0, h * 0.5, 0, 7); c.fill(); c.globalAlpha = 1;
+    c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? h * 0.17 : h * 0.95; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath();
+    c.fillStyle = "#fff"; c.fill(); c.lineWidth = 1.3; c.strokeStyle = col; c.stroke();
+  });
+  const flakeSpr = () => sprite("flake", 16, (c, h) => {
+    const arms = () => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a); c.moveTo(0, 0); c.lineTo(ca * h * 0.85, sa * h * 0.85);
+      const bx = ca * h * 0.5, by = sa * h * 0.5; c.moveTo(bx, by); c.lineTo(bx + Math.cos(a + 0.8) * h * 0.25, by + Math.sin(a + 0.8) * h * 0.25); c.moveTo(bx, by); c.lineTo(bx + Math.cos(a - 0.8) * h * 0.25, by + Math.sin(a - 0.8) * h * 0.25); } c.stroke(); };
+    c.strokeStyle = "#ffffff"; c.lineWidth = 3.4; arms(); c.strokeStyle = "#5aa9e0"; c.lineWidth = 1.4; arms();
+  });
+  const dropSpr = (col) => sprite("d" + col, 16, (c, h) => {
+    c.beginPath(); c.moveTo(0, -h * 0.9); c.bezierCurveTo(h * 0.55, -h * 0.15, h * 0.62, h * 0.78, 0, h * 0.78); c.bezierCurveTo(-h * 0.62, h * 0.78, -h * 0.55, -h * 0.15, 0, -h * 0.9);
+    c.fillStyle = col; c.fill(); c.lineWidth = 1.6; c.strokeStyle = "rgba(29,36,64,0.65)"; c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.8)"; c.beginPath(); c.arc(-h * 0.2, h * 0.22, h * 0.16, 0, 7); c.fill();
+  });
+  const raysSpr = (rgba) => sprite("r" + rgba, 64, (c, h) => {
+    const g = c.createRadialGradient(0, 0, h * 0.08, 0, 0, h); g.addColorStop(0, rgba + "0.95)"); g.addColorStop(0.6, rgba + "0.35)"); g.addColorStop(1, rgba + "0)");
+    c.fillStyle = g; c.beginPath();
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, w = i % 2 ? 0.07 : 0.13; c.moveTo(0, 0); c.arc(0, 0, h, a - w, a + w); c.closePath(); }
+    c.fill();
+  });
+  const SHRED = [[-1, -0.55], [0.25, -0.75], [0.95, -0.35], [0.7, 0.6], [-0.2, 0.75], [-0.9, 0.3]];
+  function shredPath(c, s) { c.beginPath(); SHRED.forEach(([x, y], i) => i ? c.lineTo(x * s, y * s) : c.moveTo(x * s, y * s)); c.closePath(); }
+  // "k" particles live in 3D space: x/y on the page, z is the height. b is the height the flat view treats as the page.
+  function stepK(p, dt) {
+    if (p.vx) p.x += p.vx * dt;
+    if (p.vy) p.y += p.vy * dt;
+    if (p.drag) { const f = Math.max(0, 1 - p.drag * dt); if (p.vx) p.vx *= f; if (p.vy) p.vy *= f; if (p.vz) p.vz *= f; }
+    if (p.vz !== undefined) {
+      p.vz -= (p.gz || 0) * dt; p.z += p.vz * dt;
+      if (p.z <= 0) {
+        p.z = 0;
+        if (p.bounce && p.vz < -60) { p.vz = -p.vz * p.bounce; p.vx = (p.vx || 0) * 0.6; p.vy = (p.vy || 0) * 0.6; p.spin = (p.spin || 0) * 0.5; }
+        else { p.vz = 0; p.vx = (p.vx || 0) * 0.8; p.vy = (p.vy || 0) * 0.8; p.spin = 0; }
+      }
+    }
+    if (p.spin) p.rot = (p.rot || 0) + p.spin * dt;
+  }
+  const GROUND_K = { wave: 1, light: 1 };
+  function drawK(c, p) {
+    const a = Math.max(0, p.life / p.max), pr = 1 - a, y = p.y - ((p.z || 0) - (p.b || 0));
+    switch (p.k) {
+      case "wave": {
+        const e = 1 - Math.pow(1 - pr, 3), r = p.r0 + (p.r1 - p.r0) * e, w = (p.wd || 4) * (0.35 + a * 0.65);
+        c.beginPath(); c.ellipse(p.x, p.y, r, r * (p.flat || 1), 0, 0, 7);
+        c.lineWidth = w + 3; c.strokeStyle = `rgba(29,36,64,${(a * 0.35).toFixed(3)})`; c.stroke();
+        c.lineWidth = w; c.strokeStyle = p.color + (a * 0.9).toFixed(3) + ")"; c.stroke();
+        c.lineWidth = Math.max(1, w * 0.3); c.strokeStyle = `rgba(255,255,255,${(a * 0.9).toFixed(3)})`; c.stroke();
+        break;
+      }
+      case "light": { const r = p.r * (0.7 + pr * 0.4); c.globalAlpha = a * (p.al || 0.55); c.drawImage(glowSpr(p.color), p.x - r, p.y - r, r * 2, r * 2); break; }
+      case "glow": {
+        const e = 1 - (1 - pr) * (1 - pr), r = p.r0 + (p.r1 - p.r0) * e;
+        c.globalAlpha = Math.min(1, a * 1.6) * (p.al || 1); c.drawImage(glowSpr(p.color), p.x - r, y - r, r * 2, r * 2);
+        if (p.add) { c.globalCompositeOperation = "lighter"; c.globalAlpha *= 0.7; c.drawImage(glowSpr(p.color), p.x - r * 0.6, y - r * 0.6, r * 1.2, r * 1.2); c.globalCompositeOperation = "source-over"; }
+        break;
+      }
+      case "smoke": case "fire": {
+        const e = 1 - (1 - pr) * (1 - pr), s = p.s0 + (p.s1 - p.s0) * e;
+        c.globalAlpha = Math.min(1, a * 2.2) * (p.al || 0.9); c.drawImage(puffSpr(p.color), p.x - s, y - s, s * 2, s * 2); break;
+      }
+      case "shred": {
+        const fade = Math.min(1, p.life / 0.35);
+        c.globalAlpha = fade * 0.25 * Math.max(0.25, 1 - p.z / 90); c.fillStyle = "#1e2030";
+        c.beginPath(); c.ellipse(p.x, p.y + (p.b || 0), p.s * 0.75, p.s * 0.3, 0, 0, 7); c.fill();
+        c.globalAlpha = fade; c.save(); c.translate(p.x, y); c.rotate(p.rot || 0);
+        const fl = Math.cos((p.rot || 0) * 1.6 + p.ph); c.scale(Math.abs(fl) < 0.08 ? 0.08 : fl, 1);
+        shredPath(c, p.s); c.fillStyle = p.color; c.fill(); c.lineWidth = 1.4; c.strokeStyle = "#fff"; c.stroke(); c.restore();
+        break;
+      }
+      case "ember": {
+        const f = 0.65 + 0.35 * Math.sin(p.life * 40 + p.ph), r = p.s * (0.5 + a * 0.5) * f;
+        c.globalAlpha = Math.min(1, a * 2); c.drawImage(glowSpr(p.color), p.x - r * 2, y - r * 2, r * 4, r * 4); break;
+      }
+      case "hit": {
+        const age = p.max - p.life, sc = age < 0.05 ? 0.4 + age / 0.05 * 0.9 : 1.3 - Math.min(1, (age - 0.05) / Math.max(0.01, p.max - 0.05)) * 0.5, s = p.s * sc;
+        c.globalAlpha = Math.min(1, a * 3); c.save(); c.translate(p.x, y); c.rotate(p.rot || 0); c.drawImage(hitSpr(p.color), -s, -s, s * 2, s * 2); c.restore(); break;
+      }
+      case "muz": {
+        const s = p.s * (0.7 + pr * 0.6);
+        c.globalAlpha = Math.min(1, a * 2); c.save(); c.translate(p.x, y); c.rotate(p.a); c.drawImage(muzSpr(p.color), -s * 0.35, -s, s * 2, s * 2); c.restore(); break;
+      }
+      case "twk": {
+        const s = p.s * Math.sin(Math.min(1, pr) * Math.PI); if (s < 0.3) break;
+        c.globalAlpha = 1; c.save(); c.translate(p.x, y); c.rotate(p.rot || 0); c.drawImage(twkSpr(p.color), -s, -s, s * 2, s * 2); c.restore(); break;
+      }
+      case "flake": { c.globalAlpha = Math.min(1, a * 2); c.save(); c.translate(p.x, y); c.rotate(p.rot || 0); c.drawImage(flakeSpr(), -p.s, -p.s, p.s * 2, p.s * 2); c.restore(); break; }
+      case "drop": { c.globalAlpha = Math.min(1, a * 2.5); c.drawImage(dropSpr(p.color), p.x - p.s, y - p.s, p.s * 2, p.s * 2); break; }
+      case "rays": {
+        const r = p.r * (p.grow ? 0.5 + pr * 0.7 : 1);
+        c.globalAlpha = Math.min(1, a * 2.5, pr * 6) * (p.al || 0.6); c.save(); c.translate(p.x, y); c.rotate((p.rot || 0) + (reduced ? 0 : pr * (p.spin ?? 1)));
+        c.drawImage(raysSpr(p.color), -r, -r, r * 2, r * 2); c.restore(); break;
+      }
+      case "zz": {
+        c.globalAlpha = a; c.beginPath(); p.pts.forEach(([x, yy], i) => i ? c.lineTo(x, yy) : c.moveTo(x, yy));
+        c.lineWidth = 4; c.strokeStyle = "rgba(120,170,255,0.45)"; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = "#fff"; c.stroke(); break;
+      }
+    }
+    c.globalAlpha = 1;
+  }
+  // a hit: a quick comic impact star on the doodle (at most a few per second per doodle)
+  const HIT_COL = { "#2f8fd6": "#bfe6ff", "#3d7bff": "#9cc7ff", "#e0525b": "#ffb03b", "#8a55e8": "#e3c8ff", "#2f9e5a": "#bdf0c8" };
+  function hitJuice(e, color, dmg) {
+    if (!juicy() || (e.hfx !== undefined && clock - e.hfx < 0.1)) return;
+    e.hfx = clock;
+    const def = ENEMIES[e.kind], k = Math.min(1.6, 0.75 + dmg / e.maxHp * 3), a = Math.random() * 6.28, z = def.r * 0.8;
+    fx({ k: "hit", x: e.x + Math.cos(a) * def.r * 0.45, y: e.y + Math.sin(a) * def.r * 0.35, z, b: z, s: 9 * k, color: HIT_COL[color] || "#ffe14d", rot: Math.random() * 6, life: 0.16, max: 0.16 });
+  }
+  // a pop in layers: white blink, ring, paper scraps in the doodle's colours that spin and fall with shadows, a puff of smoke
+  function popJuice(e, cols, boss) {
+    const def = ENEMIES[e.kind], r = def.r, z = e.kind === "cloud" ? r + 14 : r * 0.8, big = boss ? 2.4 : 1;
+    fx({ k: "glow", x: e.x, y: e.y, z, b: z, r0: r * 0.9, r1: r * 2.3 * big, color: "rgba(255,255,255,", life: 0.13, max: 0.13, ess: true, add: true });
+    fx({ k: "wave", x: e.x, y: e.y + r * 0.55, r0: r * 0.6, r1: r * 2.5 * big, color: toRGBA(cols[0]), wd: boss ? 9 : 5.5, life: 0.34, max: 0.34, ess: true });
+    const sc = cols.map((c) => (c === "#ffffff" || c === "#fff" ? "#dfe3ea" : c));
+    const n = fxN(boss ? 22 : 8);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = rnd(50, 150) * (boss ? 1.6 : 1), life = rnd(0.9, 1.4);
+      fx({ k: "shred", x: e.x, y: e.y + r * 0.6, z: r * 0.6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: rnd(120, 260) * (boss ? 1.3 : 1), gz: 720, bounce: 0.35, drag: 1.2,
+        rot: Math.random() * 6, spin: rnd(-14, 14), ph: Math.random() * 6, s: rnd(4, 7.5) * (boss ? 1.4 : 1), color: sc[i % sc.length], life, max: life });
+    }
+    for (let i = 0; i < fxN(boss ? 6 : 2); i++) fx({ k: "smoke", x: e.x + rnd(-r, r) * 0.5, y: e.y + r * 0.5, z: r * 0.5, vx: rnd(-30, 30), vz: rnd(20, 50), drag: 2,
+      s0: r * 0.35, s1: r * 0.85, color: "#eceef3", al: 0.85, life: 0.55, max: 0.55 });
+  }
+  const POPW = ["POP!", "SPLAT!", "BOP!", "SPLOT!", "POW!", "PLOP!"];
+  function killWord(e) {
+    const L = fxL(), now = performance.now(), def = ENEMIES[e.kind];
+    if (L < 2 || now - killWordT < (L >= 3 ? 650 : 1100)) return;
+    if (!def.boss && def.hp < 60 && Math.random() > (L >= 3 ? 0.35 : 0.18)) return;
+    killWordT = now;
+    word(e.x, e.y - def.r - 14, POPW[Math.floor(Math.random() * POPW.length)], ["#e0525b", "#ff8a3d", "#3d7bff", "#8a55e8", "#2f9e5a"][Math.floor(Math.random() * 5)]);
+  }
+  // ---------- shots: soft tapering trails, a trail of its own per sticker, muzzle flashes ----------
+  const TRAIL = { star: { c: "#ffc21a", w: 6 }, ice: { c: "#7cc4f0", w: 5 }, rocket: { c: "#ff8a3d", w: 5 }, hbolt: { c: "#ff7ad9", w: 6 }, pencil: { c: "#e8b04a", w: 3 },
+    squirt: { c: "#4aa8ff", w: 4 }, harpoon: { c: "#9aa3b5", w: 3 }, orb: { c: "#7aa8ff", w: 8 }, cannon: { c: "#8e94a3", w: 4 }, thorn: { c: "#5fbf5a", w: 3 },
+    bomblet: { c: "#ff9a3d", w: 3 }, bubble: { c: "#9fd3f5", w: 4 }, glueshot: { c: "#c9ced8", w: 3 } };
+  function softTrail(c, tr, rgba, w) {
+    const n = tr.length / 2; if (n < 2) return;
+    c.save(); c.lineCap = "round";
+    for (let i = 1; i < n; i++) {
+      const f = i / (n - 1);
+      c.beginPath(); c.moveTo(tr[i * 2 - 2], tr[i * 2 - 1]); c.lineTo(tr[i * 2], tr[i * 2 + 1]);
+      c.strokeStyle = rgba + (0.45 * f).toFixed(3) + ")"; c.lineWidth = w * (0.25 + f * 1.3); c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${(0.6 * f).toFixed(3)})`; c.lineWidth = w * 0.38 * f; c.stroke();
+    }
+    c.restore();
+  }
+  function shotJuice(s, dt) {
+    const m = FX_MUL[fxL()], r = (k) => Math.random() < dt * k * m;
+    const [gx, gy, h] = shotPlace(s), b = h - (gy - s.y);
+    const at = (o) => { o.x = (o.x ?? gx) + rnd(-3, 3); o.y = (o.y ?? gy) + rnd(-3, 3); o.z = h; o.b = b; o.max = o.life; fx(o); };
+    switch (s.kind) {
+      case "star": if (r(26)) at({ k: "twk", s: rnd(3, 6.5), color: Math.random() < 0.5 ? "#ffd23f" : "#ffb03b", rot: Math.random() * 6, vz: rnd(-25, 10), life: 0.35 }); break;
+      case "ice": if (r(18)) at({ k: "flake", s: rnd(3.5, 5.5), rot: Math.random() * 6, spin: rnd(-5, 5), vz: -18, life: 0.6 }); break;
+      case "rocket": {
+        const cx = gx - Math.cos(s.a) * 11, cy = gy - Math.sin(s.a) * 11;
+        if (r(40)) at({ k: "smoke", x: cx, y: cy, s0: 3, s1: rnd(8, 13), color: "#e3e6ec", al: 0.8, vz: rnd(8, 28), drag: 1, life: rnd(0.5, 0.8) });
+        if (r(22)) at({ k: "ember", x: cx, y: cy, s: rnd(2, 3.2), color: "rgba(255,150,50,", vx: -Math.cos(s.a) * 70 + rnd(-30, 30), vy: -Math.sin(s.a) * 70 + rnd(-30, 30), vz: rnd(-10, 30), gz: 60, ph: rnd(0, 6), life: 0.35 });
+        break;
+      }
+      case "rainbow": if (r(24)) at({ k: "drop", s: rnd(3, 5), color: RAINBOW[Math.floor(Math.random() * 6)], vz: 0, gz: 520, life: 0.75 }); break;
+      case "hbolt": if (r(22)) at({ k: "twk", s: rnd(3, 6), color: RAINBOW[Math.floor(Math.random() * 6)], rot: Math.random() * 6, life: 0.35 }); break;
+      case "orb": if (r(16)) at({ k: "twk", s: rnd(4, 7), color: "#9cc7ff", rot: Math.random() * 6, life: 0.3 }); break;
+      case "squirt": if (r(18)) at({ k: "drop", s: rnd(2.5, 4), color: "#4aa8ff", vz: 0, gz: 500, life: 0.5 }); break;
+      case "cannon": if (r(18)) at({ k: "smoke", s0: 2, s1: rnd(6, 9), color: "#d4d7df", al: 0.7, vz: 10, life: 0.5 }); break;
+      case "meteor": if (r(30)) at({ k: "smoke", s0: 6, s1: rnd(14, 20), color: "#8d8f99", al: 0.75, vz: 15, life: 0.6 }); break;
+      case "comet": if (r(26)) at({ k: "flake", s: rnd(5, 8), rot: Math.random() * 6, spin: rnd(-5, 5), vz: -20, life: 0.6 }); break;
+    }
+  }
+  const MUZ_COL = { star: "#ffd23f", rainbow: "#ff9ec4", snow: "#bfe6ff", rocket: "#ffb03b", zap: "#bcd6ff", duck: "#9fdcff", cactus: "#a8e09a", boat: "#ffcf6a", bubble: "#cfeeff", hero: "#ffe14d" };
+  function muzzle(t, tx, ty, UL) {
+    const a = Math.atan2(ty - t.y, tx - t.x), col = UL && UL.tier >= 3 ? (UL.tier >= 5 ? "#f3cf55" : UL.col) : MUZ_COL[t.type] || "#ffe14d";
+    const z = R * 0.9, x = t.x + Math.cos(a) * R * 0.8, y = t.y + Math.sin(a) * R * 0.8;
+    fx({ k: "muz", x, y, z, b: z, a, s: 13 + (UL ? UL.tier * 1.6 : 0), color: col, life: 0.09, max: 0.09, ess: true });
+    for (let i = 0; i < fxN(3); i++) { const aa = a + rnd(-0.6, 0.6), v = rnd(120, 230); fx({ k: "twk", x, y, z, b: z, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v, drag: 6, s: rnd(2.5, 4.5), color: col, rot: 0, life: 0.18, max: 0.18 }); }
+  }
+  function zapJuice(pts) {
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      for (let k = 0; k < fxN(2); k++) {
+        const f = Math.random(), bx = x0 + (x1 - x0) * f, by = y0 + (y1 - y0) * f, a = Math.atan2(y1 - y0, x1 - x0) + (Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.3);
+        const br = [[bx, by]]; let cx = bx, cy = by;
+        for (let j = 0; j < 3; j++) { const aa = a + rnd(-0.7, 0.7), d = rnd(6, 12); cx += Math.cos(aa) * d; cy += Math.sin(aa) * d; br.push([cx, cy]); }
+        fx({ k: "zz", x: bx, y: by, z: 16, b: 16, pts: br, life: 0.14, max: 0.14 });
+      }
+      fx({ k: "twk", x: x1, y: y1, z: 16, b: 16, s: 8, color: "#9cc7ff", rot: Math.random(), life: 0.2, max: 0.2 });
+    }
+  }
+  // ---------- explosions: shockwave on the paper, comic fireball, mushroom of smoke, embers, light, shake ----------
+  function boom(x, y, k = 1, kind = "fire") {
+    const ice = kind === "ice", gold = kind === "gold", z0 = 12 * k;
+    const hot = ice ? "rgba(160,215,255," : gold ? "rgba(255,206,70," : "rgba(255,150,50,";
+    fx({ k: "light", x, y, r: 82 * k, color: hot, al: 0.5, life: 0.5, max: 0.5, ess: true });
+    fx({ k: "wave", x, y: y + 4, r0: 6, r1: 78 * k, color: hot, wd: 7 * Math.min(1.6, k), life: 0.42, max: 0.42, ess: true });
+    fx({ k: "wave", x, y: y + 4, r0: 4, r1: 50 * k, color: "rgba(255,255,255,", wd: 3, life: 0.26, max: 0.26, ess: true });
+    fx({ k: "glow", x, y, z: z0, b: z0, r0: 10 * k, r1: 34 * k, color: "rgba(255,255,255,", life: 0.16, max: 0.16, add: true, ess: true });
+    fx({ k: "glow", x, y, z: z0, b: z0, r0: 18 * k, r1: 60 * k, color: hot, life: 0.34, max: 0.34, add: true, ess: true, vz: 30 });
+    const fc = ice ? ["#ffffff", "#bfe6ff", "#7cc4f0"] : gold ? ["#fff3b0", "#ffd23f", "#f3a530"] : ["#fff3b0", "#ffd23f", "#ff8a3d", "#e0525b"];
+    for (let i = 0, n = fxN(7); i < n; i++) {
+      const a = rnd(0, 6.28), d = rnd(0, 14) * k, life = rnd(0.25, 0.45);
+      fx({ k: "fire", x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.6, z: z0 + rnd(-4, 8) * k, b: z0, vx: Math.cos(a) * rnd(20, 60) * k, vy: Math.sin(a) * rnd(10, 30) * k, vz: rnd(20, 70) * k, drag: 3,
+        s0: 8 * k, s1: rnd(14, 22) * k, color: fc[i % fc.length], al: 1, life, max: life, ess: i < 3 });
+    }
+    if (k >= 0.8 && !ice) {
+      const gs = ["#7d8190", "#a3a7b4", "#c4c8d2"];
+      for (let i = 0, n = fxN(4); i < n; i++) { const life = rnd(0.8, 1.1); fx({ k: "smoke", x: x + rnd(-4, 4), y, z: z0 + i * 7 * k, b: z0, vz: rnd(55, 85) * k, drag: 1.3, s0: 6 * k, s1: rnd(11, 15) * k, color: gs[i % 3], al: 0.85, life, max: life }); }
+      for (let i = 0, n = fxN(6); i < n; i++) { const a = i / n * Math.PI * 2, life = rnd(1, 1.35); fx({ k: "smoke", x, y, z: z0 + 34 * k, b: z0, vz: rnd(40, 60) * k, vx: Math.cos(a) * 55 * k, vy: Math.sin(a) * 22 * k, drag: 1.6, s0: 8 * k, s1: rnd(16, 24) * k, color: gs[(i + 1) % 3], al: 0.85, life, max: life }); }
+    }
+    for (let i = 0, n = fxN(Math.round(10 * k)); i < n; i++) { const life = rnd(0.6, 1.2); fx({ k: "ember", x, y, z: z0, b: z0, vx: rnd(-140, 140) * k, vy: rnd(-80, 80) * k, vz: rnd(80, 260) * k, gz: 260, drag: 1.4, s: rnd(2, 3.5), color: ice ? "rgba(200,235,255," : gold ? "rgba(255,215,90," : "rgba(255,160,50,", ph: rnd(0, 6), life, max: life }); }
+    for (let i = 0, n = fxN(Math.round(4 * k)); i < n; i++) { const a = rnd(0, 6.28), v = rnd(60, 160) * k, life = rnd(0.9, 1.3); fx({ k: "shred", x, y: y + 6, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: rnd(150, 280), gz: 720, bounce: 0.3, drag: 1.2, rot: rnd(0, 6), spin: rnd(-14, 14), ph: rnd(0, 6), s: rnd(3, 5), color: ice ? "#dff3ff" : i % 2 ? "#5d5f69" : "#3a3f55", life, max: life }); }
+    addShake(2.5 + 3.5 * k);
+  }
+  // ---------- big moments: dim the page, giant words, light rays, a moment of slow motion ----------
+  const bossName = (kind) => { const m = (INTRO[kind] || "").match(/^Boss: ([^.]+)\./); return m ? m[1] : "Boss"; };
+  function slowMo(k, t) { if (!juicy()) return; slowmoK = slowmoT > 0 ? Math.min(slowmoK, k) : k; slowmoT = Math.max(slowmoT, t); }
+  function cinematic(o) { cine = Object.assign({ t: 0, dur: 1.4, tcol: "#ffffff", ray: "rgba(255,230,140," }, o, { lite: !juicy() }); }
+  let bossCineT = -9;
+  function bossArrive(kind, p) {
+    if (clock - bossCineT < 3) return;
+    bossCineT = clock;
+    const bx = Math.max(70, Math.min(W - 70, p.x)), by = Math.max(70, Math.min(H - 70, p.y));
+    cinematic({ kind: "boss", title: "BOSS INCOMING!", sub: bossName(kind), col: "#e0525b", tcol: "#ffe14d", ray: "rgba(255,120,110,", x: bx, y: by, dur: 2.1 });
+    slowMo(0.5, 0.6); addShake(6); sfx("thud");
+    if (juicy()) {
+      vignette = 1;
+      fx({ k: "rays", x: bx, y: by, z: 30, b: 30, r: 120, color: "rgba(255,110,100,", al: 0.7, spin: 1.5, grow: true, life: 1.4, max: 1.4, ess: true });
+      ring(bx, by, 10, 130, "rgba(224,82,91,", 0.6, 7);
+    }
+  }
+  function bossDown(e) {
+    cinematic({ kind: "down", title: "BOSS DEFEATED!", sub: bossName(e.kind), col: "#f3b51f", tcol: "#ffffff", ray: "rgba(255,226,120,", x: e.x, y: e.y, dur: 2.2 });
+    slowMo(0.3, 0.9);
+    if (!juicy()) return;
+    boom(e.x, e.y, 2.2, "gold");
+    if (!reduced) scrFlash = 0.7;
+    fx({ k: "rays", x: e.x, y: e.y, z: 30, b: 30, r: 170, color: "rgba(255,226,120,", al: 0.8, spin: 1.2, grow: true, life: 1.6, max: 1.6, ess: true });
+    for (let i = 0, n = fxN(40); i < n; i++) { const life = rnd(2, 2.8); fx({ k: "shred", x: rnd(20, W - 20), y: rnd(20, H - 20), z: rnd(220, 420), vz: 0, gz: 150, drag: 0.5, rot: rnd(0, 6), spin: rnd(-8, 8), ph: rnd(0, 6), s: rnd(4, 6), color: RAINBOW[i % 6], life, max: life, ess: true }); }
+  }
+  function drawCine(c, Wc, Hc, px, py, k) {
+    const C = cine; if (!C) return;
+    const t = C.t, env = Math.min(1, t / 0.12) * Math.min(1, Math.max(0, (C.dur - t) / 0.35));
+    c.save();
+    if (!C.lite) {
+      c.fillStyle = `rgba(14,16,32,${(0.45 * env).toFixed(3)})`; c.fillRect(-40, -40, Wc + 80, Hc + 80);
+      const rr = Math.max(Wc, Hc) * 0.7;
+      c.save(); c.globalAlpha = env * 0.5; c.translate(px, py); c.rotate(reduced ? 0 : t * 0.6); c.drawImage(raysSpr(C.ray), -rr, -rr, rr * 2, rr * 2); c.restore();
+    }
+    const inT = Math.min(1, t / 0.22), ease = 1 - Math.pow(1 - inT, 3), outT = Math.max(0, (t - (C.dur - 0.3)) / 0.3);
+    const slide = reduced ? 0 : (1 - ease) * -Wc * 0.9 + outT * outT * Wc * 0.9;
+    const punch = reduced ? 1 : t < 0.32 ? 1 + 0.3 * Math.sin(t / 0.32 * Math.PI) : 1;
+    c.translate(Wc / 2 + slide, Hc * 0.38); c.rotate(-0.05); c.scale(k, k);
+    if (reduced) c.globalAlpha = env;
+    c.beginPath();
+    [[-310, -42], [310, -52], [292, -24], [314, 0], [292, 24], [310, 48], [-310, 40], [-292, 18], [-314, -6], [-292, -24]].forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.closePath(); c.lineJoin = "round";
+    c.fillStyle = "rgba(20,24,44,0.35)"; c.save(); c.translate(6, 8); c.fill(); c.restore();
+    c.fillStyle = C.col; c.fill(); c.lineWidth = 6; c.strokeStyle = "#1d2440"; c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.22)"; c.fillRect(-300, -40, 600, 12);
+    c.save(); c.scale(punch, punch);
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = '54px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif';
+    c.lineWidth = 12; c.strokeStyle = "#1d2440"; c.strokeText(C.title, 0, 2);
+    c.lineWidth = 5; c.strokeStyle = "#ffffff"; c.strokeText(C.title, 0, 2);
+    c.fillStyle = C.tcol; c.fillText(C.title, 0, 2);
+    c.restore();
+    if (C.sub) {
+      c.font = '28px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineWidth = 6; c.strokeStyle = "#1d2440"; c.strokeText(C.sub, 0, 76); c.fillStyle = "#ffffff"; c.fillText(C.sub, 0, 76);
+    }
+    c.restore();
+  }
+  // ---------- tier 5: the sticker jumps up, spins and lands with its new look ----------
+  function morphPose(t) {
+    const m = t.morph; if (!m) return null;
+    const p = Math.min(1, m.t / m.dur), u = Math.min(1, p / 0.8);
+    const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    return { lift: Math.sin(u * Math.PI) * (reduced ? 10 : 48), sx: reduced ? 1 : Math.cos(e * Math.PI * 4), old: reduced ? p < 0.5 : e < 0.375, sq: p > 0.8 ? Math.sin((p - 0.8) / 0.2 * Math.PI) * 0.2 : 0 };
+  }
+  function morphStep(t, dt) {
+    const m = t.morph; m.t += dt;
+    if (!m.rays) { m.rays = true; fx({ k: "rays", x: t.x, y: t.y, z: R + 20, b: R + 20, r: 95, color: "rgba(255,226,120,", al: 0.75, spin: 2.2, grow: true, life: m.dur * 0.85, max: m.dur * 0.85, ess: true }); }
+    const mp = morphPose(t);
+    if (!m.swapped && !mp.old) {
+      m.swapped = true;
+      fx({ k: "glow", x: t.x, y: t.y, z: R + mp.lift, b: R, r0: R, r1: R * 3.2, color: "rgba(255,236,150,", life: 0.25, max: 0.25, add: true, ess: true });
+      for (let i = 0; i < fxN(10); i++) { const a = i / 10 * 6.28; fx({ k: "twk", x: t.x, y: t.y, z: R + mp.lift, b: R, vx: Math.cos(a) * 160, vy: Math.sin(a) * 120, drag: 3, s: rnd(4, 7), color: "#f3cf55", rot: a, life: 0.5, max: 0.5 }); }
+    }
+    if (!m.landed && m.t >= m.dur * 0.8) {
+      m.landed = true; t.pop = 1;
+      fx({ k: "wave", x: t.x, y: t.y + R * 0.7, r0: R * 0.8, r1: R * 3.4, color: "rgba(243,190,40,", wd: 8, life: 0.45, max: 0.45, ess: true });
+      for (let i = 0; i < fxN(8); i++) { const a = i / 8 * 6.28; fx({ k: "smoke", x: t.x + Math.cos(a) * R, y: t.y + R * 0.6 + Math.sin(a) * R * 0.4, z: 4, vx: Math.cos(a) * 70, vy: Math.sin(a) * 30, vz: 15, drag: 3, s0: 5, s1: 11, color: "#eceef3", al: 0.8, life: 0.6, max: 0.6 }); }
+      addShake(5); sfx("thud");
+    }
+    if (m.t >= m.dur) t.morph = null;
+  }
+  // comic words pop in, overshoot and wobble a little
+  function comicXf(tx) {
+    const age = tx.max - tx.life;
+    if (reduced) return [age < 0.1 ? 0.6 + age / 0.1 * 0.4 : 1, tx.rot];
+    const sc = age < 0.09 ? 0.25 + age / 0.09 * 1.15 : 1 + 0.4 * Math.exp(-(age - 0.09) * 7) * Math.cos((age - 0.09) * 26);
+    return [sc, tx.rot + Math.sin(age * 22) * 0.16 * Math.exp(-age * 3.5)];
+  }
   function burst(x, y, n, cols, spd, shape = "confetti") {
+    n = fxN(n);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = spd * (0.3 + Math.random() * 0.7);
       fx({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.6 + Math.random() * 0.3, max: 0.9, size: 3 + Math.random() * 3, color: cols[i % cols.length], shape, rot: Math.random() * 6 });
@@ -3422,8 +3823,8 @@
       default: burst(x, y, n, cols, sp);
     }
   }
-  function flash(x, y, r, col, life = 0.15) { fx({ flash: true, x, y, r, color: col, life, max: life }); }
-  function ring(x, y, r0, r1, col, life = 0.35, width = 3) { fx({ ring: true, x, y, r0, r1, color: col, life, max: life, width }); }
+  function flash(x, y, r, col, life = 0.15) { fx({ flash: true, x, y, r: reduced ? r * 0.6 : r, color: col, life, max: life, ess: true }); }
+  function ring(x, y, r0, r1, col, life = 0.35, width = 3) { fx({ ring: true, x, y, r0, r1, color: col, life, max: life, width, ess: true }); }
   function sparksToward(x, y, a, n, cols, spd) {
     for (let i = 0; i < n; i++) {
       const aa = a + (Math.random() - 0.5) * 0.9, v = spd * (0.5 + Math.random() * 0.5);
@@ -3438,16 +3839,16 @@
     texts.push({ x: x + (Math.random() - 0.5) * 14, y, vx: (Math.random() - 0.5) * 30, text: String(v), color, life: 0.6, max: 0.6, size: 15, num: true });
   }
   function word(x, y, text, color, big) {
-    if (!settings.vfx) return;
+    if (!settings.vfx || (!big && fxL() < 2)) return;
     const now = performance.now();
-    if (!big && now - lastWord < 450) return;
+    if (!big && now - lastWord < 600) return;
     lastWord = now;
-    texts.push({ x: Math.max(80, Math.min(W - 80, x)), y: Math.max(40, y), text, color, life: 0.9, max: 0.9, size: big ? 46 : 30, comic: true, rot: (Math.random() - 0.5) * 0.4 });
+    texts.push({ x: Math.max(90, Math.min(W - 90, x)), y: Math.max(44, y), text, color, life: 1.05, max: 1.05, size: big ? 56 : 36, comic: true, rot: (Math.random() - 0.5) * 0.4 });
   }
   function say(x, y, text, color, life = 1.1, size = 20) {
     texts.push({ x: Math.max(90, Math.min(W - 90, x)), y, text, color, life, max: life, size });
   }
-  function addShake(a) { if (settings.vfx && !reduced) shake = Math.min(12, shake + a); }
+  function addShake(a) { if (settings.vfx && !reduced) shake = Math.min(fxL() < 2 ? 5 : 13, shake + a * (fxL() < 2 ? 0.5 : 1)); }
   function freeze(t) { if (settings.vfx) hitstop = Math.max(hitstop, t); }
   function splat(x, y, color, k) {
     if (!settings.vfx) return;
@@ -3498,7 +3899,14 @@
     burst(x, y, 8, ["#ffe14d", "#9cc3ea", "#ff9ec4"], 120);
     addShake(1.5);
   }
-  function explode(x, y) {
+  function explode(x, y, k = 1) {
+    if (juicy()) {
+      boom(x, y, k);
+      burst(x, y, 6, ["#ffd23f", "#ff8a3d"], 220 * Math.min(1.5, k), "spark");
+      splat(x, y, "#5d5f69", 0.6 * Math.min(1.8, k));
+      word(x, y - 36 - 10 * k, ["BOOM!", "POW!", "KA-BLAM!", "WHAM!"][Math.floor(Math.random() * 4)], "#e0525b", k >= 1.6);
+      return;
+    }
     flash(x, y, 44, "rgba(255,190,80,", 0.18);
     flash(x, y, 22, "rgba(255,255,230,", 0.09);
     ring(x, y, 8, 64, "rgba(255,150,60,", 0.25, 6);
@@ -3534,6 +3942,7 @@
     sfx("shatter");
   }
   function miniBoom(x, y, dmg, lvl) {
+    if (juicy()) boom(x, y, 0.45);
     flash(x, y, 20, "rgba(255,190,80,", 0.14);
     ring(x, y, 4, 26, "rgba(255,150,60,", 0.25, 3);
     burst(x, y, 6, ["#ff5d5d", "#ffb03b"], 150);
@@ -3563,6 +3972,7 @@
     const pi = opts.pi ?? (def.boss ? 0 : spawnN++ % paths.length);
     const d0 = opts.d || 0;
     const p = posAt(d0, pi);
+    if (def.boss && !opts.hp && started) bossArrive(kind, p);
     newborn.push({ kind, pi, d: d0, x: p.x, y: p.y, a: p.a, hp: mhp, maxHp: mhp, shiny, shield: 0, stunRes: 0, lastHit: 9, boost: 1, roll: 0, slowT: 0, slowM: 1, flash: 0, seed, pts, abil: 2, stunT: 0, born: opts.born || 0, dashT: 0, dashCd: 3,
       reward: Math.round(def.reward * (1 + 0.05 * (wave - 1)) * (shiny ? 3 : 1) * (opts.hpK ? Math.max(0.5, opts.hpK) : 1)),
       col: opts.col || (kind === "crayon" || kind === "splodge" || kind === "dot" ? PAINTS[Math.floor(Math.random() * PAINTS.length)] : null) });
@@ -3618,6 +4028,7 @@
     const st = pathState(t, pi);
     if (st.kind !== "buy") { sfx("nope"); return; }
     if (coins < st.cost) { say(t.x, t.y - 30, `Need ${st.cost - coins} more glitter`, "#e0525b"); sfx("nope"); return; }
+    const oldP = t.paths.slice(), oldL = t.level;
     coins -= st.cost; t.spent += st.cost; t.paths[pi]++;
     t.level = artLevel(t); t.pop = 1; t.sheen = 1; t.spT = undefined;
     const up = PATHS[t.type][pi].ups[st.tier - 1];
@@ -3634,6 +4045,7 @@
         else if (st.tier === 3) say(t.x, t.y - 46, "Glowing shots!", kit[0], 1.8, 17);
         else if (st.tier === 5) say(t.x, t.y - 46, "Legendary look!", "#c98a00", 2.2, 20);
       } }
+    if (top && juicy()) t.morph = { t: 0, dur: 1.5, paths: oldP, level: oldL };
     if (top) { fx({ pillar: true, x: t.x, y: t.y, life: 0.9, max: 0.9 }); word(t.x, t.y - 64, up[0].toUpperCase() + "!", "#e0a800", true); addShake(4); earn("tier5"); }
     say(t.x, t.y - 36, up[0], "#24357f", 1.4);
     sfx(top ? "levelup" : "upgrade");
@@ -3734,6 +4146,7 @@
     }
     if (!opts.quiet) {
       e.flash = 0.12; e.squash = 1;
+      hitJuice(e, color, dmg);
       e.kb = Math.min(1.4, (e.kb || 0) + 0.35 + dmg / e.maxHp * 2);
       num(e.x, e.y - def0.r - 6, Math.max(1, Math.round(dmg)), color);
     } else e.flash = Math.max(e.flash, 0.03);
@@ -3749,14 +4162,17 @@
       const cols = e.col ? [e.col, "#ffffff", e.col] : KILL_COLS[e.kind] || ["#24357f", "#4a5bc0", "#ffffff"];
       popFx(e.x, e.y, boss, cols);
       burst(e.x, e.y, boss ? 14 : 5, ["#ffd23f", "#ffe9a0"], 130, "spark");
-      flash(e.x, e.y, boss ? 70 : 24, "rgba(255,236,150,", 0.18);
-      ring(e.x, e.y, 4, boss ? 100 : 36, e.kind === "plane" ? "rgba(120,125,140," : "rgba(36,53,127,", 0.35, boss ? 6 : 3);
+      if (juicy()) { popJuice(e, cols, boss); killWord(e); }
+      else {
+        flash(e.x, e.y, boss ? 70 : 24, "rgba(255,236,150,", 0.18);
+        ring(e.x, e.y, 4, boss ? 100 : 36, e.kind === "plane" ? "rgba(120,125,140," : "rgba(36,53,127,", 0.35, boss ? 6 : 3);
+      }
       if (e.kind === "plane") {
         for (let i = 0; i < 4; i++) fx({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 120, vy: -50 - Math.random() * 50, life: 1.3, max: 1.3, size: 9, color: "#fff", shape: "paper", rot: Math.random() * 6, g: 90 });
       } else splat(e.x, e.y, cols[0], boss ? 2.4 : e.kind === "smudge" || e.kind === "blot" ? 1.3 : e.kind === "droplet" ? 0.5 : 0.9);
       if (boss) {
         const bw = BOSS_END[e.kind] || ["SPLAT!", "#8b5a2b", "boss"];
-        addShake(10); freeze(0.18);
+        addShake(10); freeze(0.18); bossDown(e);
         word(e.x, e.y - 34, bw[0], bw[1], true);
         earn(bw[2]);
       }
@@ -3956,6 +4372,7 @@
       damage(e, s.dmg, "#24357f", s.lvl || 1, s.boat ? { lob: true } : { hero: true, lob: true }); n++;
       if (s.stun && !e.dead && !ENEMIES[e.kind].boss) applyStun(e, s.stun, "zap");
     }
+    if (juicy()) boom(s.tx, s.ty, Math.max(0.6, Math.min(1.6, s.splash / 50)));
     flash(s.tx, s.ty, s.splash * 0.8, "rgba(255,200,120,", 0.14);
     ring(s.tx, s.ty, 6, s.splash, "rgba(60,70,90,", 0.3, 4);
     burst(s.tx, s.ty, 10, ["#2b2d36", "#ffb03b", "#ff8a3d"], 180);
@@ -4066,12 +4483,17 @@
     if (!ab || h.hlvl < ab.lvl || h.abCd[i] > 0) { sfx("nope"); return; }
     if (ABILITY[h.hero][i](h, h.hlvl) === false) { say(h.x, h.y - 40, "No doodles to aim at yet", "#7d8597", 1.2); sfx("nope"); return; }
     h.abCd[i] = ab.cd; h.kick = 1; h.pop = 0.6;
+    const glow = HERO_GLOW[h.hero] || "255,210,60";
+    cinematic({ kind: "power", title: ab.name.toUpperCase() + "!", sub: HEROES[h.hero].name, col: `rgb(${glow})`, ray: `rgba(${glow},`, x: h.x, y: h.y, dur: 1.3 });
+    slowMo(0.35, 0.5);
+    if (juicy()) fx({ k: "rays", x: h.x, y: h.y, z: R, b: R, r: 110, color: `rgba(${glow},`, al: 0.8, spin: 2, grow: true, life: 1, max: 1, ess: true });
     earn("showtime"); daily("power");
   }
   function wishImpact(s) {
     const x = s.tx, y = s.ty;
     if (s.target && !s.target.dead) damage(s.target, s.dmg, "#e0a800", 1, { hero: true });
     for (const e of enemies) if (e !== s.target && !e.dead && Math.hypot(e.x - x, e.y - y) <= 70) damage(e, s.dmg * 0.4, "#e0a800", 1, { hero: true });
+    if (juicy()) boom(x, y, 1.8, "gold");
     flash(x, y, 120, "rgba(255,240,170,", 0.3);
     ring(x, y, 10, 130, "rgba(255,210,60,", 0.5, 8); ring(x, y, 6, 90, "rgba(255,255,255,", 0.35, 5);
     burst(x, y, 40, ["#ffd23f", "#e0a800", "#ff9ec4", "#9cc3ff"], 300, "spark");
@@ -4082,7 +4504,7 @@
   }
   function meteorImpact(s) {
     for (const e of enemies) if (!e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) <= 45) damage(e, s.dmg, "#e0525b", 1, { hero: true });
-    explode(s.tx, s.ty);
+    explode(s.tx, s.ty, 1.3);
     splat(s.tx, s.ty, "#4b3a30", 0.9);
     sfx("boom");
   }
@@ -4116,7 +4538,7 @@
       fx({ orbital: true, x: tg.x, y: tg.y, life: 0.5, max: 0.5 });
       damage(tg, 600 * mul, "#e0525b", t.level, { pierce: true });
       for (const e of live) if (e !== tg && !e.dead && Math.hypot(e.x - tg.x, e.y - tg.y) < 40) damage(e, 150 * mul, "#e0525b", t.level);
-      explode(tg.x, tg.y); word(tg.x, tg.y - 44, "ORBITAL STRIKE!", "#e0525b", true); addShake(6);
+      explode(tg.x, tg.y, 1.8); word(tg.x, tg.y - 44, "ORBITAL STRIKE!", "#e0525b", true); addShake(6);
     } else if (s.thunder) {
       if (!live.length) { t.spT = 0.4; return; }
       t.spT = 4;
@@ -4275,6 +4697,7 @@
   }
   function novaBoom(x, y, dmg, lvl) {
     for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) <= 70) damage(e, dmg, "#e0a800", lvl);
+    if (juicy()) boom(x, y, 1.3, "gold");
     flash(x, y, 70, "rgba(255,240,170,", 0.25); ring(x, y, 6, 80, "rgba(255,210,60,", 0.4, 6);
     burst(x, y, 20, ["#ffd23f", "#ff8a3d", "#e0a800"], 240, "spark");
     word(x, y - 34, "SUPERNOVA!", "#e0a800"); addShake(3); sfx("boom");
@@ -4285,6 +4708,7 @@
       if (e !== s.target) damage(e, s.dmg * 0.3, "#2f8fd6", s.lvl);
       if (!e.dead && !ENEMIES[e.kind].boss) applyStun(e, 1, "ice");
     }
+    if (juicy()) boom(s.tx, s.ty, 1.2, "ice");
     flash(s.tx, s.ty, 60, "rgba(220,240,255,", 0.25); ring(s.tx, s.ty, 6, 70, "rgba(124,196,240,", 0.4, 6);
     burst(s.tx, s.ty, 18, ["#9fdcff", "#ffffff", "#7cc4f0"], 220, "shard");
     word(s.tx, s.ty - 34, "ICE COMET!", "#2f8fd6"); addShake(4); sfx("freeze");
@@ -4657,7 +5081,7 @@
       const def = ENEMIES[e.kind];
       if (e.slowT > 0) e.slowT -= dt; else e.slowM = 1;
       e.flash -= dt;
-      e.squash = Math.max(0, (e.squash || 0) - dt * 7);
+      e.squash = Math.max(0, (e.squash || 0) - dt * 5);
       e.kb = Math.max(0, (e.kb || 0) - dt * 5);
       if (e.slowT > 0 && Math.random() < dt * 8) fx({ x: e.x + (Math.random() - 0.5) * 22, y: e.y + (Math.random() - 0.5) * 22, vx: 0, vy: -22, life: 0.6, max: 0.6, size: 3.5, color: "#7cc4f0", shape: "spark", g: 0 });
       if (e.kind === "highlighter" && Math.random() < dt * 30) fx({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, size: 6, color: "#fff176", shape: "dot", g: 0 });
@@ -4867,10 +5291,15 @@
     }
     if (frenzyT > 0) frenzyT -= dt;
     const armada = towers.some((o) => o.type === "duck" && o.st && o.st.armada && !(o.stun > 0));
-    let tagT = null, tagN = shots.length;
+    let tagT = null, tagN = shots.length, tagB = bolts.length;
     const tagShots = () => {
       if (!tagT) return;
       const UL = tagT.type !== "hero" && upgLook(tagT);
+      if (juicy()) {
+        const ns = shots[tagN];
+        if (ns && TRAIL[ns.kind] || ns && ns.kind === "rainbow") muzzle(tagT, ns.tx ?? ns.x + Math.cos(ns.a || 0) * 40, ns.ty ?? ns.y + Math.sin(ns.a || 0) * 40, UL);
+        if (bolts.length > tagB && tagT.type === "zap") { const bp = bolts[tagB].pts; if (bp.length > 1) { muzzle(tagT, bp[1][0], bp[1][1], UL); zapJuice(bp); } }
+      }
       if (UL && UL.tier >= 3) {
         for (let i = tagN; i < shots.length; i++) if (!shots[i].pc) { shots[i].pc = UL.col; shots[i].pt = UL.tier; }
         if (tagT.kick > (tagT._k0 || 0) + 0.05 && settings.vfx && UL.tier >= 4) {
@@ -4880,7 +5309,8 @@
       }
     };
     for (const t of towers) {
-      tagShots(); tagT = t; tagN = shots.length;
+      tagShots(); tagT = t; tagN = shots.length; tagB = bolts.length;
+      if (t.morph) morphStep(t, dt);
       t.pop = Math.max(0, t.pop - dt * 4);
       t.kick = Math.max(0, t.kick - dt * 6); t._k0 = t.kick;
       t.sheen = Math.max(0, (t.sheen || 0) - dt * 1.6);
@@ -4915,12 +5345,13 @@
     for (const w of walls) w.life -= dt;
     walls = walls.filter((w) => w.life > 0);
     for (const s of shots) {
+      if (juicy()) shotJuice(s, dt);
       if (s.kind === "star" || s.kind === "ice") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
         const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
         const step = s.spd * dt;
         s.rot += dt * 12;
-        fx({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.22, max: 0.22, size: 3.5, color: s.kind === "ice" ? "#9fdcff" : "#ffd23f", shape: "dot", g: 0 });
+        if (!juicy()) fx({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.22, max: 0.22, size: 3.5, color: s.kind === "ice" ? "#9fdcff" : "#ffd23f", shape: "dot", g: 0 });
         if (d <= step + 4) {
           s.done = true;
           const ice = s.kind === "ice";
@@ -4974,14 +5405,14 @@
         s.spd = Math.min(s.turn > 7 ? 760 : 560, s.spd + 600 * dt);
         s.x += Math.cos(s.a) * s.spd * dt; s.y += Math.sin(s.a) * s.spd * dt;
         fx({ x: s.x - Math.cos(s.a) * 10, y: s.y - Math.sin(s.a) * 10, vx: -Math.cos(s.a) * 50, vy: -Math.sin(s.a) * 50, life: 0.18, max: 0.18, size: 4, color: Math.random() < 0.5 ? "#ffb03b" : "#ff5d5d", shape: "dot", g: 0 });
-        if (Math.random() < 0.7) fx({ x: s.x - Math.cos(s.a) * 8, y: s.y - Math.sin(s.a) * 8, vx: 0, vy: -10, life: 0.5, max: 0.5, size: 4, color: "#b8bcc8", puff: true });
+        if (!juicy() && Math.random() < 0.7) fx({ x: s.x - Math.cos(s.a) * 8, y: s.y - Math.sin(s.a) * 8, vx: 0, vy: -10, life: 0.5, max: 0.5, size: 4, color: "#b8bcc8", puff: true });
         if (Math.hypot(s.tx - s.x, s.ty - s.y) < 12) {
           s.done = true;
           const blast = s.blast || 30;
           if (s.target && !s.target.dead) damage(s.target, s.dmg, "#e0525b", s.lvl, { dodge: true });
           for (const e of enemies) if (e !== s.target && !e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) < blast) damage(e, s.dmg * 0.4, "#e0525b", s.lvl);
           if (s.rstun) for (const e of enemies) if (!e.dead && !ENEMIES[e.kind].boss && Math.hypot(e.x - s.tx, e.y - s.ty) < blast) applyStun(e, s.rstun, "zap");
-          explode(s.tx, s.ty);
+          explode(s.tx, s.ty, Math.max(0.8, Math.min(1.8, (s.blast || 30) / 30)) * (s.moon ? 1.4 : 1));
           if (s.moon) { flash(s.tx, s.ty, blast * 1.4, "rgba(255,240,200,", 0.3); ring(s.tx, s.ty, 10, blast * 1.5, "rgba(255,150,60,", 0.5, 8); word(s.tx, s.ty - 50, "MOON SHOT!", "#e0525b", true); addShake(8); }
           if (s.napalm) zones.push({ x: s.tx, y: s.ty, r: 34, life: 3, max: 3, dps: s.dmg * 0.25, tick: 0, lvl: s.lvl, seed: Math.random() * 6, fire: true });
           sfx("boom");
@@ -4995,7 +5426,7 @@
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
         const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), step = s.spd * dt;
         s.a = Math.atan2(dy, dx); s.rot += dt * 14;
-        if (s.kind === "hbolt") fx({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 4, color: RAINBOW[Math.floor(Math.random() * 6)], shape: "dot", g: 0 });
+        if (s.kind === "hbolt" && !juicy()) fx({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 4, color: RAINBOW[Math.floor(Math.random() * 6)], shape: "dot", g: 0 });
         if (d <= step + 4) {
           s.done = true;
           if (s.target && !s.target.dead) damage(s.target, s.dmg, s.kind === "hbolt" ? "#b45ccc" : "#b07a00", 1, { hero: true, dodge: true });
@@ -5052,7 +5483,7 @@
       } else if (s.kind === "squirt") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
         const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), step = s.spd * dt;
-        if (Math.random() < 0.7) fx({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: 10, life: 0.25, max: 0.25, size: 3, color: "#9fdcff", shape: "dot", g: 120 });
+        if (!juicy() && Math.random() < 0.7) fx({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: 10, life: 0.25, max: 0.25, size: 3, color: "#9fdcff", shape: "dot", g: 120 });
         if (d <= step + 5) {
           s.done = true;
           if (s.target && !s.target.dead) { damage(s.target, s.dmg, "#2f8fd6", s.lvl); soak(s.target, s); }
@@ -5102,6 +5533,7 @@
     if (newborn.length) { enemies.push(...newborn); newborn.length = 0; }
     for (const p of parts) {
       p.life -= dt;
+      if (p.k) { stepK(p, dt); continue; }
       if (!p.ring && !p.flash && !p.ghost && !p.slash && !p.pillar && !p.orbital) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g ?? (p.puff ? 0 : 260)) * dt; p.vx *= 0.97; if (p.g === 0) p.vy *= 0.97; p.rot = (p.rot || 0) + dt * 8; }
     }
     parts = parts.filter((p) => p.life > 0);
@@ -5199,19 +5631,12 @@
     }
   }
   function drawShot(c, s) {
-      if (s.pc && settings.vfx && !ARC_H[s.kind] && typeof s.x === "number") {
-        const tr = s._tr || (s._tr = []);
-        tr.push(s.x, s.y); if (tr.length > 16) tr.splice(0, 2);
-        c.save(); c.lineCap = "round"; c.lineJoin = "round";
-        for (let i = 2; i < tr.length; i += 2) {
-          const a = i / tr.length;
-          c.beginPath(); c.moveTo(tr[i - 2], tr[i - 1]); c.lineTo(tr[i], tr[i + 1]);
-          c.strokeStyle = hexA(s.pt >= 5 ? "#f3cf55" : s.pc) + (a * 0.55).toFixed(2) + ")"; c.lineWidth = (s.pt - 1) * 2.2 * a; c.stroke();
-        }
-        const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9 + s.pt * 2);
-        g.addColorStop(0, hexA(s.pc) + "0.5)"); g.addColorStop(1, hexA(s.pc) + "0)");
-        c.fillStyle = g; c.beginPath(); c.arc(s.x, s.y, 9 + s.pt * 2, 0, 7); c.fill();
-        c.restore();
+      if (!s.bare && settings.vfx && juicy() && typeof s.x === "number" && (TRAIL[s.kind] || s.pc) && s.kind !== "rainbow") {
+        const T0 = TRAIL[s.kind] || { c: s.pc, w: 5 }, col = toRGBA(s.pt >= 5 ? "#f3cf55" : s.pc || T0.c), w = T0.w * (s.pt ? 1 + (s.pt - 2) * 0.25 : 1);
+        const tr = s._tr || (s._tr = []), lx = tr[tr.length - 2], ly = tr[tr.length - 1];
+        if (lx === undefined || Math.abs(lx - s.x) + Math.abs(ly - s.y) > 0.5) { tr.push(s.x, s.y); if (tr.length > 24) tr.splice(0, 2); }
+        softTrail(c, tr, col, w);
+        const gr = 8 + w * 1.4; c.globalAlpha = 0.75; c.drawImage(glowSpr(col), s.x - gr, s.y - gr, gr * 2, gr * 2); c.globalAlpha = 1;
       }
       if (s.kind === "ice") {
         c.save(); c.translate(s.x, s.y); c.rotate(Math.atan2(s.ty - s.y, s.tx - s.x));
@@ -5236,7 +5661,12 @@
         RAINBOW.forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(s.x - (s.tx - s.sx) * 0.02 * i, s.y + i * 1.2, 7 - i * 0.6, 0, 7); c.fill(); });
       } else if (s.kind === "rocket") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.a);
-        c.fillStyle = "#ffb03b"; c.beginPath(); c.moveTo(-8, -3); c.lineTo(-15 - Math.random() * 5, 0); c.lineTo(-8, 3); c.fill();
+        if (!s.bare && juicy()) {
+          const fl = 13 + Math.random() * 9;
+          c.globalAlpha = 0.85; c.drawImage(glowSpr("rgba(255,140,40,"), -8 - 15, -15, 30, 30); c.globalAlpha = 1;
+          c.fillStyle = "#ff6a2a"; c.beginPath(); c.moveTo(-7, -4.5); c.quadraticCurveTo(-7 - fl * 0.6, -3, -7 - fl, 0); c.quadraticCurveTo(-7 - fl * 0.6, 3, -7, 4.5); c.fill();
+          c.fillStyle = "#ffe14d"; c.beginPath(); c.moveTo(-7, -2.5); c.quadraticCurveTo(-7 - fl * 0.35, -1.5, -7 - fl * 0.6, 0); c.quadraticCurveTo(-7 - fl * 0.35, 1.5, -7, 2.5); c.fill();
+        } else { c.fillStyle = "#ffb03b"; c.beginPath(); c.moveTo(-8, -3); c.lineTo(-15 - Math.random() * 5, 0); c.lineTo(-8, 3); c.fill(); }
         c.fillStyle = "#ff5d5d"; c.beginPath(); c.ellipse(0, 0, 9, 4, 0, 0, 7); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(2, 0, 1.8, 0, 7); c.fill();
         c.restore();
@@ -5355,10 +5785,16 @@
       const rot = tw.rot + Math.sin(tw.kick * 9) * 0.1 * tw.kick, lift = tw.pop * 6 + tw.kick * 2 + (tw === selected ? 3 : 0);
       if (tw.type === "hero") drawHeroOnBoard(tw, s, rot, lift);
       else {
-        const UL = upgLook(tw);
-        if (UL) drawDeco(ctx, tw, "back", tw.x, tw.y, s, rot, t, UL);
-        drawSticker(ctx, tw.type, tw.x, tw.y, s, tw.level, rot, lift, 1, tw.sheen || 0);
-        if (UL) drawDeco(ctx, tw, "front", tw.x, tw.y, s, rot, t, UL);
+        const mp = morphPose(tw), tv = mp && mp.old ? { ...tw, paths: tw.morph.paths, level: tw.morph.level } : tw;
+        const UL = upgLook(tv);
+        if (mp) {
+          ctx.fillStyle = `rgba(30,32,48,${(0.2 * (1 - mp.lift / 60)).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(tw.x, tw.y + R * 0.85, R * (1 - mp.lift / 120), R * 0.3, 0, 0, 7); ctx.fill();
+          ctx.save(); ctx.translate(tw.x, tw.y - mp.lift); ctx.scale(Math.abs(mp.sx) < 0.05 ? 0.05 : mp.sx, 1 - mp.sq); ctx.translate(-tw.x, -tw.y);
+        }
+        if (UL) drawDeco(ctx, tv, "back", tw.x, tw.y, s, rot, t, UL);
+        drawSticker(ctx, tw.type, tw.x, tw.y, s, tv.level, rot, lift, 1, tw.sheen || 0);
+        if (UL) drawDeco(ctx, tv, "front", tw.x, tw.y, s, rot, t, UL);
+        if (mp) ctx.restore();
       }
       if (tw.glue > 0) {
         ctx.save(); ctx.translate(tw.x, tw.y); ctx.globalAlpha = Math.min(1, tw.glue) * 0.9;
@@ -5382,6 +5818,7 @@
       }
     }
 
+    for (const p of parts) if (p.k && GROUND_K[p.k]) drawK(ctx, p);
     for (const d of drops) drawDrop(ctx, d, t);
     for (const e of enemies) drawEnemy(ctx, e, t);
     drawBeams(t);
@@ -5390,6 +5827,7 @@
     for (const s of shots) drawShot(ctx, s);
 
     for (const p of parts) {
+      if (p.k) { if (!GROUND_K[p.k]) drawK(ctx, p); continue; }
       const a = Math.max(0, p.life / p.max);
       if (p.flash) {
         const r = p.r * (0.55 + 0.45 * (1 - a));
@@ -5470,9 +5908,8 @@
       const a = Math.min(1, tx.life / tx.max * 2);
       ctx.globalAlpha = a;
       if (tx.comic) {
-        const age = tx.max - tx.life;
-        const sc = age < 0.1 ? 0.3 + age / 0.1 * 0.95 : Math.max(1, 1.25 - (age - 0.1) * 1.6);
-        ctx.save(); ctx.translate(tx.x, tx.y); ctx.rotate(tx.rot); ctx.scale(sc, sc);
+        const [sc, rr] = comicXf(tx);
+        ctx.save(); ctx.translate(tx.x, tx.y); ctx.rotate(rr); ctx.scale(sc, sc);
         ctx.font = `${tx.size}px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif`;
         ctx.lineWidth = 11; ctx.strokeStyle = "#1d2440"; ctx.strokeText(tx.text, 0, 0);
         ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.strokeText(tx.text, 0, 0);
@@ -5498,6 +5935,8 @@
       g.addColorStop(0, "rgba(224,82,91,0)"); g.addColorStop(1, `rgba(224,82,91,${(vignette * 0.45).toFixed(3)})`);
       ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
     }
+    if (cine) drawCine(ctx, W, H, cine.x, cine.y, 1);
+    if (scrFlash > 0 && !reduced) { ctx.fillStyle = `rgba(255,255,255,${(scrFlash * 0.7).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
     if ((paused || menuOpen) && started && !over) {
       ctx.fillStyle = "rgba(38,50,74,0.4)"; ctx.fillRect(-20, -20, W + 40, H + 40);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center";
@@ -5537,14 +5976,14 @@
     "void main(){ vCol = col; vRot = rot; vShape = shape; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }";
   const PTS_FS = "uniform sampler2D atlas; varying vec4 vCol; varying float vRot; varying float vShape;" +
     "void main(){ vec2 p = gl_PointCoord - 0.5; float c = cos(vRot), s = sin(vRot); p = vec2(c * p.x - s * p.y, s * p.x + c * p.y) + 0.5;" +
-    " if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) discard; vec4 t = texture2D(atlas, vec2((vShape + p.x) / 9.0, 1.0 - p.y));" +
+    " if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) discard; vec4 t = texture2D(atlas, vec2((vShape + p.x) / 16.0, 1.0 - p.y));" +
     " float a = t.a * vCol.a; if (a < 0.02) discard; gl_FragColor = vec4(vCol.rgb * t.rgb, a); }";
   const RIB_VS = "attribute vec4 col; varying vec4 vCol; void main(){ vCol = col; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
   const RIB_FS = "varying vec4 vCol; void main(){ gl_FragColor = vCol; }";
-  const SHAPES = { spark: 0, bigstar: 1, heart: 2, plus: 3, dot: 4, shard: 5, paper: 6, confetti: 7, soft: 8 };
+  const SHAPES = { spark: 0, bigstar: 1, heart: 2, plus: 3, dot: 4, shard: 5, paper: 6, confetti: 7, soft: 8, puff: 9, hit: 10, muz: 11, twk: 12, flake: 13, drop: 14 };
 
   function makeAtlas() {
-    const cv = document.createElement("canvas"); cv.width = 64 * 9; cv.height = 64;
+    const cv = document.createElement("canvas"); cv.width = 64 * 16; cv.height = 64;
     const c = cv.getContext("2d");
     c.fillStyle = "#fff";
     const cell = (i, fn) => { c.save(); c.translate(i * 64 + 32, 32); fn(); c.restore(); };
@@ -5557,6 +5996,7 @@
     cell(6, () => { c.beginPath(); c.moveTo(-26, -17); c.lineTo(26, -26); c.lineTo(17, 26); c.lineTo(-26, 17); c.closePath(); c.fill(); c.strokeStyle = "#8e94a3"; c.lineWidth = 2; c.stroke(); });
     cell(7, () => { c.fillRect(-28, -19, 56, 38); });
     cell(8, () => { const g = c.createRadialGradient(0, 0, 0, 0, 0, 31); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.5, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(-32, -32, 64, 64); });
+    [puffSpr("#ffffff"), hitSpr("#ffffff"), muzSpr("#ffffff"), twkSpr("#ffffff"), flakeSpr(), dropSpr("#ffffff")].forEach((sp, i) => c.drawImage(sp, (9 + i) * 64, 0, 64, 64));
     return cv;
   }
   function makeMat() {
@@ -5620,6 +6060,16 @@
       const atlas = new T.CanvasTexture(makeAtlas());
       const pMat = new T.ShaderMaterial({ uniforms: { atlas: { value: atlas }, scale: { value: 500 } }, vertexShader: PTS_VS, fragmentShader: PTS_FS, transparent: true, depthWrite: false });
       const points = new T.Points(pg, pMat); points.frustumCulled = false; points.renderOrder = 3; scene.add(points);
+      // a second, additive layer for glowing cores, embers and fireballs
+      const MAXG = 500, gg = new T.BufferGeometry();
+      const gPos = new Float32Array(MAXG * 3), gCol = new Float32Array(MAXG * 4), gSize = new Float32Array(MAXG), gRot = new Float32Array(MAXG), gShape = new Float32Array(MAXG);
+      gg.setAttribute("position", new T.BufferAttribute(gPos, 3).setUsage(T.DynamicDrawUsage));
+      gg.setAttribute("col", new T.BufferAttribute(gCol, 4).setUsage(T.DynamicDrawUsage));
+      gg.setAttribute("size", new T.BufferAttribute(gSize, 1).setUsage(T.DynamicDrawUsage));
+      gg.setAttribute("rot", new T.BufferAttribute(gRot, 1).setUsage(T.DynamicDrawUsage));
+      gg.setAttribute("shape", new T.BufferAttribute(gShape, 1).setUsage(T.DynamicDrawUsage));
+      const gMat = new T.ShaderMaterial({ uniforms: pMat.uniforms, vertexShader: PTS_VS, fragmentShader: PTS_FS, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+      const glowPts = new T.Points(gg, gMat); glowPts.frustumCulled = false; glowPts.renderOrder = 4; scene.add(glowPts);
 
       // ribbons (lightning, sunbeams, trails)
       const MAXQ = 2400;
@@ -5638,7 +6088,7 @@
       const redCol = new T.CanvasTexture(makeColumn("rgba(255,240,240,0.9)", "rgba(255,93,93,1)"));
       Object.assign(G3, {
         T, r, scene, cam, paperTex, gfxCv, gfx: gfxCv.getContext("2d"), gfxTex, plane, boxG, sphG, cylG, goldCol, redCol,
-        pg, pPos, pCol, pSize, pRot, pShape, pMat, MAXP, rg, rPos, rCol, MAXQ, nq: 0,
+        pg, pPos, pCol, pSize, pRot, pShape, pMat, MAXP, gg, gPos, gCol, gSize, gRot, gShape, MAXG, ng: 0, rg, rPos, rCol, MAXQ, nq: 0,
         tex: new Map(), pools: {}, v: new T.Vector3(), v2: new T.Vector3(), ray: new T.Raycaster(), ground: new T.Plane(new T.Vector3(0, 1, 0), 0),
         camBase: new T.Vector3(), cssW: 1, cssH: 1, heroCv: document.createElement("canvas"), heroTex: null, heroKey: "",
       });
@@ -5821,6 +6271,35 @@
     G3.pSize[i] = size; G3.pRot[i] = rot; G3.pShape[i] = shape;
     return i + 1;
   }
+  function pushGlow(x, h, y, size, rgb, a, rot = 0, shape = SHAPES.soft) {
+    const i = G3.ng; if (i >= G3.MAXG) return;
+    G3.gPos[i * 3] = x; G3.gPos[i * 3 + 1] = h; G3.gPos[i * 3 + 2] = y;
+    G3.gCol[i * 4] = rgb[0]; G3.gCol[i * 4 + 1] = rgb[1]; G3.gCol[i * 4 + 2] = rgb[2]; G3.gCol[i * 4 + 3] = a;
+    G3.gSize[i] = size; G3.gRot[i] = rot; G3.gShape[i] = shape; G3.ng = i + 1;
+  }
+  const raysTex = (rgba) => texFrom(`rays|${rgba}`, 64, 2, (c, h) => c.drawImage(raysSpr(rgba), 0, 0, h * 2, h * 2));
+  // the 3D twin of drawK: the same particles as camera-facing points
+  function draw3K(p, n) {
+    const a = Math.max(0, p.life / p.max), pr = 1 - a, h = Math.max(0.5, p.z || 0);
+    switch (p.k) {
+      case "shred": return pushPoint(n, p.x, h + 1, p.y, p.s * 2.6, parseCol(p.color), Math.min(1, p.life / 0.35), p.rot || 0, SHAPES.paper);
+      case "smoke": case "fire": { const e = 1 - (1 - pr) * (1 - pr), s = p.s0 + (p.s1 - p.s0) * e; return pushPoint(n, p.x, h + 4, p.y, s * 2.3, parseCol(p.color), Math.min(1, a * 2.2) * (p.al || 0.9), 0, SHAPES.puff); }
+      case "glow": {
+        const e = 1 - (1 - pr) * (1 - pr), r = p.r0 + (p.r1 - p.r0) * e, al = Math.min(1, a * 1.6) * (p.al || 1);
+        if (p.add) pushGlow(p.x, h, p.y, r * 1.6, [1, 1, 1], al * 0.8);
+        return pushPoint(n, p.x, h, p.y, r * 2.3, parseCol(p.color), al, 0, SHAPES.soft);
+      }
+      case "ember": { const f = 0.65 + 0.35 * Math.sin(p.life * 40 + p.ph), r = p.s * (0.5 + a * 0.5) * f, rgb = parseCol(p.color); pushGlow(p.x, h, p.y, r * 6, rgb, Math.min(1, a * 2)); return pushPoint(n, p.x, h, p.y, r * 2.2, rgb, Math.min(1, a * 2), 0, SHAPES.dot); }
+      case "hit": { const age = p.max - p.life, sc = age < 0.05 ? 0.4 + age / 0.05 * 0.9 : 1.3 - Math.min(1, (age - 0.05) / Math.max(0.01, p.max - 0.05)) * 0.5; return pushPoint(n, p.x, h, p.y, p.s * sc * 2.4, parseCol(p.color), Math.min(1, a * 3), p.rot || 0, SHAPES.hit); }
+      case "muz": { const s = p.s * (0.7 + pr * 0.6); pushGlow(p.x, h, p.y, s * 2.4, parseCol(p.color), Math.min(1, a * 2) * 0.7); return pushPoint(n, p.x + Math.cos(p.a) * s * 0.6, h, p.y + Math.sin(p.a) * s * 0.6, s * 2.3, parseCol(p.color), Math.min(1, a * 2), -Math.atan2(Math.sin(p.a) * 0.55, Math.cos(p.a)), SHAPES.muz); }
+      case "twk": { const s = p.s * Math.sin(Math.min(1, pr) * Math.PI); return s < 0.3 ? n : pushPoint(n, p.x, h, p.y, s * 2.4, parseCol(p.color), 1, p.rot || 0, SHAPES.twk); }
+      case "flake": return pushPoint(n, p.x, h, p.y, p.s * 2.3, [1, 1, 1], Math.min(1, a * 2), p.rot || 0, SHAPES.flake);
+      case "drop": return pushPoint(n, p.x, h, p.y, p.s * 2.3, parseCol(p.color), Math.min(1, a * 2.5), 0, SHAPES.drop);
+      case "rays": { const r = p.r * (p.grow ? 0.5 + pr * 0.7 : 1); spriteOf("rays", raysTex(p.color).tex, p.x, p.y, h, r * 2, -((p.rot || 0) + (reduced ? 0 : pr * (p.spin ?? 1))), Math.min(1, a * 2.5, pr * 6) * (p.al || 0.6)); return n; }
+      case "zz": { const pts = p.pts.map(([x, y]) => [x, h, y]); ribbon(pts, 4, [0.55, 0.7, 1], 0.45 * a); ribbon(pts, 1.6, [1, 1, 1], a); return n; }
+    }
+    return n;
+  }
   function ribbon(pts, w, rgb, a) {
     const cp = G3.cam.position;
     for (let i = 0; i < pts.length - 1 && G3.nq < G3.MAXQ; i++) {
@@ -5867,17 +6346,17 @@
     return [s.x, s.y, 22];
   }
   const SHOT_HALF = { meteor: 66, comet: 66, wish: 50, orb: 20, rainbow: 12, rocket: 18, ice: 10, star: 13, hbolt: 13, pencil: 14, bomblet: 8, thorn: 10, tumble: 18, bubble: 12, cannon: 9, glueshot: 9, squirt: 13, harpoon: 17, wave: 20 };
-  const shotTex = (kind) => texFrom(`s|${kind}`, SHOT_HALF[kind] || 14, 3, (c, h) => drawShot(c, { kind, x: h, y: h, sx: h - 10, sy: h, tx: h + 10, ty: h, a: 0, rot: 0, hist: [] }));
+  const shotTex = (kind) => texFrom(`s|${kind}`, SHOT_HALF[kind] || 14, 3, (c, h) => drawShot(c, { kind, x: h, y: h, sx: h - 10, sy: h, tx: h + 10, ty: h, a: 0, rot: 0, hist: [], bare: true }));
 
   // ----- the frame -----
   function render3D(now) {
     const t = now / 1000;
     const running = started && !over && !paused && !menuOpen && hitstop <= 0;
-    const dt = running ? Math.min(0.05, (now - last3D) / 1000) * settings.speed : 0;
+    const dt = running ? Math.min(0.05, (now - last3D) / 1000) * settings.speed * timeK : 0;
     last3D = now;
     if (G3.bgStamp !== bgStamp) { G3.bgStamp = bgStamp; G3.paperTex.needsUpdate = true; }
     for (const name in G3.pools) G3.pools[name].n = 0;
-    G3.nq = 0;
+    G3.nq = 0; G3.ng = 0;
 
     // camera shake
     const cam = G3.cam;
@@ -5928,6 +6407,11 @@
       shadowAt(x, y + 2, 7 * k + (h > 100 ? 10 : 0), 3 * k + (h > 100 ? 4 : 0), 0.18 * k);
     }
     for (const p of parts) {
+      if (p.k) {
+        if (GROUND_K[p.k]) drawK(g, p);
+        else if (p.k === "shred") { g.globalAlpha = Math.min(1, p.life / 0.35) * 0.22 * Math.max(0.25, 1 - p.z / 90); g.fillStyle = "#1e2030"; g.beginPath(); g.ellipse(p.x, p.y, p.s * 0.75, p.s * 0.3, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+        continue;
+      }
       const a = Math.max(0, p.life / p.max);
       if (p.ring) {
         const r = p.r1 - (p.r1 - p.r0) * a;
@@ -5973,12 +6457,14 @@
         }
         standee({ x: tw.x, y: tw.y, tex: G3.heroTex, mid: R * 1.2, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5, tint, depth: 2.2 });
       } else {
-        const UL = upgLook(tw);
+        const mp = morphPose(tw), tv = mp && mp.old ? { ...tw, paths: tw.morph.paths, level: tw.morph.level } : tw;
+        const UL = upgLook(tv);
         if (UL && UL.tier >= 4 && settings.vfx) for (let i = 0; i < 3; i++) {
           const a = t * 1.3 + i * 2.09;
           spriteOf("ustar", gemTex(UL.tier >= 5 ? "#f3cf55" : UL.col).tex, tw.x + Math.cos(a) * (R + 12), tw.y + Math.sin(a) * (R + 12) * 0.6, R * 1.2 + Math.sin(a * 2) * 6 + lift, 11, t * 2);
         }
-        standee({ x: tw.x, y: tw.y, tex: UL ? towerTexU(tw, UL) : towerTex(tw.type, tw.level), mid: R * 1.12, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5 + Math.sin(kick * 9) * 0.1 * kick,
+        const msx = mp ? (Math.abs(mp.sx) < 0.05 ? 0.05 : mp.sx) : 1;
+        standee({ x: tw.x, y: tw.y, tex: UL ? towerTexU(tv, UL) : towerTex(tw.type, tv.level), mid: R * 1.12, lift: lift + (mp ? mp.lift : 0), sx: msx / sq, sy: sq * (mp ? 1 - mp.sq : 1), rot: (tw.rot || 0) * 0.5 + Math.sin(kick * 9) * 0.1 * kick,
           tint, flash: Math.max(0, (tw.sheen || 0) - 0.5) * 0.5, depth: 2.2 });
       }
     }
@@ -6008,7 +6494,8 @@
       const roll = e.roll ? Math.cos(e.roll * Math.PI * 2) : 1;
       const tex = enemyTex(e, frame);
       const x = e.x - Math.cos(e.a) * kb * 5, y = e.y - Math.sin(e.a) * kb * 5;
-      standee({ x, y, tex, clip: true, mid: def.r * 1.05, lift: bob + hop + fly + bub, sx: flip * (1 + sq * 0.22), sy: (1 - sq * 0.18) * roll, tint, flash: fl * 0.6, depth: 1.2, opacity: e.hidden ? 0.3 : 1,
+      const wb = Math.cos((1 - sq) * 13);
+      standee({ x, y, tex, clip: true, mid: def.r * 1.05, lift: bob + hop + fly + bub, sx: flip * (1 + sq * 0.26 * wb), sy: (1 - sq * 0.22 * wb) * roll, tint, flash: fl * 0.95, depth: 1.2, opacity: e.hidden ? 0.3 : 1,
         rot: e.kind === "scribble" ? Math.sin(t * 6 + e.seed) * 0.12 : 0 });
       const m = standeeMid(x, y, def.r * 1.05 + bob + hop + fly + bub);
       if (e.stunT > 0 && e.stunKind === "ice") {
@@ -6044,16 +6531,19 @@
       const rot = spin ? -(s.rot || 0) : -(s._ang3 ?? 0);
       const half = SHOT_HALF[s.kind] || 14;
       spriteOf("shot", shotTex(s.kind).tex, x, y, h, half * 2 * (s.kind === "wish" ? 1.4 : 1.1), rot);
-      if (s.pc && settings.vfx) {
-        s._tru = s._tru || []; s._tru.push([x, h, y]); if (s._tru.length > 9) s._tru.shift();
-        ribbon(s._tru, 1.5 + (s.pt - 2) * 1.6, parseCol(s.pt >= 5 ? "#f3cf55" : s.pc), 0.55);
+      if (settings.vfx && juicy() && (TRAIL[s.kind] || s.pc) && s.kind !== "rainbow") {
+        const tu = s._tru || (s._tru = []), L0 = tu[tu.length - 1];
+        if (!L0 || Math.abs(L0[0] - x) + Math.abs(L0[1] - h) + Math.abs(L0[2] - y) > 0.5) { tu.push([x, h, y]); if (tu.length > 12) tu.shift(); }
+        const T0 = TRAIL[s.kind] || { c: s.pc, w: 5 }, rgb = parseCol(s.pt >= 5 ? "#f3cf55" : s.pc || T0.c), w = T0.w * (s.pt ? 1 + (s.pt - 2) * 0.25 : 1), m = tu.length;
+        for (let i = 1; i < m; i++) { const f = i / (m - 1); ribbon([tu[i - 1], tu[i]], w * (0.25 + f * 1.3), rgb, 0.45 * f); ribbon([tu[i - 1], tu[i]], w * 0.38 * f, [1, 1, 1], 0.6 * f); }
+        pushGlow(x, h, y, 14 + w * 2.4, rgb, 0.5);
         if (s.pt >= 5 && running && Math.random() < 0.35) fx({ x, y, vx: (Math.random() - 0.5) * 30, vy: (Math.random() - 0.5) * 30, life: 0.4, max: 0.4, size: 3, color: "#fff3b0", shape: "spark", g: 0, rot: 0, h0: h });
       }
       if (s.kind === "rainbow" && settings.vfx) {
         s._tr3 = s._tr3 || []; s._tr3.push([x, h, y]); if (s._tr3.length > 12) s._tr3.shift();
         RAINBOW.forEach((col, i) => ribbon(s._tr3.map(([a, b, c]) => [a, b + 6 - i * 2.4, c]), 2.6, parseCol(col), 0.85));
       }
-      if ((s.kind === "rocket" || s.kind === "meteor" || s.kind === "comet") && settings.vfx && running) {
+      if ((s.kind === "rocket" || s.kind === "meteor" || s.kind === "comet") && settings.vfx && running && !juicy()) {
         fx({ x, y, vx: (Math.random() - 0.5) * 20, vy: 0, life: 0.5, max: 0.5, size: s.kind === "rocket" ? 4 : 8, color: s.kind === "comet" ? "#dff3ff" : "#cfd3dc", puff: true, h0: h });
       }
     }
@@ -6100,6 +6590,7 @@
     // --- particles ---
     let n = 0;
     for (const p of parts) {
+      if (p.k) { if (!GROUND_K[p.k]) n = draw3K(p, n); continue; }
       const a = Math.max(0, p.life / p.max);
       if (p.ring || p.ghost || p.slash) continue;
       if (p.flash) { n = pushPoint(n, p.x, 12, p.y, p.r * 2.6 * (0.55 + 0.45 * (1 - a)), parseCol(p.color), a * 0.9, 0, SHAPES.soft); continue; }
@@ -6148,6 +6639,8 @@
     }
     G3.pg.setDrawRange(0, n);
     for (const k of ["position", "col", "size", "rot", "shape"]) G3.pg.attributes[k].needsUpdate = true;
+    G3.gg.setDrawRange(0, G3.ng);
+    for (const k of ["position", "col", "size", "rot", "shape"]) G3.gg.attributes[k].needsUpdate = true;
     G3.rg.setDrawRange(0, G3.nq * 6);
     G3.rg.attributes.position.needsUpdate = true; G3.rg.attributes.col.needsUpdate = true;
 
@@ -6199,9 +6692,8 @@
       const s = toScreen3(tx.x, tx.y, 34), k = ppu3(tx.x, tx.y, 34);
       ctx.globalAlpha = Math.min(1, tx.life / tx.max * 2);
       if (tx.comic) {
-        const age = tx.max - tx.life;
-        const sc = (age < 0.1 ? 0.3 + age / 0.1 * 0.95 : Math.max(1, 1.25 - (age - 0.1) * 1.6)) * k;
-        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(tx.rot); ctx.scale(sc, sc);
+        const [sc0, rr] = comicXf(tx), sc = sc0 * k;
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(rr); ctx.scale(sc, sc);
         ctx.font = `${tx.size}px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif`;
         ctx.lineWidth = 11; ctx.strokeStyle = "#1d2440"; ctx.strokeText(tx.text, 0, 0);
         ctx.lineWidth = 5; ctx.strokeStyle = "#ffffff"; ctx.strokeText(tx.text, 0, 0);
@@ -6226,6 +6718,8 @@
       vg.addColorStop(0, "rgba(224,82,91,0)"); vg.addColorStop(1, `rgba(224,82,91,${(vignette * 0.45).toFixed(3)})`);
       ctx.fillStyle = vg; ctx.fillRect(0, 0, Wc, Hc);
     }
+    if (cine) { const sp = toScreen3(cine.x, cine.y, 30); drawCine(ctx, Wc, Hc, sp.x, sp.y, Wc / W); }
+    if (scrFlash > 0 && !reduced) { ctx.fillStyle = `rgba(255,255,255,${(scrFlash * 0.7).toFixed(3)})`; ctx.fillRect(0, 0, Wc, Hc); }
     if ((paused || menuOpen) && started && !over) {
       ctx.fillStyle = "rgba(38,50,74,0.4)"; ctx.fillRect(0, 0, Wc, Hc);
       ctx.fillStyle = "#fff"; ctx.textAlign = "center";
@@ -6631,13 +7125,13 @@
   $("waveBtn").addEventListener("click", () => { ensureAudio(); startWave(); });
 
   // ---------- Settings, menu, maps, sticker book ----------
-  const SWITCHES = { swSound: "sound", swVfx: "vfx", swNums: "nums", swAuto: "auto", swFast: "speed", sw3d: "d3" };
+  const SWITCHES = { swSound: "sound", swCalm: "calm", swNums: "nums", swAuto: "auto", swFast: "speed", sw3d: "d3" };
   function settingOn(k) { return k === "speed" ? settings.speed === 2 : !!settings[k]; }
   function toggleSetting(k) {
     if (k === "speed") settings.speed = settings.speed === 2 ? 1 : 2;
     else settings[k] = !settings[k];
     if (k === "sound" && settings.sound) { ensureAudio(); sfx("upgrade"); }
-    if (k === "vfx" && !settings.vfx) { parts = []; decals = []; shake = 0; vignette = 0; hitstop = 0; texts = texts.filter((t) => !t.comic); }
+    if (k === "calm") { reduced = osReduced || !!settings.calm; shake = 0; scrFlash = 0; }
     if (k === "auto") {
       if (settings.auto && started && !over && !waveActive && wave < lastWave()) autoT = 2.5;
       if (!settings.auto) autoT = 0;
@@ -6647,6 +7141,7 @@
     syncSettingsUI();
   }
   function syncSettingsUI() {
+    document.querySelectorAll("[data-fxq]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.fxq === settings.fxq)));
     for (const [id, k] of Object.entries(SWITCHES)) $(id).setAttribute("aria-checked", String(settingOn(k)));
     if (!HAS3D) { $("sw3d").disabled = true; $("sw3d").querySelector("span").textContent = "3D view (not available here)"; }
     $("speedBtn").textContent = `Speed ${settings.speed}×`;
@@ -6654,6 +7149,12 @@
     $("autoBtn").setAttribute("aria-pressed", String(settings.auto));
   }
   for (const [id, k] of Object.entries(SWITCHES)) $(id).addEventListener("click", () => toggleSetting(k));
+  document.querySelectorAll("[data-fxq]").forEach((b) => b.addEventListener("click", () => {
+    settings.fxq = b.dataset.fxq;
+    if (parts.length > fxCap()) parts.length = fxCap();
+    if (!juicy()) { slowmoT = 0; cine = null; }
+    saveSettings(); syncSettingsUI();
+  }));
   $("speedBtn").addEventListener("click", () => toggleSetting("speed"));
   $("autoBtn").addEventListener("click", () => { ensureAudio(); toggleSetting("auto"); });
 
@@ -7891,10 +8392,15 @@
   let last = performance.now(), infoTimer = 0;
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
+    fxTick(Math.min(0.1, (now - last) / 1000));
     last = now;
+    timeK = 1;
+    if (slowmoT > 0) { slowmoT -= dt; timeK = slowmoT > 0.25 ? slowmoK : slowmoK + (1 - slowmoK) * (1 - Math.max(0, slowmoT) / 0.25); }
+    if (cine) { cine.t += dt; if (cine.t >= cine.dur) cine = null; }
+    scrFlash = Math.max(0, scrFlash - dt * 2.5);
     if (started && !over && !paused && !menuOpen) {
       if (hitstop > 0) hitstop -= dt;
-      else for (let i = 0; i < settings.speed; i++) update(dt);
+      else for (let i = 0; i < settings.speed; i++) update(dt * timeK);
       shake = Math.max(0, shake - dt * 25);
       vignette = Math.max(0, vignette - dt * 1.8);
       quizFlash = Math.max(0, quizFlash - dt * 1.5);
