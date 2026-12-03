@@ -490,6 +490,31 @@
   .lesson div { flex: 1 1 260px; display: grid; gap: 2px; }
   .lesson b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 19px; }
   .linkbtn { font: inherit; font-size: 15px; background: none; border: 0; padding: 4px 0; color: var(--ink); text-decoration: underline; cursor: pointer; justify-self: start; }
+  .stk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .stk-card {
+    position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; align-items: center;
+    background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 12px; overflow: hidden;
+  }
+  .stk-card canvas { width: 64px; height: 64px; grid-row: span 3; }
+  .stk-card b { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--ink); line-height: 1.1; }
+  .stk-card span { font-size: 14px; color: var(--muted); line-height: 1.25; }
+  .stk-card .stk-state { color: #2f7d47; font-size: 14px; }
+  .stk-card.locked { background: repeating-linear-gradient(135deg, #f6f7fb 0 12px, #eef0f6 12px 24px); border-style: dashed; }
+  .stk-card.locked canvas { filter: grayscale(1) brightness(0.45) contrast(0.8); opacity: 0.55; }
+  .stk-card.locked .stk-state { color: var(--muted); }
+  .stk-card.locked .stk-state.ok { color: #2f7d47; }
+  .stk-card .stk-tape {
+    position: absolute; top: 10px; left: -4px; transform: rotate(-12deg); background: rgba(255,214,102,0.92); color: #6b4a00;
+    font-size: 11px; letter-spacing: 0.08em; padding: 2px 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); pointer-events: none;
+  }
+  .stk-card .res-buy { grid-column: 1 / -1; margin-top: 4px; }
+  .stk-card.ready { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,180,30,0.25); }
+  .stk-card.fresh { animation: stkPeel 0.9s cubic-bezier(.2,1.4,.4,1) both; }
+  .stk-card.fresh canvas { animation: stkSpin 0.9s ease-out both; }
+  @keyframes stkPeel { 0% { transform: scale(0.85) rotate(-4deg); box-shadow: 0 0 0 0 rgba(240,180,30,0.8); } 60% { transform: scale(1.04) rotate(1deg); } 100% { transform: none; box-shadow: 0 0 0 14px rgba(240,180,30,0); } }
+  @keyframes stkSpin { 0% { transform: rotateY(90deg) scale(0.6); } 100% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .stk-card.fresh, .stk-card.fresh canvas { animation: none; } }
+  .ub-tab.lk canvas { filter: grayscale(1); opacity: 0.5; }
   .research { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
   .res-col { display: grid; gap: 8px; align-content: start; }
   .res-col h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
@@ -629,6 +654,7 @@
     </header>
     <div class="lb-tabs" role="tablist" aria-label="Lobby">
       <button class="lb-tab" id="tabPlay" type="button" role="tab" data-tab="play">Play</button>
+      <button class="lb-tab" id="tabStickers" type="button" role="tab" data-tab="stickers">Stickers<i class="dot" id="stkDot" hidden></i></button>
       <button class="lb-tab" id="tabResearch" type="button" role="tab" data-tab="research">Research</button>
       <button class="lb-tab" id="tabDaily" type="button" role="tab" data-tab="daily">Daily tasks<i class="dot" id="dailyDot" hidden></i></button>
       <button class="lb-tab" id="tabWardrobe" type="button" role="tab" data-tab="wardrobe">Wardrobe</button>
@@ -650,6 +676,11 @@
         <p id="goNote"></p>
         <button class="btn primary big" id="playBtn" type="button">Play</button>
       </div>
+    </section>
+    <section class="lb-pane" id="paneStickers" role="tabpanel" aria-labelledby="tabStickers" hidden>
+      <h3>Stickers <small id="stkNote"></small></h3>
+      <p class="small">You start with four stickers. Unlock new ones with stamps once you have reached their goal. Unlocked stickers are on your sheet in every game, on every page and difficulty.</p>
+      <div class="stk-grid" id="stkGrid"></div>
     </section>
     <section class="lb-pane" id="paneResearch" role="tabpanel" aria-labelledby="tabResearch" hidden>
       <h3>Research <small id="resNote"></small></h3>
@@ -895,6 +926,23 @@
                perks: ["Cannonballs", "Trade ship", "Paper kraken"] },
   };
   const ORDER = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat"];
+  // Stickers you start with; the rest are unlocked in the lobby with stamps once their goal is reached.
+  const START_ST = ["star", "rainbow", "snow", "rocket"];
+  const bestWave = () => Math.max(0, ...Object.values(prog.best).map((v) => v || 0));
+  const pagesWon = () => Object.values(prog.medals).filter((m) => m && Object.keys(m).length).length;
+  const ST_UNLOCK = {
+    zap:    { cost: 40 },
+    duck:   { cost: 60 },
+    heart:  { cost: 80,  goal: "Reach wave 5 on any page",  ok: () => bestWave() >= 5,  at: () => `${Math.min(5, bestWave())} of 5` },
+    sun:    { cost: 110, goal: "Reach wave 10 on any page", ok: () => bestWave() >= 10, at: () => `${Math.min(10, bestWave())} of 10` },
+    bubble: { cost: 140, goal: "Reach wave 15 on any page", ok: () => bestWave() >= 15, at: () => `${Math.min(15, bestWave())} of 15` },
+    jar:    { cost: 170, goal: "Win any page",              ok: () => pagesWon() >= 1,  at: () => `${Math.min(1, pagesWon())} of 1` },
+    cactus: { cost: 210, goal: "Win 2 different pages",     ok: () => pagesWon() >= 2,  at: () => `${Math.min(2, pagesWon())} of 2` },
+    boat:   { cost: 250, goal: "Win 3 different pages",     ok: () => pagesWon() >= 3,  at: () => `${Math.min(3, pagesWon())} of 3` },
+  };
+  const hasSt = (t) => START_ST.includes(t) || !!prog.stk[t];
+  const stGoalOk = (t) => !ST_UNLOCK[t] || !ST_UNLOCK[t].ok || ST_UNLOCK[t].ok();
+  const stReady = (t) => !hasSt(t) && stGoalOk(t) && prog.stamps >= ST_UNLOCK[t].cost;
   const FIRE = ["#ff5d2a", "#ff8a3d", "#ffb03b", "#ffd23f"];
   const FIZZ = ["#9fdcff", "#bfe6ff", "#e6f7ff"];
 
@@ -1436,7 +1484,7 @@
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
-    mxp: {}, gstars: 0, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
+    mxp: {}, gstars: 0, stk: {}, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
@@ -1449,7 +1497,7 @@
       prog.stamps = p.stamps || 0; Object.assign(prog.res, p.res || {}); Object.assign(prog.medals, p.medals || {});
       prog.daily = p.daily || null;
       prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
-      Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {});
+      Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {}); Object.assign(prog.stk, p.stk || {});
       if (p.cap) { Object.assign(prog.cap, p.cap); prog.cap.got = { ...(p.cap.got || {}) }; }
       if (p.look) { Object.assign(prog.look, p.look); prog.look.st = { ...(p.look.st || {}) }; prog.look.hero = { ...(p.look.hero || {}) }; }
       prog.gstars = typeof p.gstars === "number" ? p.gstars : Object.keys(p.badges || {}).length;
@@ -5845,7 +5893,7 @@
     sheet.appendChild(b);
     buttons[type] = b;
     b.addEventListener("pointerdown", (e) => {
-      if (!started || over || menuOpen) return;
+      if (!started || over || menuOpen || !hasSt(type)) return;
       e.preventDefault();
       ensureAudio();
       selected = null; placing = type;
@@ -5988,8 +6036,17 @@
     if (lobbyOpen) updateGo();
   }
 
+  function applySheet() {
+    let i = 0;
+    for (const type of ORDER) {
+      const b = buttons[type], on = hasSt(type);
+      b.style.display = on ? "" : "none";
+      if (on) b.setAttribute("aria-label", `${TYPES[type].name}, costs ${TYPES[type].cost} glitter.${TYPES[type].water ? " Goes on water." : ""} Shortcut ${"1234567890-="[i++] || ""}`);
+    }
+    if (placing && placing !== "hero" && !hasSt(placing)) placing = null;
+  }
   function selectType(type) {
-    if (!started || over) return;
+    if (!started || over || !type || (type !== "hero" && !hasSt(type))) return;
     ensureAudio();
     selected = null;
     placing = placing === type ? null : type;
@@ -6182,6 +6239,7 @@
       const cv = document.createElement("canvas"); cv.width = 56; cv.height = 56;
       const c = cv.getContext("2d"); c.scale(2, 2); drawSticker(c, type, 14, 15, 0.45, 1, -0.06, 1);
       tb.append(cv, mk("span", "", TYPES[type].name));
+      if (!hasSt(type)) { tb.classList.add("lk"); tb.title = "Not unlocked yet: see Stickers in the lobby"; }
       if (canUnlockAny(type)) tb.append(mk("i", "dot"));
       tb.addEventListener("click", () => { ubType = type; renderUBook(); });
       tabs.append(tb);
@@ -6333,7 +6391,7 @@
     wave:   { make: (r, maps) => ({ arg: maps[r(maps.length)], n: [6, 8, 10][r(3)], rw: 25 }), text: (t) => `Reach wave ${t.n} on the ${MAPS[t.arg].name.toLowerCase()}` },
     win:    { make: () => ({ n: 1, rw: 40 }), text: () => "Win a game on any page" },
     hardw:  { make: (r) => ({ n: [5, 8][r(2)], rw: 35 }), text: (t) => `Reach wave ${t.n} on Hard or Sticker master` },
-    place:  { make: (r) => { const ty = ORDER[r(ORDER.length)]; return { arg: ty, n: TYPES[ty].water ? 3 : [4, 6][r(2)], rw: 15 }; }, text: (t) => `Place ${t.n} ${TYPES[t.arg].name} stickers` },
+    place:  { make: (r) => { const pool = ORDER.filter(hasSt), ty = pool[r(pool.length)]; return { arg: ty, n: TYPES[ty].water ? 3 : [4, 6][r(2)], rw: 15 }; }, text: (t) => `Place ${t.n} ${TYPES[t.arg].name} stickers` },
     ups:    { make: (r) => ({ n: [8, 12, 16][r(3)], rw: 20 }), text: (t) => `Buy ${t.n} upgrades` },
     t3:     { make: () => ({ n: 1, rw: 20 }), text: () => "Buy a tier 3 upgrade" },
     boss:   { make: (r) => ({ n: [2, 3][r(2)], rw: 25 }), text: (t) => `Defeat ${t.n} bosses` },
@@ -6406,6 +6464,46 @@
     const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     const mins = Math.max(1, Math.round((next - now) / 60000));
     $("dailyNote").textContent = `New tasks in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+  }
+
+  // ---------- Sticker unlocks ----------
+  let stkFresh = null;
+  function unlockSticker(type) {
+    const u = ST_UNLOCK[type];
+    if (!u || hasSt(type)) return;
+    if (!stGoalOk(type) || prog.stamps < u.cost) { sfx("nope"); return; }
+    prog.stamps -= u.cost; prog.stk[type] = 1; saveProg();
+    sfx("levelup"); stkFresh = type;
+    toast(`${TYPES[type].name} is on your sticker sheet now!`);
+    renderLobby();
+  }
+  function renderStickers() {
+    const box = $("stkGrid"); box.innerHTML = "";
+    const have = ORDER.filter(hasSt).length;
+    $("stkNote").textContent = `${have} of ${ORDER.length} on your sheet · ${prog.stamps} stamps`;
+    const list = [...ORDER].sort((a, b) => (hasSt(b) - hasSt(a)) || ((ST_UNLOCK[a] || { cost: 0 }).cost - (ST_UNLOCK[b] || { cost: 0 }).cost));
+    for (const type of list) {
+      const T = TYPES[type], u = ST_UNLOCK[type], own = hasSt(type);
+      const card = mk("div", "stk-card" + (own ? "" : " locked") + (stReady(type) ? " ready" : "") + (stkFresh === type ? " fresh" : ""));
+      const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
+      const c2 = cv.getContext("2d"); c2.scale(2, 2); drawSticker(c2, type, 32, 33, 1.05, 1, -0.06, 2);
+      card.append(cv, mk("b", "", T.name), mk("span", "", T.desc));
+      if (own) {
+        card.append(mk("span", "stk-state", START_ST.includes(type) ? `Starter sticker · ${T.cost} glitter in a game` : `Unlocked · ${T.cost} glitter in a game`));
+      } else {
+        card.append(mk("i", "stk-tape", "LOCKED"));
+        const ok = stGoalOk(type);
+        card.append(mk("span", "stk-state" + (ok ? " ok" : ""), u.goal ? (ok ? `Goal done: ${u.goal.toLowerCase()}` : `Goal: ${u.goal.toLowerCase()} (${u.at()})`) : "No goal, just stamps"));
+        const btn = mk("button", "res-buy"); btn.type = "button";
+        btn.textContent = ok ? `Unlock · ${u.cost} stamps` : `Reach the goal first · ${u.cost} stamps`;
+        btn.disabled = !ok || prog.stamps < u.cost;
+        btn.setAttribute("aria-label", `${T.name}: ${ok ? `unlock for ${u.cost} stamps` : `locked until you ${u.goal.toLowerCase()}, then ${u.cost} stamps`}`);
+        btn.addEventListener("click", () => unlockSticker(type));
+        card.append(btn);
+      }
+      box.append(card);
+    }
+    stkFresh = null;
   }
 
   // ---------- Research ----------
@@ -7012,6 +7110,11 @@
     const fr = mk("button", "", "Give today's free pack again"); fr.type = "button";
     fr.addEventListener("click", () => { prog.cap.free = ""; prog.cap.today = 0; saveProg(); msg.textContent = "Free pack is back, today's count is 0"; });
     body.append(mk("div", "now", "Mystery packs:"), lim, fr);
+    const ua = mk("button", "", "Unlock all stickers"); ua.type = "button";
+    ua.addEventListener("click", () => { for (const t of ORDER) prog.stk[t] = 1; saveProg(); msg.textContent = "All stickers unlocked"; });
+    const ul = mk("button", "", "Lock stickers again (starters only)"); ul.type = "button";
+    ul.addEventListener("click", () => { prog.stk = {}; saveProg(); msg.textContent = "Back to the four starter stickers"; });
+    body.append(mk("div", "now", "Stickers:"), ua, ul);
     const lock = mk("button", "", "Lock menu again"); lock.type = "button";
     lock.addEventListener("click", () => { devOk = false; try { sessionStorage.removeItem("ssDev"); } catch (e) {} devClose(); });
     body.append(msg, lock);
@@ -7053,7 +7156,8 @@
     $("lbStamps").textContent = String(prog.stamps);
     $("lbStars").textContent = String(prog.gstars);
     for (const tb of document.querySelectorAll(".lb-tab")) tb.setAttribute("aria-selected", String(tb.dataset.tab === lobbyTab));
-    $("panePlay").hidden = lobbyTab !== "play"; $("paneResearch").hidden = lobbyTab !== "research"; $("paneDaily").hidden = lobbyTab !== "daily";
+    $("panePlay").hidden = lobbyTab !== "play"; $("paneResearch").hidden = lobbyTab !== "research"; $("paneStickers").hidden = lobbyTab !== "stickers";
+    $("stkDot").hidden = !ORDER.some(stReady); $("paneDaily").hidden = lobbyTab !== "daily";
     $("paneWardrobe").hidden = lobbyTab !== "wardrobe"; $("paneShop").hidden = lobbyTab !== "shop";
     $("dailyDot").hidden = !dailyClaimable();
     if (lobbyTab === "play") {
@@ -7061,6 +7165,7 @@
       $("lessonBox").hidden = prog.tut; $("replayTut").hidden = !prog.tut;
       renderMaps($("startMaps"), "start"); renderDiffs(); renderHeroPicker($("startHeroes")); updateGo();
     } else if (lobbyTab === "research") renderResearch();
+    else if (lobbyTab === "stickers") renderStickers();
     else if (lobbyTab === "wardrobe") renderWardrobe();
     else if (lobbyTab === "shop") renderShop();
     else renderDaily();
@@ -7219,6 +7324,7 @@
     ensureAudio();
     tutStop();
     reset(id);
+    applySheet();
     applyOrientation();
     resize();
     started = true;
@@ -7248,10 +7354,8 @@
     if (k === "m" || k === "M") { openMenu(); return; }
     if (!started || over) return;
     if (paused) paused = false;
-    if (k >= "1" && k <= "9") selectType(ORDER[+k - 1]);
-    else if (k === "0") selectType(ORDER[9]);
-    else if (k === "-") selectType(ORDER[10]);
-    else if (k === "=") selectType(ORDER[11]);
+    const ki = "1234567890-=".indexOf(k);
+    if (ki >= 0 && k !== "") selectType(ORDER.filter(hasSt)[ki]);
     else if (k === " ") {
       const ae = document.activeElement;
       if (ae && ae.tagName === "BUTTON") return;
@@ -7338,7 +7442,7 @@
       if (Array.isArray(data.cleared)) { cleared = new Set(data.cleared); buildPaths(); }
       const rh = towers.find((t) => t.type === "hero");
       if (rh) { heroId = rh.hero; setHeroType(heroId); refreshHeroButton(); }
-      started = true;
+      started = true; applySheet();
       $("overlay").hidden = true;
       if (data.tutStep >= 0 && data.tutStep < TUT.length) { tut.on = true; $("tut").hidden = false; tutGo(data.tutStep); }
     }
