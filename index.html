@@ -476,6 +476,10 @@
   .diff-btn span { font-size: 14px; color: var(--muted); line-height: 1.2; }
   .diff-btn em { font-style: normal; font-size: 14px; color: #c0392b; }
   .diff-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .diff-btn.endless[aria-pressed="true"] { border-color: #7b5cff; background: linear-gradient(135deg, #f3efff, #e9f6ff); }
+  .diff-btn.endless em { color: #6a4ce0; }
+  .inf { display: inline-block; font-size: 22px; line-height: 0.8; color: #7b5cff; }
   .lb-go {
     position: sticky; bottom: 0; margin: 0 -20px -18px; padding: 12px 20px 16px;
     background: var(--paper); border-top: 2px dashed var(--line); border-radius: 0 0 14px 14px;
@@ -669,6 +673,8 @@
       <div class="maps" id="startMaps"></div>
       <h3>2. Pick a difficulty</h3>
       <div class="diffs" id="diffs"></div>
+      <h3>Mode <small>Endless opens once you have won the page</small></h3>
+      <div class="modes" id="modes"></div>
       <h3>3. Pick a hero</h3>
       <div class="heroes" id="startHeroes"></div>
       <button class="linkbtn" id="replayTut" type="button" hidden>Play the lesson again</button>
@@ -771,6 +777,8 @@
 
   // ---------- Board & maps ----------
   const R = 24, ROAD = 44, MAX_WAVE = 15;
+  let endless = false; // endless mode: waves never stop, no win
+  const lastWave = () => endless ? Infinity : MAX_WAVE;
   let W = 900, H = 560, portrait = false, mapId = "notebook", paths = [];
   const MAPS = {
     notebook: {
@@ -1373,6 +1381,7 @@
   const hpScale = (w) => 1 + 0.25 * (w - 1) + 0.02 * (w - 1) * (w - 1);
   function buildWave(w) {
     const q = []; let t = 0;
+    const real = w; w = Math.min(w, 20);
     const add = (kind, count, gap, hpK) => {
       for (let i = 0; i < count; i++) q.push({ t: t + i * gap, kind, hpK });
       t += count * gap + 0.8;
@@ -1381,7 +1390,8 @@
     const bosses = (kind) => {
       if (w === 5) add(kind, 1, 3, 0.5);
       if (w === 10) add(kind, 1, 3);
-      if (w === 15) add(kind, 2, 5);
+      if (w === 15 && real === 15) add(kind, 2, 5);
+      if (real > 15 && real % 5 === 0) add(kind, Math.min(6, 1 + Math.floor(real / 10)), 4);
     };
     if (style === "chalk") {
       add("dust", 5 + w * 2, Math.max(0.45, 0.9 - w * 0.03));
@@ -1439,7 +1449,8 @@
     if (w >= 11) add("smudge", w - 8, 0.9);
     if (w === 5) add("stain", 1, 3);
     if (w === 10) add("scissors", 1, 3);
-    if (w === 15) { add("stain", 2, 3); add("scissors", 1, 3); }
+    if (w === 15 && real === 15) { add("stain", 2, 3); add("scissors", 1, 3); }
+    if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add("stain", n, 3); add("scissors", Math.max(1, n - 1), 3); }
     return q;
   }
 
@@ -1478,13 +1489,14 @@
     { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
     { id: "busy",   name: "Busy bee",       desc: "Finish all three daily tasks in one day", art: "heart", lvl: 2 },
     { id: "hardwin", name: "Tough cookie",  desc: "Win a page on Hard",                    art: "rocket",  lvl: 3 },
+    { id: "endless", name: "Never ending", desc: "Reach wave 25 in endless mode",        art: "rocket",  lvl: 3 },
     { id: "master", name: "Sticker master", desc: "Win a page on Sticker master",          art: "jar",     lvl: 3 },
   ];
 
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
-    mxp: {}, gstars: 0, stk: {}, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
+    mxp: {}, gstars: 0, stk: {}, endl: {}, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
@@ -1497,7 +1509,7 @@
       prog.stamps = p.stamps || 0; Object.assign(prog.res, p.res || {}); Object.assign(prog.medals, p.medals || {});
       prog.daily = p.daily || null;
       prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
-      Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {}); Object.assign(prog.stk, p.stk || {});
+      Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {}); Object.assign(prog.stk, p.stk || {}); Object.assign(prog.endl, p.endl || {});
       if (p.cap) { Object.assign(prog.cap, p.cap); prog.cap.got = { ...(p.cap.got || {}) }; }
       if (p.look) { Object.assign(prog.look, p.look); prog.look.st = { ...(p.look.st || {}) }; prog.look.hero = { ...(p.look.hero || {}) }; }
       prog.gstars = typeof p.gstars === "number" ? p.gstars : Object.keys(p.badges || {}).length;
@@ -3353,7 +3365,7 @@
 
   const earlyBonus = () => 6 + wave * 2;
   function startWave() {
-    if (over || !started || wave >= MAX_WAVE) return;
+    if (over || !started || wave >= lastWave()) return;
     if (tut.on && !TUT[tut.step].wave) { say(W / 2, 92, "Follow the lesson first, or tap Skip lesson", "#e0525b", 1.6, 20); sfx("nope"); return; }
     if (waveActive) {
       if (queue.length) return;
@@ -4317,11 +4329,12 @@
         earn("first");
         if (!lostThisWave && wave >= 3) earn("perfect");
         const prevBest = prog.best[mapId] || 0;
-        if (wave > prevBest) { prog.best[mapId] = wave; saveProg(); }
+        if (Math.min(wave, MAX_WAVE) > prevBest) { prog.best[mapId] = Math.min(wave, MAX_WAVE); saveProg(); }
+        if (endless) endlessWave();
         for (const id in MAPS) { const u = MAPS[id].unlock; if (u && u.map === mapId && prevBest < u.wave && wave >= u.wave) toast(`New page unlocked: ${MAPS[id].name}`); }
         daily("wave", wave, mapId);
         if (diff === "hard" || diff === "master") daily("hardw", wave);
-        if (wave >= MAX_WAVE) {
+        if (wave >= lastWave()) {
           won = true; over = true; sfx("win");
           earn(MAPS[mapId].win);
           winRun();
@@ -6280,7 +6293,7 @@
     if (k === "sound" && settings.sound) { ensureAudio(); sfx("upgrade"); }
     if (k === "vfx" && !settings.vfx) { parts = []; decals = []; shake = 0; vignette = 0; hitstop = 0; texts = texts.filter((t) => !t.comic); }
     if (k === "auto") {
-      if (settings.auto && started && !over && !waveActive && wave < MAX_WAVE) autoT = 2.5;
+      if (settings.auto && started && !over && !waveActive && wave < lastWave()) autoT = 2.5;
       if (!settings.auto) autoT = 0;
     }
     saveSettings();
@@ -7132,6 +7145,40 @@
 
   // ---------- Lobby ----------
   let lobbyOpen = false, lobbyTab = "play", lobbyMap = "notebook";
+  const endlessOpen = (id) => !!(prog.medals[id] && Object.keys(prog.medals[id]).length);
+  let endlessRec = false, endlessStart = 0;
+  function endlessWave() {
+    const prev = prog.endl[mapId] || 0;
+    if (wave > prev) {
+      prog.endl[mapId] = wave;
+      if (prev >= MAX_WAVE && !endlessRec) { endlessRec = true; word(W / 2, 128, "NEW RECORD!", "#7b5cff"); sfx("gold"); }
+    }
+    if (wave === MAX_WAVE) say(W / 2, 96, "Past the last page of the homework… keep going!", "#7b5cff", 2.4, 22);
+    if (wave % 10 === 0) { prog.gstars += 1; say(W / 2, 128, `Wave ${wave}! +1 glitter star`, "#7b5cff", 2.2, 24); sfx("levelup"); }
+    if (wave >= 25) earn("endless");
+    saveProg();
+  }
+  function renderModes() {
+    const box = $("modes"); if (!box) return;
+    box.innerHTML = "";
+    const open = endlessOpen(lobbyMap);
+    if (!open && settings.endless) settings.endless = false;
+    const rec = prog.endl[lobbyMap] || 0;
+    const opts = [
+      { k: false, name: "Classic", desc: `${MAX_WAVE} waves. Clear them all to win the page.`, em: "Medals and glitter stars for a win" },
+      { k: true, name: "Endless", desc: open ? "The waves never stop and keep getting tougher. How far can you get?" : `Win the ${MAPS[lobbyMap].name.toLowerCase()} first to unlock.`,
+        em: rec ? `Your record here: wave ${rec}` : "+1 glitter star every 10 waves" },
+    ];
+    for (const o of opts) {
+      const b = mk("button", "diff-btn" + (o.k ? " endless" : "")); b.type = "button";
+      b.setAttribute("aria-pressed", String(!!settings.endless === o.k));
+      b.disabled = o.k && !open;
+      const nb = mk("b", "", o.name); if (o.k) nb.prepend(mk("span", "inf", "∞"));
+      b.append(nb, mk("span", "", o.desc), mk("em", "", o.em));
+      b.addEventListener("click", () => { settings.endless = o.k; saveSettings(); updateGo(); });
+      box.append(b);
+    }
+  }
   function renderDiffs() {
     const box = $("diffs"); box.innerHTML = "";
     if (settings.diff === "master" && !masterOpen()) settings.diff = "hard";
@@ -7148,7 +7195,8 @@
   }
   function updateGo() {
     const m = MAPS[lobbyMap], d = DIFFS[settings.diff];
-    $("goNote").textContent = `${m.name} · ${d.name} · ${HEROES[settings.hero].name}`;
+    $("goNote").textContent = `${m.name} · ${d.name}${settings.endless && endlessOpen(lobbyMap) ? " · Endless" : ""} · ${HEROES[settings.hero].name}`;
+    renderModes();
   }
   function renderLobby() {
     if (!lobbyOpen) return;
@@ -7184,6 +7232,7 @@
   function closeLobby() { lobbyOpen = false; $("lobby").hidden = true; }
   function startGame(id, d, lesson) {
     diff = d;
+    endless = !lesson && !!settings.endless && endlessOpen(id);
     closeLobby();
     newGame(id);
     if (lesson) tutStart();
@@ -7258,7 +7307,7 @@
       prog.tut = true; saveProg();
       if (first) { addStamps(40); prog.gstars += 3; saveProg(); toast("Lesson complete! +40 stamps and 3 glitter stars. Spend them in the lobby."); }
       earn("lesson");
-      if (settings.auto && !waveActive && wave < MAX_WAVE) autoT = 2.5;
+      if (settings.auto && !waveActive && wave < lastWave()) autoT = 2.5;
     }
   }
   $("tutNext").addEventListener("click", () => { ensureAudio(); tutGo(tut.step + 1); });
@@ -7324,7 +7373,8 @@
     ensureAudio();
     tutStop();
     reset(id);
-    applySheet();
+    applySheet(); endlessRec = false; endlessStart = prog.endl[id] || 0;
+    if (endless && !endlessOpen(id)) endless = false;
     applyOrientation();
     resize();
     started = true;
@@ -7338,6 +7388,10 @@
     if (won) {
       $("endTitle").textContent = "Homework saved!";
       $("endText").textContent = `You held off all ${MAX_WAVE} waves on the ${MAPS[mapId].name.toLowerCase()} (${D().name}) with ${lives} ${lives === 1 ? "life" : "lives"} to spare. You earned ${runStamps} stamps for research and ${runStars} glitter ${runStars === 1 ? "star" : "stars"} for the shop, and your stickers earned XP.`;
+    } else if (endless) {
+      const done = waveActive ? wave - 1 : wave, rec = prog.endl[mapId] || done, isRec = done > endlessStart && done > MAX_WAVE;
+      $("endTitle").textContent = isRec ? "New endless record!" : "Endless run over";
+      $("endText").textContent = `You cleared ${done} ${done === 1 ? "wave" : "waves"} in endless mode on the ${MAPS[mapId].name.toLowerCase()} (${D().name}). Your record here: wave ${rec}. You earned ${runStamps} stamps for research, and your stickers earned XP.`;
     } else {
       $("endTitle").textContent = "The doodles took over";
       $("endText").textContent = `Your homework is a scribbly mess. You made it to wave ${wave} on ${D().name}. Best on this page: wave ${prog.best[mapId] || wave}. You still earned ${runStamps} stamps for research, and your stickers earned XP.`;
@@ -7380,14 +7434,14 @@
   function hud() {
     setText("lives", String(lives));
     setText("coins", String(coins));
-    setText("wave", `${wave}/${MAX_WAVE}`);
+    setText("wave", endless ? `${wave}/∞` : `${wave}/${MAX_WAVE}`);
     let label, dis = false;
     if (!started) { label = "Pick a page in the lobby"; dis = true; }
     else if (over) { label = "Game over"; dis = true; }
     else if (waveActive && queue.length) { label = `Wave ${wave} on the page…`; dis = true; }
-    else if (waveActive && wave < MAX_WAVE) label = `Call wave ${wave + 1} early · +${earlyBonus()}`;
+    else if (waveActive && wave < lastWave()) label = `Call wave ${wave + 1} early · +${earlyBonus()}`;
     else if (waveActive) { label = "Final wave…"; dis = true; }
-    else if (wave >= MAX_WAVE) { label = "All waves done"; dis = true; }
+    else if (wave >= lastWave()) { label = "All waves done"; dis = true; }
     else if (autoT > 0) label = `Wave ${wave + 1} starts in ${Math.ceil(autoT)}…`;
     else label = `Start wave ${wave + 1}`;
     setText("waveBtn", label);
@@ -7431,6 +7485,7 @@
   // ---------- Boot (keeps progress across live updates) ----------
   function start(data) {
     if (data && DIFFS[data.diff]) diff = data.diff;
+    endless = !!(data && data.started && !data.over && data.endless);
     reset(data && MAPS[data.mapId] ? data.mapId : "notebook");
     if (data && data.started && !data.over) {
       coins = data.coins ?? coins; lives = data.lives ?? lives;
@@ -7458,7 +7513,7 @@
     requestAnimationFrame(loop);
   }
   window.claude?.hot?.snapshot?.(() => ({
-    started, over, mapId, portrait, coins, lives, wave, waveActive, cleared: [...cleared], diff, tutStep: tut.on ? tut.step : -1,
+    started, over, mapId, portrait, coins, lives, wave, waveActive, cleared: [...cleared], diff, endless, tutStep: tut.on ? tut.step : -1,
     towers: towers.map(({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank }) => ({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank })),
   }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
