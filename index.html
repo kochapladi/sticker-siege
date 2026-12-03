@@ -425,6 +425,15 @@
   .cap-meter .tbar i { background: linear-gradient(90deg, #ff8ad1, #a96eff, #50aaff); }
   .packs .small { grid-column: 1 / -1; }
   @media (max-width: 620px) { .packs { grid-template-columns: 1fr; } }
+  .dev { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(10,12,30,0.75); padding: 16px; }
+  .dev-card { width: min(460px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: #1d2333; color: #e8ecf6; border: 2px solid #5bd77a; border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 15px; }
+  .dev-card h2 { margin: 0; font-size: 18px; color: #5bd77a; font-family: inherit; }
+  .dev-card input, .dev-card select { font: inherit; font-size: 16px; background: #0f1320; color: #fff; border: 1.5px solid #3a4560; border-radius: 8px; min-height: 42px; padding: 4px 10px; width: 100%; box-sizing: border-box; }
+  .dev-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; }
+  .dev-card button { font: inherit; font-size: 15px; min-height: 42px; padding: 4px 12px; border-radius: 8px; border: 1.5px solid #3a4560; background: #2a3248; color: #fff; cursor: pointer; }
+  .dev-card button.go { background: #2f8a4c; border-color: #2f8a4c; }
+  .dev-card .msg { min-height: 20px; color: #ffd23f; }
+  .dev-card .now { color: #9aa6c0; }
   .pack-open { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 45%, rgba(60,40,110,0.88), rgba(10,10,30,0.94)); touch-action: none; }
   .pack-open canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .po-ui { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 10px; padding: 0 16px; text-align: center; }
@@ -665,6 +674,18 @@
   </div>
 </div>
 <div class="tut-spot" id="tutSpot" hidden></div>
+<div class="dev" id="dev" hidden role="dialog" aria-modal="true" aria-labelledby="devTitle">
+  <div class="dev-card">
+    <h2 id="devTitle">Developer menu</h2>
+    <form id="devLock" autocomplete="off">
+      <label for="devCode">Code</label>
+      <input id="devCode" type="password" autocapitalize="characters" spellcheck="false">
+      <div class="dev-row" style="grid-template-columns: 1fr auto; margin-top: 6px"><span class="msg" id="devLockMsg"></span><button class="go" type="submit">Unlock</button></div>
+    </form>
+    <div id="devBody" hidden></div>
+    <button type="button" id="devClose">Close</button>
+  </div>
+</div>
 <div class="pack-open" id="packOpen" hidden role="dialog" aria-modal="true" aria-label="Opening a mystery pack">
   <canvas id="packCv"></canvas>
   <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poOk" type="button" hidden>Nice!</button></div>
@@ -6899,6 +6920,95 @@
     box.append(fan, side);
     box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each pack prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. Max ${CAP_DAY} packs a day. Opened in total: ${prog.cap.n}. On average a pack gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
     return box;
+  }
+
+  // ---------- Secret developer menu ----------
+  // Open it by tapping the "Sticker Siege" title in the lobby 7 times quickly. The code itself is not in this
+  // file: only a salted PBKDF2-SHA256 hash of it, so reading the source does not reveal it.
+  const DEV_SALT = "sticker-siege-dev-v1", DEV_ITER = 150000;
+  const DEV_HASH = "a8d3fe93c433456ff01202fc70a5aa3e0850fcbaf767300a44ebe882093b1260";
+  let devTaps = [], devFails = 0, devLockUntil = 0, devOk = false;
+  try { devOk = sessionStorage.getItem("ssDev") === DEV_HASH; } catch (e) {}
+  async function devHash(code) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(DEV_SALT), iterations: DEV_ITER, hash: "SHA-256" }, key, 256);
+    return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  function devOpen() {
+    $("dev").hidden = false; $("devLock").hidden = devOk; $("devBody").hidden = !devOk; $("devLockMsg").textContent = "";
+    if (devOk) devRender(); else { $("devCode").value = ""; setTimeout(() => $("devCode").focus(), 50); }
+  }
+  function devClose() { $("dev").hidden = true; renderLobby(); }
+  $("devClose").addEventListener("click", devClose);
+  $("dev").addEventListener("click", (e) => { if (e.target === $("dev")) devClose(); });
+  addEventListener("keydown", (e) => { if (!$("dev").hidden) { if (e.key === "Escape") devClose(); e.stopPropagation(); } }, true);
+  document.querySelector(".lobby-top .brand").addEventListener("click", () => {
+    const now = performance.now(); devTaps = devTaps.filter((t) => now - t < 2500); devTaps.push(now);
+    if (devTaps.length >= 7) { devTaps = []; devOpen(); }
+  });
+  $("devLock").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = $("devLockMsg");
+    if (Date.now() < devLockUntil) { msg.textContent = `Wait ${Math.ceil((devLockUntil - Date.now()) / 1000)} s`; return; }
+    if (!(window.crypto && crypto.subtle)) { msg.textContent = "Needs https"; return; }
+    msg.textContent = "Checking…";
+    let h = "";
+    try { h = await devHash($("devCode").value.trim().toUpperCase()); } catch (err) { msg.textContent = "Check failed"; return; }
+    if (h === DEV_HASH) {
+      devOk = true; devFails = 0; try { sessionStorage.setItem("ssDev", DEV_HASH); } catch (err) {}
+      $("devLock").hidden = true; $("devBody").hidden = false; devRender();
+    } else {
+      devFails++; $("devCode").value = "";
+      if (devFails >= 5) { devLockUntil = Date.now() + 60000; devFails = 0; msg.textContent = "Wrong code. Locked for 60 s"; }
+      else msg.textContent = "Wrong code";
+      sfx("nope");
+    }
+  });
+  let devType = "all";
+  function devRender() {
+    const body = $("devBody"); body.innerHTML = "";
+    const now = mk("div", "now", `Stamps ${prog.stamps} · Glitter stars ${prog.gstars}`); body.append(now);
+    const msg = mk("div", "msg");
+    const row = (label, amounts, give) => {
+      const r = mk("div", "dev-row"); r.append(mk("span", "", label));
+      for (const n of amounts) {
+        const b = mk("button", "", "+" + n.toLocaleString("en")); b.type = "button";
+        b.addEventListener("click", () => { give(n); saveProg(); sfx("coin"); msg.textContent = `${label} +${n}`; devRender2(); });
+        r.append(b);
+      }
+      body.append(r);
+    };
+    const devRender2 = () => { now.textContent = `Stamps ${prog.stamps} · Glitter stars ${prog.gstars}` + (devType === "all" ? "" : ` · ${TYPES[devType].name} XP ${Math.floor(prog.txp[devType] || 0)} (lifetime ${Math.floor(prog.mxp[devType] || 0)})`); };
+    row("Stamps", [100, 1000, 10000], (n) => { prog.stamps += n; });
+    row("Glitter stars", [10, 50, 500], (n) => { prog.gstars += n; });
+    const sel = mk("select"); sel.setAttribute("aria-label", "Sticker for XP");
+    sel.append(new Option("All stickers", "all"));
+    for (const ty of ORDER) sel.append(new Option(TYPES[ty].name, ty));
+    sel.value = devType; sel.addEventListener("change", () => { devType = sel.value; devRender2(); });
+    body.append(sel);
+    row("Sticker XP", [500, 2000, 10000], (n) => {
+      // XP to spend in the Upgrade book and the same amount as lifetime XP (mastery and sticker styles)
+      for (const ty of devType === "all" ? ORDER : [devType]) { prog.txp[ty] = (prog.txp[ty] || 0) + n; prog.mxp[ty] = (prog.mxp[ty] || 0) + n; }
+    });
+    const custom = mk("form", "dev-row"); custom.style.gridTemplateColumns = "1fr 1fr auto";
+    const what = mk("select"); [["stamps", "Stamps"], ["gstars", "Glitter stars"], ["xp", "Sticker XP"]].forEach(([v, l]) => what.append(new Option(l, v)));
+    const amt = mk("input"); amt.type = "number"; amt.inputMode = "numeric"; amt.placeholder = "Amount"; amt.setAttribute("aria-label", "Amount");
+    const go = mk("button", "go", "Give"); go.type = "submit";
+    custom.append(what, amt, go);
+    custom.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = Math.floor(Number(amt.value)); if (!Number.isFinite(n) || n === 0) { msg.textContent = "Enter an amount"; return; }
+      if (what.value === "stamps") prog.stamps = Math.max(0, prog.stamps + n);
+      else if (what.value === "gstars") prog.gstars = Math.max(0, prog.gstars + n);
+      else for (const ty of devType === "all" ? ORDER : [devType]) { prog.txp[ty] = Math.max(0, (prog.txp[ty] || 0) + n); prog.mxp[ty] = Math.max(0, (prog.mxp[ty] || 0) + n); }
+      saveProg(); sfx("coin"); msg.textContent = `${what.options[what.selectedIndex].text} ${n > 0 ? "+" : ""}${n}`; amt.value = ""; devRender2();
+    });
+    body.append(mk("div", "now", "Own amount (negative takes away):"), custom);
+    const lock = mk("button", "", "Lock menu again"); lock.type = "button";
+    lock.addEventListener("click", () => { devOk = false; try { sessionStorage.removeItem("ssDev"); } catch (e) {} devClose(); });
+    body.append(msg, lock);
+    devRender2();
   }
   function renderShop() {
     $("shopNote").textContent = `You have ${prog.gstars} glitter ${prog.gstars === 1 ? "star" : "stars"}`;
