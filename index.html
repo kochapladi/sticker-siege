@@ -49,6 +49,8 @@
   [data-desk="cork"] { --desk: #7a5432; --desk-2: #946a42; --desk-pat: radial-gradient(rgba(50,28,10,0.35) 1px, transparent 1.6px) 0 0 / 9px 9px, radial-gradient(rgba(255,230,190,0.18) 1px, transparent 1.6px) 4px 5px / 13px 13px; }
   [data-desk="mint"] { --desk: #1d5f52; --desk-2: #2a7f6d; --desk-pat: linear-gradient(rgba(255,255,255,0.09) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(255,255,255,0.09) 1px, transparent 1px) 0 0 / 28px 28px; }
   [data-desk="space"] { --desk: #110e2b; --desk-2: #2d1f62; --desk-pat: radial-gradient(#fff 1px, transparent 1.6px) 0 0 / 53px 53px, radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.6px) 21px 31px / 37px 37px, radial-gradient(rgba(255,210,120,0.6) 1.2px, transparent 1.8px) 9px 17px / 71px 71px; }
+  [data-desk="rainbow"] { --desk: #3b2a5c; --desk-2: #5a3f86; --desk-pat: repeating-linear-gradient(135deg, rgba(255,90,90,0.16) 0 22px, rgba(255,200,60,0.16) 22px 44px, rgba(90,215,120,0.16) 44px 66px, rgba(80,170,255,0.16) 66px 88px, rgba(170,110,255,0.16) 88px 110px); }
+  [data-desk="ocean"] { --desk: #0f4a6b; --desk-2: #1b6f96; --desk-pat: radial-gradient(circle at 50% 100%, transparent 14px, rgba(255,255,255,0.10) 15px 17px, transparent 18px) 0 0 / 40px 22px; }
   [data-desk="candy"] { --desk: #6c2750; --desk-2: #993a70; --desk-pat: repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 18px, transparent 18px 36px); }
   [hidden] { display: none !important; }
   html, body { background: var(--desk); color: var(--on-desk); touch-action: manipulation; }
@@ -395,6 +397,35 @@
   .mastery { display: grid; gap: 4px; background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   .mastery b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 17px; }
   .shop-sec { display: grid; gap: 8px; }
+  .capsule { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 16px; background: #fff; border: 2px solid var(--gold); border-radius: 14px; padding: 12px; color: var(--graphite); }
+  .capsule h4 { grid-column: 1 / -1; }
+  .cap-machine { position: relative; width: 150px; height: 190px; }
+  .cap-dome { position: absolute; left: 10px; top: 0; width: 130px; height: 120px; border-radius: 65px 65px 12px 12px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.9), rgba(220,236,255,0.55) 40%, rgba(190,215,245,0.6)); border: 3px solid #24357f; overflow: hidden; }
+  .cap-dome i { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.25); background: linear-gradient(180deg, var(--c) 50%, #fff 50%); }
+  .cap-base { position: absolute; left: 4px; top: 112px; width: 142px; height: 78px; border-radius: 10px; background: #e0525b; border: 3px solid #24357f; display: grid; place-items: center; }
+  .cap-base b { width: 34px; height: 34px; border-radius: 50%; background: #ffd23f; border: 3px solid #24357f; }
+  .cap-base b::after { content: ""; display: block; width: 6px; height: 24px; margin: 2px auto; background: #24357f; border-radius: 3px; }
+  .capsule.spin .cap-base b { animation: capTurn 0.9s ease-in-out; }
+  .capsule.spin .cap-dome { animation: capShake 0.9s ease-in-out; }
+  @keyframes capTurn { to { transform: rotate(360deg); } }
+  @keyframes capShake { 0%, 100% { transform: none; } 25% { transform: translateX(-3px) rotate(-2deg); } 50% { transform: translateX(3px) rotate(2deg); } 75% { transform: translateX(-2px); } }
+  .cap-side { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .cap-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cap-btns button { font: inherit; font-size: 16px; border: 0; border-radius: 10px; min-height: 44px; padding: 6px 14px; cursor: pointer; background: var(--gold); color: #3a2800; box-shadow: 0 2px 0 #a87400; }
+  .cap-btns button.free { background: #2f8a4c; color: #fff; box-shadow: 0 2px 0 #1d5e31; }
+  .cap-btns button:disabled { background: #eceef3; color: var(--muted); box-shadow: none; cursor: default; }
+  .cap-result { min-height: 52px; display: flex; gap: 10px; align-items: center; background: #fff8e1; border-radius: 10px; padding: 6px 10px; font-size: 17px; }
+  .cap-result canvas, .cap-result .swatch { width: 48px; height: 48px; flex: none; }
+  .cap-result .swatch { width: 64px; height: 40px; border-radius: 6px; background: var(--desk-pat), var(--desk); }
+  .cap-odds { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .cap-odds th, .cap-odds td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  .cap-odds td.p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cap-odds .bar { display: block; height: 6px; border-radius: 3px; background: #f5b729; margin-top: 2px; }
+  .cap-odds tr.prize td { color: #7a3fb0; font-weight: 600; }
+  .cap-meter { display: grid; gap: 4px; font-size: 15px; }
+  .capsule .small { grid-column: 1 / -1; }
+  @media (max-width: 620px) { .capsule { grid-template-columns: 1fr; } .cap-machine { margin: 0 auto; } }
+  @media (prefers-reduced-motion: reduce) { .capsule.spin .cap-base b, .capsule.spin .cap-dome { animation: none; } }
   .shop-sec h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
   .lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -12px; position: relative; z-index: 1; }
   .lb-tab {
@@ -623,7 +654,7 @@
     </section>
     <section class="lb-pane" id="paneShop" role="tabpanel" aria-labelledby="tabShop" hidden>
       <h3>Shop <small id="shopNote"></small></h3>
-      <p class="small">Spend glitter stars on hero costumes, desk mats and pop effects. You get glitter stars for every win (more on harder difficulties), for each new sticker in your sticker book, for the lesson and for the daily bonus.</p>
+      <p class="small">Try your luck in the capsule machine with stamps, or spend glitter stars on hero costumes, desk mats and pop effects. You get glitter stars for every win (more on harder difficulties), for each new sticker in your sticker book, for the lesson and for the daily bonus.</p>
       <div class="wd-body" id="shopBody"></div>
     </section>
   </div>
@@ -1375,7 +1406,7 @@
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal" };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
-    mxp: {}, gstars: 0, owned: {}, hmax: {}, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
+    mxp: {}, gstars: 0, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem("stickerSiegeProgress") || "null");
@@ -1389,6 +1420,7 @@
       prog.daily = p.daily || null;
       prog.tut = !!p.tut || Object.values(p.best || {}).some((v) => v > 0);
       Object.assign(prog.owned, p.owned || {}); Object.assign(prog.hmax, p.hmax || {});
+      if (p.cap) { Object.assign(prog.cap, p.cap); prog.cap.got = { ...(p.cap.got || {}) }; }
       if (p.look) { Object.assign(prog.look, p.look); prog.look.st = { ...(p.look.st || {}) }; prog.look.hero = { ...(p.look.hero || {}) }; }
       prog.gstars = typeof p.gstars === "number" ? p.gstars : Object.keys(p.badges || {}).length;
       if (p.mxp) Object.assign(prog.mxp, p.mxp);
@@ -1452,6 +1484,8 @@
     { id: "mint",  name: "Cutting mat", price: 8 },
     { id: "space", name: "Space mat", price: 10 },
     { id: "candy", name: "Candy stripes", price: 10 },
+    { id: "rainbow", name: "Rainbow mat", capsule: true },
+    { id: "ocean", name: "Ocean waves", capsule: true },
   ];
   const POPS = [
     { id: "ink",      name: "Ink splat", price: 0, desc: "Doodles burst into ink" },
@@ -1459,8 +1493,10 @@
     { id: "hearts",   name: "Hearts", price: 6, desc: "A little puff of hearts" },
     { id: "stars",    name: "Gold stars", price: 6, desc: "Shiny gold stars" },
     { id: "bubbles",  name: "Bubbles", price: 8, desc: "Soap bubbles and a pop ring" },
+    { id: "fireworks", name: "Fireworks", capsule: true, desc: "A rainbow ring and sparks" },
+    { id: "snow",     name: "Snowflakes", capsule: true, desc: "A cold puff of snow" },
   ];
-  const ownedItem = (kind, it) => !it.price || !!prog.owned[kind + "_" + it.id];
+  const ownedItem = (kind, it) => (!it.price && !it.capsule) || !!prog.owned[kind + "_" + it.id];
   function applyDesk() {
     const d = DESKS.find((o) => o.id === prog.look.desk);
     document.documentElement.setAttribute("data-desk", d && ownedItem("desk", d) ? d.id : "navy");
@@ -2998,6 +3034,8 @@
       case "hearts": burst(x, y, Math.ceil(n * 0.7), ["#ff5a8a", "#ff9ec4", "#e0525b"], sp * 0.8, "heart"); break;
       case "stars": burst(x, y, Math.ceil(n * 0.6), ["#ffd23f", "#f3c13a", "#fff3b0"], sp, "bigstar"); break;
       case "bubbles": burst(x, y, n, ["#bfe6ff", "#8fc1ff", "#ffffff"], sp * 0.7, "dot"); ring(x, y, 4, boss ? 90 : 30, "rgba(143,193,255,", 0.4, 2); break;
+      case "fireworks": ring(x, y, 4, boss ? 110 : 38, "rgba(255,120,200,", 0.45, 3); burst(x, y, n, RAINBOW, sp * 1.3, "spark"); break;
+      case "snow": burst(x, y, n, ["#ffffff", "#dff3ff", "#a9dcff"], sp * 0.6, "plus"); break;
       default: burst(x, y, n, cols, sp);
     }
   }
@@ -6420,10 +6458,13 @@
       if (id === "confetti") { c.fillStyle = RAINBOW[i % 6]; c.fillRect(-3, -2, 6, 4); }
       else if (id === "hearts") { c.fillStyle = ["#ff5a8a", "#ff9ec4", "#e0525b"][i % 3]; heartPath(c, 3.6); c.fill(); }
       else if (id === "stars") { c.fillStyle = "#ffd23f"; starPath(c, 4.2, 0.45); c.fill(); c.strokeStyle = "#b07a00"; c.lineWidth = 0.8; c.stroke(); }
+      else if (id === "fireworks") { c.strokeStyle = RAINBOW[i % 6]; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-4, 0); c.lineTo(4, 0); c.stroke(); }
+      else if (id === "snow") { c.strokeStyle = "#6fb6e6"; c.lineWidth = 1.2; for (let k = 0; k < 3; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(-3.5, 0); c.lineTo(3.5, 0); c.stroke(); } }
       else if (id === "bubbles") { c.fillStyle = "rgba(191,230,255,0.7)"; c.strokeStyle = "#5aa6e0"; c.lineWidth = 0.8; c.beginPath(); c.arc(0, 0, 2 + r() * 2.5, 0, 7); c.fill(); c.stroke(); }
       else { c.fillStyle = ["#24357f", "#4a5bc0"][i % 2]; c.beginPath(); c.arc(0, 0, 2 + r() * 2.5, 0, 7); c.fill(); }
       c.restore();
     }
+    if (id === "fireworks") { c.strokeStyle = "rgba(255,120,200,0.8)"; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 18, 0, 7); c.stroke(); }
     if (id === "bubbles") { c.strokeStyle = "rgba(143,193,255,0.8)"; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 16, 0, 7); c.stroke(); }
     return cv;
   }
@@ -6499,13 +6540,13 @@
     } else if (wdTab === "desk") {
       for (const d of DESKS) {
         const own = ownedItem("desk", d);
-        grid.append(lookCard({ vis: deskVis(d.id), name: d.name, sub: own ? "" : `In the shop · ${d.price} glitter stars`, on: document.documentElement.getAttribute("data-desk") === d.id, locked: !own,
+        grid.append(lookCard({ vis: deskVis(d.id), name: d.name, sub: own ? "" : d.capsule ? "Only from the capsule machine" : `In the shop · ${d.price} glitter stars`, on: document.documentElement.getAttribute("data-desk") === d.id, locked: !own,
           pick: () => { prog.look.desk = d.id; saveProg(); applyDesk(); } }));
       }
     } else {
       for (const p of POPS) {
         const own = ownedItem("fx", p);
-        grid.append(lookCard({ vis: popVis(p.id), name: p.name, sub: own ? p.desc : `In the shop · ${p.price} glitter stars`, on: (ownedItem("fx", POPS.find((q) => q.id === prog.look.fx) || POPS[0]) ? prog.look.fx : "ink") === p.id, locked: !own,
+        grid.append(lookCard({ vis: popVis(p.id), name: p.name, sub: own ? p.desc : p.capsule ? "Only from the capsule machine" : `In the shop · ${p.price} glitter stars`, on: (ownedItem("fx", POPS.find((q) => q.id === prog.look.fx) || POPS[0]) ? prog.look.fx : "ink") === p.id, locked: !own,
           pick: () => { prog.look.fx = p.id; saveProg(); } }));
       }
     }
@@ -6533,9 +6574,102 @@
     card.append(btn);
     return card;
   }
+  // Capsule machine: a lucky draw paid with stamps you earn by playing. Nothing here costs real money,
+  // the odds below are the real ones the code uses, and every 12th capsule without a prize is a prize.
+  const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12;
+  const CAP_ODDS = [
+    { id: "s20",  w: 34, label: "20 stamps",          give: () => { prog.stamps += 20; } },
+    { id: "s50",  w: 26, label: "50 stamps",          give: () => { prog.stamps += 50; } },
+    { id: "s150", w: 6,  label: "150 stamps",         give: () => { prog.stamps += 150; } },
+    { id: "g1",   w: 20, label: "1 glitter star",     give: () => { prog.gstars += 1; } },
+    { id: "g3",   w: 6,  label: "3 glitter stars",    give: () => { prog.gstars += 3; } },
+    { id: "item", w: 8,  label: "Capsule prize",      prize: true },
+  ];
+  const capItems = () => [...DESKS.filter((d) => d.capsule).map((d) => ({ key: "desk_" + d.id, name: d.name, kind: "desk", it: d })),
+    ...POPS.filter((p) => p.capsule).map((p) => ({ key: "fx_" + p.id, name: p.name, kind: "fx", it: p }))];
+  const capLeft = () => capItems().filter((o) => !prog.owned[o.key]);
+  let capShow = null, capBusy = false;
+  function capDay() { if (prog.cap.day !== dayKey()) { prog.cap.day = dayKey(); prog.cap.today = 0; } }
+  function capRoll() {
+    if (prog.cap.since >= CAP_PITY - 1) return CAP_ODDS.find((o) => o.prize);
+    let r = Math.random() * 100;
+    for (const o of CAP_ODDS) { if (r < o.w) return o; r -= o.w; }
+    return CAP_ODDS[0];
+  }
+  function openCapsule(free) {
+    capDay();
+    if (capBusy || prog.cap.today >= CAP_DAY) { sfx("nope"); return; }
+    if (free) { if (prog.cap.free === dayKey()) return; prog.cap.free = dayKey(); }
+    else { if (prog.stamps < CAP_COST) { sfx("nope"); return; } prog.stamps -= CAP_COST; }
+    prog.cap.today++; prog.cap.n++;
+    const o = capRoll();
+    let res;
+    if (o.prize) {
+      prog.cap.since = 0;
+      const left = capLeft();
+      if (left.length) {
+        const pick = left[Math.floor(Math.random() * left.length)];
+        prog.owned[pick.key] = 1; res = { prize: pick, text: `Capsule prize: ${pick.name}! Wear it in the Wardrobe.` };
+      } else { prog.gstars += 5; res = { text: "Capsule prize: you own every prize, so here are 5 glitter stars!" }; }
+    } else { prog.cap.since++; o.give(); res = { text: `You got ${o.label}.` }; }
+    prog.cap.got[o.id] = (prog.cap.got[o.id] || 0) + 1;
+    saveProg();
+    capBusy = true; capShow = { text: "The capsule rolls out…" }; sfx("paper"); renderLobby();
+    const box = document.querySelector(".capsule"); if (box) { box.classList.remove("spin"); void box.offsetWidth; box.classList.add("spin"); }
+    setTimeout(() => { capBusy = false; capShow = res; sfx(o.prize ? "badge" : "coin"); renderLobby(); }, reduced ? 150 : 900);
+  }
+  function capsuleBox() {
+    capDay();
+    const box = mk("div", "capsule shop-sec");
+    box.append(mk("h4", "", "Capsule machine"));
+    const m = mk("div", "cap-machine"); m.setAttribute("aria-hidden", "true");
+    const dome = mk("div", "cap-dome");
+    const cols = ["#ff5a5a", "#ffd23f", "#5bd77a", "#50aaff", "#a96eff", "#ff8ad1", "#ff9f40", "#3fd0d0"];
+    [[8, 70], [38, 78], [70, 72], [96, 66], [20, 42], [52, 48], [84, 40], [40, 16], [66, 18]].forEach(([x, y], i) => {
+      const c = mk("i"); c.style.left = x + "px"; c.style.top = y + "px"; c.style.setProperty("--c", cols[i % cols.length]); c.style.transform = `rotate(${i * 47}deg)`; dome.append(c);
+    });
+    const base = mk("div", "cap-base"); base.append(mk("b"));
+    m.append(dome, base);
+    const side = mk("div", "cap-side");
+    const left = capLeft().length, all = capItems().length;
+    const btns = mk("div", "cap-btns");
+    const out = prog.cap.today >= CAP_DAY;
+    if (prog.cap.free !== dayKey()) {
+      const fb = mk("button", "free", "Free capsule today"); fb.type = "button"; fb.disabled = capBusy || out;
+      fb.addEventListener("click", () => { ensureAudio(); openCapsule(true); }); btns.append(fb);
+    }
+    const pb = mk("button", "", out ? `That's ${CAP_DAY} for today. New capsules tomorrow!` : `Open a capsule · ${CAP_COST} stamps`); pb.type = "button";
+    pb.disabled = capBusy || out || prog.stamps < CAP_COST;
+    pb.addEventListener("click", () => { ensureAudio(); openCapsule(false); }); btns.append(pb);
+    side.append(btns);
+    const res = mk("div", "cap-result"); res.setAttribute("aria-live", "polite");
+    if (capShow && capShow.prize) res.append(capShow.prize.kind === "fx" ? popVis(capShow.prize.it.id) : deskVis(capShow.prize.it.id));
+    res.append(mk("span", "", capShow ? capShow.text : `You have ${prog.stamps} stamps. Capsules opened today: ${prog.cap.today} of ${CAP_DAY}.`));
+    side.append(res);
+    const meter = mk("div", "cap-meter");
+    const to = CAP_PITY - prog.cap.since;
+    meter.append(mk("span", "", left ? `Lucky meter: a capsule prize is guaranteed in ${to} ${to === 1 ? "capsule" : "capsules"} at most.` : "Lucky meter: you own every capsule prize."));
+    const bar = mk("div", "tbar"); const f = mk("i"); f.style.width = `${Math.round(100 * prog.cap.since / (CAP_PITY - 1))}%`; bar.append(f); meter.append(bar);
+    side.append(meter);
+    const tbl = mk("table", "cap-odds");
+    tbl.innerHTML = "<caption class='small' style='text-align:left'>The real chances for every capsule</caption><thead><tr><th>Prize</th><th style='text-align:right'>Chance</th><th style='text-align:right'>You got</th></tr></thead>";
+    const tb = mk("tbody");
+    for (const o of CAP_ODDS) {
+      const tr = mk("tr", o.prize ? "prize" : "");
+      const td = mk("td", "", o.prize ? (left ? `Capsule prize (${left} of ${all} left to find)` : "5 glitter stars (every prize found)") : o.label);
+      const b = mk("i", "bar"); b.style.width = `${o.w * 2}%`; td.append(b);
+      tr.append(td, mk("td", "p", `${o.w}% (1 in ${Math.round(100 / o.w * 10) / 10})`), mk("td", "p", String(prog.cap.got[o.id] || 0)));
+      tb.append(tr);
+    }
+    tbl.append(tb); side.append(tbl);
+    box.append(m, side);
+    box.append(mk("p", "small", `Capsules cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above, and a capsule prize is always one you don't own yet. Max ${CAP_DAY} capsules a day. Opened in total: ${prog.cap.n}. On average a capsule gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
+    return box;
+  }
   function renderShop() {
     $("shopNote").textContent = `You have ${prog.gstars} glitter ${prog.gstars === 1 ? "star" : "stars"}`;
     const body = $("shopBody"); body.innerHTML = "";
+    body.append(capsuleBox());
     const sec = (title, cards) => { const s = mk("div", "shop-sec"); s.append(mk("h4", "", title)); const g = mk("div", "look-grid"); cards.forEach((cd) => g.append(cd)); s.append(g); body.append(s); };
     sec("Hero costumes", COSTUMES.filter((o) => !o.lvl10).map((o) => shopCard(heroVis(o.hero, o.id), o.name, HEROES[o.hero].name, o.id, o.price, () => { prog.look.hero[o.hero] = o.id; redrawSheet(); })));
     sec("Desk mats", DESKS.filter((d) => d.price).map((d) => shopCard(deskVis(d.id), d.name, "Changes the desk around your page", "desk_" + d.id, d.price, () => { prog.look.desk = d.id; applyDesk(); })));
