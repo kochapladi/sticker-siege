@@ -6444,275 +6444,495 @@
     if (o.smile !== false) gA(b, U.smile, INK, x, y - 4.1 * s, z + 0.3 * s, 2.6 * s, 2.3 * s, 1.6 * s, 0, 0, Math.PI);
   }
 
-  // ---- the twelve stickers. Each returns anchor points for its accessories (frame origin = top of the stand) ----
-  const BODY3 = {
-    star(b) {
-      gA(b, extr("star", starPts(20, 9.5), 7, 3), "#ffd23f", 0, 20, 0, 1);
-      face3(b, 20.5, 7.4, 0.95);
-      return { lean: -0.3, top: 40, cy: 20, eye: 20.5, ez: 7.4, es: 0.95, low: 4, w: 17, d: 7, hw: 6, neck: 12, nw: 13 };
-    },
-    rainbow(b) {
-      const U = M3.unit;
-      RAINBOW.slice(0, 5).forEach((col, i) => gA(b, U.arc, col, 0, 5, 0, 19.5 - i * 2.9, 19.5 - i * 2.9, 13));
-      for (const sx of [-1, 1]) [[0, 3, 0, 5], [sx * 4, 1.5, 2, 4], [-sx * 4, 1.5, 2, 3.6]].forEach(([dx, dy, dz, r]) => gA(b, U.sph, "#ffffff", sx * 14.5 + dx, 4 + dy, dz, r));
-      gA(b, U.sph, "#ffffff", 0, 5, 1, 7, 5.5, 5.5);
-      face3(b, 6, 6.2, 0.62, { cheek: false });
-      return { lean: -0.25, top: 25, cy: 12, eye: 6, ez: 6.2, es: 0.62, low: 1, w: 20, d: 6, hw: 3, neck: 3, nw: 8 };
-    },
-    snow(b) {
-      const U = M3.unit;
-      for (let k = 0; k < 6; k++) {
-        const a = k * Math.PI / 3, ca = Math.cos(a + Math.PI / 2), sa = Math.sin(a + Math.PI / 2);
-        gA(b, U.box, "#8fd0ff", ca * 12, 22 + sa * 12, 0, 3.6, 21, 4.6, 0, 0, a);
-        for (const s of [-1, 1]) gA(b, U.box, "#bfe6ff", ca * 16 + Math.cos(a + Math.PI / 2 + s * 0.9) * 3, 22 + sa * 16 + Math.sin(a + Math.PI / 2 + s * 0.9) * 3, 0, 2.6, 7, 4, 0, 0, a - s * 0.9);
-      }
-      gA(b, U.hex, "#e6f7ff", 0, 22, 0, 9.5, 8, 9.5, Math.PI / 2, 0, 0);
-      face3(b, 22.5, 4.5, 0.8);
-      return { lean: -0.3, top: 44, cy: 22, eye: 22.5, ez: 4.5, es: 0.8, low: 2, w: 20, d: 4.5, hw: 5, neck: 14, nw: 9 };
-    },
-    rocket(b) {
-      const U = M3.unit;
-      gA(b, U.cyl, "#f4f5f8", 0, 18, 0, 9, 26, 9);
-      gA(b, U.cone, "#e0525b", 0, 37, 0, 9, 12, 9);
-      gA(b, U.cyl, "#4a5070", 0, 3.5, 0, 6.5, 3, 6.5);
-      for (const a of [Math.PI, Math.PI / 3, -Math.PI / 3]) gA(b, U.box, "#e0525b", Math.sin(a) * 10, 9, Math.cos(a) * 10, 2, 11, 8, 0, a, 0);
-      gA(b, U.ring, "#8f98a8", 0, 26, 8.8, 4.4, 4.4, 6);
-      gA(b, U.sph, "#7cc8ff", 0, 26, 8.6, 4, 4, 1.6);
-      gA(b, U.sph, "#ffffff", -1.2, 27.2, 9.8, 1.1, 1.1, 0.6);
-      face3(b, 16.5, 9.1, 0.72);
-      return { lean: 0, top: 43, cy: 20, eye: 16.5, ez: 9.1, es: 0.72, low: 7, w: 10, d: 9, hw: 6, neck: 30, nw: 9.6 };
-    },
-    zap(b) {
-      gA(b, extr("bolt", [[-5, 22], [10, 22], [3, 6], [12, 6], [-8, -22], [-1, -3], [-10, -3]], 7, 2.5), "#ffd23f", 0, 22, 0, 1);
-      face3(b, 13, 6.2, 0.68, { x: 1 });
-      return { lean: -0.3, top: 44, cy: 22, eye: 13, ez: 6.2, es: 0.68, low: 2, w: 12, d: 6, hw: 6, neck: 6, nw: 9 };
-    },
-    sun(b) {
-      const U = M3.unit;
-      gA(b, U.cyl, "#8b5a2b", 8, 8, 0, 2.8, 17, 2.8, 0, 0, 0.55);
-      gA(b, U.cyl, "#e0525b", 10.5, 4, 0, 3.2, 6, 3.2, 0, 0, 0.55);
-      gA(b, U.ring, "#3d4560", 0, 27, 0, 14, 14, 18);
-      gA(b, U.cyl, "#cdeeff", 0, 27, 0, 13, 2.2, 13, Math.PI / 2, 0, 0);
-      gA(b, U.sph, "#ffffff", -5, 31, 1.4, 2.8, 1.6, 0.5, 0, 0, -0.6);
-      face3(b, 26, 1.6, 0.9);
-      return { lean: -0.35, top: 42, cy: 27, eye: 26, ez: 1.8, es: 0.9, low: 3, w: 16, d: 3, hw: 9, neck: 12, nw: 6 };
-    },
-    heart(b) {
-      gA(b, extr("heart", null, 8, 3, (s) => {
-        s.moveTo(0, -17); s.bezierCurveTo(-6, -10, -20, -2, -18, 7); s.bezierCurveTo(-16, 16, -4, 17, 0, 9);
-        s.bezierCurveTo(4, 17, 16, 16, 18, 7); s.bezierCurveTo(20, -2, 6, -10, 0, -17);
-      }), "#ff6fa0", 0, 19, 0, 1);
-      face3(b, 21, 7.4, 0.9);
-      return { lean: -0.3, top: 34, cy: 19, eye: 21, ez: 7.4, es: 0.9, low: 3, w: 18, d: 7, hw: 10, neck: 10, nw: 10 };
-    },
-    jar(b) {
-      const U = M3.unit;
-      gA(b, U.cyl, "#e3f4ff", 0, 13, 0, 12, 24, 12);
-      gA(b, U.cyl, "#f7a8e0", 0, 6.5, 0, 12.3, 11, 12.3);
-      for (let i = 0; i < 9; i++) { const a = i * 2.4; gA(b, U.oct, i % 2 ? GOLD : "#ffffff", Math.sin(a) * 12.4, 3 + (i % 3) * 3.5, Math.cos(a) * 12.4, 1.3); }
-      gA(b, U.sph, "#e3f4ff", 0, 25, 0, 12, 4.5, 12);
-      gA(b, U.cyl, "#e3f4ff", 0, 30, 0, 5.5, 6, 5.5);
-      gA(b, U.cyl, "#c08a55", 0, 35, 0, 5.2, 6, 5.2);
-      gA(b, U.box, "#ffffff", -7, 18, 9, 1.6, 9, 0.8, 0, 0.6, 0);
-      face3(b, 18, 12.1, 0.85);
-      return { lean: 0, top: 38, cy: 18, eye: 18, ez: 12.1, es: 0.85, low: 5, w: 12.5, d: 12, hw: 6, neck: 29, nw: 7 };
-    },
-    cactus(b) {
-      const U = M3.unit;
-      gA(b, U.pot, "#d9774a", 0, 5, 0, 11, 10, 11);
-      gA(b, U.cyl, "#c4643a", 0, 10.5, 0, 12, 3, 12);
-      gA(b, U.cyl, "#4fb35a", 0, 20, 0, 8, 18, 8);
-      gA(b, U.sph, "#4fb35a", 0, 29, 0, 8);
-      for (const sx of [-1, 1]) {
-        const hy = sx < 0 ? 17 : 21;
-        gA(b, U.cyl, "#4fb35a", sx * 10, hy, 0, 3.4, 7, 3.4, 0, 0, Math.PI / 2);
-        gA(b, U.cyl, "#4fb35a", sx * 13, hy + 4, 0, 3.4, 8, 3.4);
-        gA(b, U.sph, "#4fb35a", sx * 13, hy + 8, 0, 3.4);
-      }
-      for (let i = 0; i < 10; i++) { const a = i * 1.9, y = 14 + (i * 7) % 16; gA(b, U.cone, "#f6f6ef", Math.sin(a) * 8.2, y, Math.cos(a) * 8.2, 0.7, 2.6, 0.7, Math.PI / 2, a, 0); }
-      face3(b, 23, 8.1, 0.72);
-      return { lean: 0, top: 37, cy: 21, eye: 23, ez: 8.1, es: 0.72, low: 11, w: 14, d: 8, hw: 7, neck: 15, nw: 8.6 };
-    },
-    bubble(b) {
-      const U = M3.unit;
-      gA(b, U.cyl, "#9b6bff", 0, 9, 0, 1.8, 18, 1.8);
-      gA(b, U.sph, "#ff6fa0", 0, 1.5, 0, 3);
-      gA(b, U.ring, "#5ec8f2", 0, 28, 0, 11.5, 11.5, 14);
-      gA(b, U.cyl, "#e6f5ff", 0, 28, 0, 10.6, 1.2, 10.6, Math.PI / 2, 0, 0);
-      [[13, 38, 2, 3.4], [17, 31, -1, 2.2], [-14, 40, 1, 2]].forEach(([x, y, z, r]) => gA(b, U.sph, "#cfeeff", x, y, z, r));
-      face3(b, 28, 1.3, 0.72);
-      return { lean: -0.3, top: 40, cy: 28, eye: 28, ez: 1.4, es: 0.72, low: 3, w: 13, d: 3, hw: 8, neck: 15, nw: 3 };
-    },
-    duck(b) {
-      const U = M3.unit;
-      gA(b, U.sph, "#ffd23f", 0, 6, 0, 14, 9, 12);
-      gA(b, U.cone, "#ffd23f", 0, 10, -12, 4, 7, 4, -1.1, 0, 0);
-      gA(b, U.sph, "#f6c12e", 12, 8, -1, 3, 5, 8, 0, 0, -0.3);
-      gA(b, U.sph, "#f6c12e", -12, 8, -1, 3, 5, 8, 0, 0, 0.3);
-      gA(b, U.sph, "#ffd23f", 0, 18, 5, 8.5);
-      gA(b, U.sph, "#ff9a2e", 0, 16, 13, 4.2, 2, 4.4);
-      face3(b, 20.5, 12, 0.6, { smile: false });
-      return { lean: 0, top: 27, cy: 12, eye: 20.5, ez: 12, es: 0.6, low: 3, w: 14, d: 12, hw: 7, neck: 12, nw: 7 };
-    },
-    boat(b) {
-      const U = M3.unit;
-      gA(b, extr("hull", [[-21, 7], [21, 7], [13, -4], [-13, -4]], 12, 1.5), "#f7f7f2", 0, 4, 0, 1);
-      gA(b, U.box, "#4aa8ff", 0, 7, 7.2, 30, 1.6, 0.6);
-      gA(b, extr("sail", [[-12, 0], [12, 0], [0, 22]], 3, 1), "#ffffff", 0, 10, 0, 1);
-      gA(b, U.cyl, "#8b5a2b", 0, 24, 0, 0.8, 30, 0.8);
-      gA(b, extr("flag", [[0, 0], [9, -2.5], [0, -5]], 1, 0.4), "#e0525b", 0.8, 39, 0, 1);
-      face3(b, 3, 7.6, 0.7);
-      return { lean: 0, top: 33, cy: 14, eye: 3, ez: 7.6, es: 0.7, low: 2, w: 20, d: 7, hw: 8, neck: 18, nw: 4 };
-    },
-  };
-
-  // ---- 3D accessories for every upgrade look ----
-  function acc3(b, it, A) {
-    const U = M3.unit, k = it.big ? 1.18 : 1, c = it.gold ? GOLD : it.col, es = A.es || 1;
-    switch (it.acc) {
-      case "spikes": { const n = it.big ? 14 : 10; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3; gA(b, U.cone, c, Math.sin(a) * 16.5, -1.8, Math.cos(a) * 16.5, 2.2, 7 * k, 2.2, Math.PI / 2, a, 0); } break; }
-      case "flames": [[-6, 0.8], [0, 1.15], [6, 0.8]].forEach(([x, h]) => {
-        const H = 12 * h * k;
-        gA(b, U.sph, c, x, A.top + 1, 0, 4.2, 4.2, 4.2); gA(b, U.cone, c, x, A.top + 1 + H / 2, 0, 4.2, H, 4.2);
-        gA(b, U.cone, "#ffe98a", x, A.top + H * 0.3, 2.4, 2, H * 0.55, 1.5);
-      }); break;
-      case "band": {
-        const y = A.top - 8;
-        gA(b, U.ring, c, 0, y, 0, A.hw + 1.5, A.d + 1.5, 1.6 * k * 6, Math.PI / 2, 0, 0);
-        for (const s of [-1, 1]) gA(b, U.box, c, s * 3, y - 3, -A.d - 3, 2.4, 9, 1.2, 0.4, 0, s * 0.35);
-        break;
-      }
-      case "jet": for (const sx of [-1, 1]) {
-        const x = sx * (A.w + 3.5), y = A.low + 9;
-        gA(b, U.cyl, it.gold ? GOLD : "#c9ced8", x, y, -3, 3.8 * k, 12 * k, 3.8 * k);
-        gA(b, U.cyl, it.col, x, y + 2, -3, 4, 2.4, 4);
-        gA(b, U.cone, it.col, x, y + 7 * k, -3, 3.8 * k, 4, 3.8 * k);
-        gA(b, U.cone, "#ff8a3d", x, y - 9 * k, -3, 3 * k, 8 * k, 3 * k, Math.PI, 0, 0);
-        gA(b, U.cone, "#ffe98a", x, y - 7.5 * k, -3, 1.8 * k, 5 * k, 1.8 * k, Math.PI, 0, 0);
-      } break;
-      case "monocle": {
-        const x = 4.6 * es * 0.92, y = A.eye, z = A.ez + 1.6;
-        gA(b, U.ring, c, x, y, z, 4.4 * k * es, 4.4 * k * es, 5);
-        gA(b, U.cyl, "#d8f0ff", x, y, z - 0.2, 4 * k * es, 0.5, 4 * k * es, Math.PI / 2, 0, 0);
-        gA(b, U.cyl, "#d4a017", x + 4 * es, y - 6 * es, z - 0.4, 0.5, 9 * es, 0.5, 0, 0, 0.3);
-        break;
-      }
-      case "antenna": {
-        gA(b, U.cyl, INK, 0, A.top + 5, 0, 0.9, 10 * k, 0.9);
-        gA(b, U.sph, c, 0, A.top + 10 * k + 1, 0, 3 * k);
-        gA(b, U.sph, "#ffffff", -1, A.top + 10 * k + 2, 1.6, 0.9);
-        break;
-      }
-      case "drops": [-9, -3, 3, 9].forEach((x, i) => {
-        const y = A.low + 1 - (i % 2) * 2, z = A.d + 1;
-        gA(b, U.sph, c, x * A.w / 14, y, z, 2.4 * k); gA(b, U.cone, c, x * A.w / 14, y + 2.6, z, 2.1 * k, 4, 2.1 * k);
-      }); break;
-      case "crown": {
-        const y = A.top + 1, r = 6.5 * k, gem = c === GOLD ? "#e0525b" : c;
-        gA(b, U.sph, "#c0303a", 0, y + 0.5, 0, r * 0.85, 3.2, r * 0.85);
-        gA(b, U.ring, GOLD, 0, y, 0, r, r, 14, Math.PI / 2, 0, 0);
-        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; gA(b, U.cone, GOLD, Math.sin(a) * r, y + 3.6, Math.cos(a) * r, 1.6, 5.5, 1.6); gA(b, U.sph, "#ffffff", Math.sin(a) * r, y + 6.6, Math.cos(a) * r, 0.9); }
-        for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.9; gA(b, U.oct, gem, Math.sin(a) * (r + 1), y, Math.cos(a) * (r + 1), 1.4, 1.6, 0.8, 0, a, 0); }
-        break;
-      }
-      case "wings": for (const sx of [-1, 1]) {
-        for (let f = 0; f < 3; f++) gA(b, U.sph, f === 2 ? it.col : it.gold ? GOLD : "#ffffff", sx * (A.w + 4 + f * 2.5), A.cy + 6 - f * 4, -A.d - 2, 1.6, 4 * k, (11 - f * 2.5) * k, -0.2, 0, sx * (1.25 - f * 0.25));
-      } break;
-      case "shades": {
-        for (const sx of [-1, 1]) { gA(b, U.box, INK, sx * 4.8 * es, A.eye, A.ez + 2.2, 7 * es, 4.6 * es, 1.4); gA(b, U.box, c, sx * 4.8 * es + 1.5 * es, A.eye + 1, A.ez + 3, 2.2 * es, 1 * es, 0.4, 0, 0, 0.5); }
-        gA(b, U.box, INK, 0, A.eye + 1.2 * es, A.ez + 2.2, 3, 1.2, 1);
-        break;
-      }
-      case "halo": gA(b, U.ring, it.gold ? GOLD : "#ffe066", 0, A.top + 7, 0, 7.5 * k, 7.5 * k, 10, Math.PI / 2, 0, 0); break;
-      case "icicles": [-10, -5, 0, 5, 10].forEach((x, i) => gA(b, U.cone, i === 2 ? c : "#cfefff", x * A.w / 14, A.low - 1 - (i % 2 ? 2 : 4) * k, A.d + 0.5, 1.8, (i % 2 ? 5 : 8) * k, 1.8, Math.PI, 0, 0)); break;
-      case "scarf": {
-        gA(b, U.ring, c, 0, A.neck, 0, A.nw + 1, A.d + 1.5, 15, Math.PI / 2, 0, 0);
-        gA(b, U.box, c, A.nw * 0.5, A.neck - 5, A.d + 2, 3.6, 9, 1.4, 0.2, 0, 0.25);
-        gA(b, U.box, "#ffffff", A.nw * 0.5 + 1, A.neck - 8.5, A.d + 2.8, 3.8, 1, 1.2, 0.2, 0, 0.25);
-        break;
-      }
-      case "goggles": {
-        gA(b, U.ring, c, 0, A.eye, 0, A.hw + 2, A.d + 1.2, 10, Math.PI / 2, 0, 0);
-        for (const sx of [-1, 1]) { gA(b, U.cyl, c, sx * 4.8 * es, A.eye, A.ez + 1.5, 4 * es * k, 2.6, 4 * es * k, Math.PI / 2, 0, 0); gA(b, U.sph, "#bfe6ff", sx * 4.8 * es, A.eye, A.ez + 2.8, 3.1 * es, 3.1 * es, 1); }
-        break;
-      }
-      case "sunrays": for (let i = 0; i < 12; i++) {
-        const a = i / 12 * Math.PI * 2, rr = Math.max(A.w, 14) + 2;
-        gA(b, U.cone, i % 2 ? "#ffd23f" : c, Math.cos(a) * rr, A.cy + Math.sin(a) * rr, -A.d - 1.5, 2.6, 10 * k, 1, 0, 0, a - Math.PI / 2);
-      } break;
-      case "bow": {
-        const x = A.hw * 0.7, y = A.top - 1;
-        for (const s of [-1, 1]) gA(b, U.sph, c, x + s * 4.5 * k, y, 1, 4.6 * k, 3.2 * k, 2, 0, 0, s * 0.35);
-        gA(b, U.sph, c, x, y, 1.8, 2, 2, 1.8);
-        break;
-      }
-      case "coins": for (let st = 0; st < (it.big ? 2 : 1); st++) for (let i = 0; i < 4 + st; i++) gA(b, U.cyl, GOLD, A.w + 6 - st * 6, -A.ph + 1 + i * 1.9, 8 + st * 5, 4.4, 1.6, 4.4, 0, 0, (i % 2) * 0.06); break;
-      case "flower": {
-        const x = A.hw * 0.5, y = A.top + 2;
-        for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; gA(b, U.sph, c, x + Math.cos(a) * 3.6 * k, y + Math.sin(a) * 3.6 * k, 1, 2.8 * k, 2.8 * k, 1.4); }
-        gA(b, U.sph, "#ffd23f", x, y, 1.8, 2.4 * k, 2.4 * k, 1.6);
-        break;
-      }
-      case "roots": for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.5; gA(b, U.cyl, i % 2 ? "#8b5a2b" : c, Math.sin(a) * 21, -A.ph + 1, Math.cos(a) * 21, 1.5, 13 * k, 1.5, Math.PI / 2, a, 0); } break;
-      case "leaves": for (const sx of [-1, 1]) {
-        gA(b, U.sph, "#4fb35a", sx * (A.w + 3), A.cy - 2, -1, 2, 5 * k, 10 * k, 0, 0, sx * 0.7);
-        gA(b, U.sph, it.gold ? GOLD : it.col, sx * (A.w + 2), A.cy + 5, -3, 1.6, 3.5 * k, 7 * k, 0, 0, sx * 0.4);
-      } break;
-      case "hat": {
-        const y = A.top - 1;
-        gA(b, U.cyl, INK, 0, y, 0, 9 * k, 1.5, 9 * k);
-        gA(b, U.cyl, "#ffffff", 0, y + 3.5, 0, 7 * k, 5.5, 7 * k);
-        gA(b, U.cyl, INK, 0, y + 1.8, 0, 7.2 * k, 1.8, 7.2 * k);
-        gA(b, U.oct, it.gold ? GOLD : c, 0, y + 3.5, 7 * k + 0.4, 1.8, 1.8, 0.8);
-        break;
-      }
-    }
-  }
-  const WATER3 = (type) => !!TYPES[type].water;
-  function towerGeo(type, UL, level) {
-    const key = `${type}|${UL ? UL.key : "0"}|${level || 1}`;
-    let g = M3.geo.get(key);
-    if (g) return g;
-    m3Init();
-    const U = M3.unit, b = GB(), water = WATER3(type);
-    const tier = UL ? UL.tier : 0, bandCol = !UL ? "#c9ced8" : tier >= 5 ? GOLD : UL.col;
-    let ph;
-    if (water) {
-      ph = 0;
-      gA(b, U.ring, bandCol, 0, 2, 0, 17, 17, 22 + tier * 2, Math.PI / 2, 0, 0);
-      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; gA(b, U.box, tier >= 5 ? UL.col : "#ffffff", Math.sin(a) * 17, 2, Math.cos(a) * 17, 4, 5.4 + tier * 0.4, 5.4 + tier * 0.4, 0, a, 0); }
-    } else {
-      ph = 4 + tier * 0.5;
-      gA(b, U.cyl, "#fbfbf6", 0, ph / 2, 0, 16.5, ph, 16.5);
-      gA(b, U.ring, bandCol, 0, ph - 0.6, 0, 16.5, 16.5, 8 + tier * 2.2, Math.PI / 2, 0, 0);
-      if (tier >= 3) { const n = tier >= 4 ? 12 : 8; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; gA(b, U.sph, tier >= 5 ? UL.col : "#ffffff", Math.sin(a) * 16.5, ph + 0.5, Math.cos(a) * 16.5, 1.4 + (tier - 3) * 0.3); } }
-    }
-    if (UL && UL.sec) {
-      const S = UL.sec, z = water ? 20.6 : 17, y = water ? 2.5 : ph * 0.5;
-      if (S.t >= 2 && !S.placed) {
-        for (const s of [-1, 1]) gA(b, U.box, S.col, s * 1.8, y - 4, z + 0.4, 2.4, 5, 0.8, 0, 0, s * 0.3);
-        gA(b, U.cyl, GOLD, 0, y + 0.5, z + 1, 4.4, 1.4, 4.4, Math.PI / 2, 0, 0);
-        gA(b, U.oct, S.col, 0, y + 0.5, z + 1.9, 1.8, 1.8, 0.6);
-      } else {
-        gA(b, U.cyl, S.col, 0, y, z, 3.8, 1.2, 3.8, Math.PI / 2, 0, 0);
-        if (S.i === 0) gA(b, U.oct, "#ffffff", 0, y, z + 0.8, 1.7, 1.7, 0.5);
-        else if (S.i === 1) gA(b, U.sph, "#ffffff", 0, y, z + 0.7, 1.4, 1.4, 0.5);
-        else { gA(b, U.box, "#ffffff", 0, y, z + 0.7, 3.6, 1, 0.5); gA(b, U.box, "#ffffff", 0, y, z + 0.7, 1, 3.6, 0.5); }
-      }
-    }
-    // body and accessories share one frame, leaning back a little so flat stickers show their face
-    const probe = GB(); const A0 = BODY3[type](probe);
-    const sc = 1.22 + tier * 0.035;
-    gPush(b, 0, ph, 0, A0.lean, 0, 0, sc);
-    const A = BODY3[type](b); A.ph = ph;
-    if (UL) for (const it of UL.items) acc3(b, it, A);
-    gPop(b);
-    g = gBuild(b);
-    g.userData = { A, ph, sc };
-    M3.geo.set(key, g);
+  // ---- the twelve stickers as little 3D buildings: a fixed base plus a turret that turns to aim ----
+  const MET = "#a4adbf", DRK = "#4a5070", WHT = "#f4f5f8", WOOD = "#b07a45", GLS = "#cdeeff", ORG = "#ff9a2e", RED = "#e0525b", YEL = "#ffd23f";
+  const U3 = () => M3.unit;
+  const bx = (b, c, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => gA(b, U3().box, c, x, y, z, sx, sy, sz, rx, ry, rz);
+  const sp = (b, c, x, y, z, sx, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => gA(b, U3().sph, c, x, y, z, sx, sy, sz, rx, ry, rz);
+  const cy = (b, c, x, y, z, r, h, rx = 0, ry = 0, rz = 0, r2) => gA(b, U3().cyl, c, x, y, z, r, h, r2 ?? r, rx, ry, rz);
+  const cn = (b, c, x, y, z, r, h, rx = 0, ry = 0, rz = 0) => gA(b, U3().cone, c, x, y, z, r, h, r, rx, ry, rz);
+  const oc = (b, c, x, y, z, s, sy = s, rx = 0, ry = 0, rz = 0) => gA(b, U3().oct, c, x, y, z, s, sy, s, rx, ry, rz);
+  const hx = (b, c, x, y, z, r, h, rx = 0, ry = 0, rz = 0) => gA(b, U3().hex, c, x, y, z, r, h, r, rx, ry, rz);
+  function torG(ratio, arc) {
+    const k = `tor|${ratio}|${arc || 0}`;
+    let g = M3.sg.get(k);
+    if (!g) { g = new G3.T.TorusGeometry(1, ratio, 6, arc ? 14 : 22, arc || Math.PI * 2); M3.sg.set(k, g); }
     return g;
   }
+  // torus of radius R and tube thickness t (flat on the ground with rx = PI/2)
+  const tor = (b, c, x, y, z, R, t, rx = 0, ry = 0, rz = 0, arc) => gA(b, torG(Math.max(0.04, Math.min(0.6, Math.round(t / R * 50) / 50)), arc), c, x, y, z, R, R, R, rx, ry, rz);
+  const domeG = () => M3.sg.get("dome") || (M3.sg.set("dome", new G3.T.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2)), M3.sg.get("dome"));
+  const dome = (b, c, x, y, z, r, sy = r, rx = 0) => gA(b, domeG(), c, x, y, z, r, sy, r, rx, 0, 0);
+  const prismG = () => M3.sg.get("prism") || (M3.sg.set("prism", new G3.T.CylinderGeometry(1, 1, 1, 3)), M3.sg.get("prism"));
+  const mstar = (b, c, x, y, z, s = 1, rx = 0, ry = 0, rz = 0) => gA(b, extr("mstar", starPts(6, 2.8), 2.2, 1), c, x, y, z, s, s, s, rx, ry, rz);
+  const fan = (b, c, x, y, z, n, r, rz0 = 0) => { for (let i = 0; i < n; i++) { const a = rz0 + i / n * Math.PI * 2; bx(b, c, x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, z, r, r * 0.32, 0.8, 0, 0, a); } sp(b, DRK, x, y, z + 0.6, r * 0.22); };
+  const rivets = (b, c, n, r, y, s = 1.1) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; sp(b, c, Math.sin(a) * r, y, Math.cos(a) * r, s); } };
+  const hazard = (b, r, y, h, n, c1, c2) => { const w = 2 * Math.PI * r / n * 1.02; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; bx(b, i % 2 ? c1 : c2, Math.sin(a) * r, y, Math.cos(a) * r, w, h, 1.2, 0, a, 0); } };
+  const crate = (b, c, x, y, z, s = 6) => { bx(b, c, x, y + s / 2, z, s, s, s); bx(b, "#8b5a2b", x, y + s / 2, z + s / 2 + 0.1, s * 1.02, s * 0.18, 0.4); bx(b, "#8b5a2b", x, y + s / 2, z + s / 2 + 0.1, s * 0.18, s * 1.02, 0.4); };
+  const flame = (b, x, y, z, s = 1, gold) => { sp(b, gold ? GOLD : ORG, x, y + 2 * s, z, 2.6 * s); cn(b, gold ? GOLD : ORG, x, y + 6 * s, z, 2.6 * s, 7 * s); cn(b, "#ffe98a", x, y + 4.5 * s, z + 1.2 * s, 1.4 * s, 4.5 * s); };
+  const cloud = (b, c, x, y, z, s = 1) => [[0, 0, 0, 5], [4.5, -1, 0.5, 3.6], [-4.5, -1, 0.5, 3.6], [1.5, 2.5, -1, 3.4], [-2.2, 2, -1.5, 3]].forEach(([dx, dy, dz, r]) => sp(b, c, x + dx * s, y + dy * s, z + dz * s, r * s));
+  const lamp = (W, top, c, x, y, z, r = 1.6, g = 9) => { sp(top ? W.T : W.B, c, x, y, z, r); W.glow.push([top, x, y, z, g, parseCol(c), 0.55]); };
+  const scope = (b, c, x, y, z, len, r) => { cy(b, c, x, y, z, r, len, Math.PI / 2); cy(b, DRK, x, y, z + len / 2 + 0.6, r * 1.15, 1.4, Math.PI / 2); sp(b, GLS, x, y, z + len / 2 + 1.2, r * 0.9, r * 0.9, 0.5); };
 
+  const bandG = (ro, ri) => extr(`band|${ro}|${ri}`, null, 5, 0.9, (sh) => { sh.absarc(0, 0, ro, 0, Math.PI, false); sh.absarc(0, 0, ri, Math.PI, 0, true); });
+  const arch = (b, x, y, z, R0, w, s = 1, ry = 0) => RAINBOW.slice(0, 6).forEach((cc, i) => gA(b, bandG(R0 - i * w, R0 - (i + 1) * w + 0.15), cc, x, y, z, s, s, s, 0, ry, 0));
+  const KIT3 = {
+    star: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WHT, 0, 7, 0, 15, 14); cy(B, "#e9ecf3", 0, 0.8, 0, 16.5, 1.6);
+        tor(B, col, 0, 12, 0, 15.2, 1.4, Math.PI / 2);
+        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; bx(B, WHT, Math.sin(a) * 13.5, 15.5, Math.cos(a) * 13.5, 4.6, 3.6, 3.4, 0, a, 0); }
+        bx(B, DRK, 0, 4, 14.6, 5, 7.5, 1.2); cy(B, DRK, 0, 7.8, 14.6, 2.5, 1.2, Math.PI / 2);
+        bx(B, "#7cc8ff", -8, 8, 12.4, 2.6, 3, 1, 0, -0.55, 0); bx(B, "#7cc8ff", 8, 8, 12.4, 2.6, 3, 1, 0, 0.55, 0);
+        const T = W.T;
+        cy(T, DRK, 0, 1, 0, 9, 2); for (const s of [-1, 1]) bx(T, MET, s * 9, 7, 0, 2.6, 12, 4);
+        cy(T, MET, 0, 12, 0, 1.4, 20, 0, 0, Math.PI / 2);
+        gA(T, extr("star", starPts(14, 6.6), 5, 2.4), YEL, 0, 13, 0, 0.85, 0.85, 0.85, -0.2, 0, 0);
+        face3(T, 13.2, 4.8, 0.62);
+        return 14;
+      },
+      mods: [
+        (W, t, c, g) => { // Sharp Points: spiked tips, springs, comet tail, supernova
+          const T = W.T;
+          for (let i = 0; i < 5; i++) { const a = Math.PI / 2 + i * Math.PI * 2 / 5; cn(T, t >= 2 ? (g ? GOLD : MET) : c, Math.cos(a) * 15.5, 13 + Math.sin(a) * 15.5, -0.8, t >= 2 ? 2.2 : 1.6, t >= 2 ? 6 : 4, -0.2, 0, a - Math.PI / 2); }
+          if (t >= 2) rivets(W.B, MET, 10, 15.2, 10);
+          if (t >= 3) { for (let i = 0; i < 3; i++) tor(W.B, c, 0, 15 + i * 0.01, 0, 10 - i * 3, 0.8, Math.PI / 2); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) tor(T, c, s * 9, 14.5 + k * 1.6, -3.6, 1.8, 0.5, Math.PI / 2); }
+          if (t >= 4) { for (let k = 0; k < 3; k++) cn(T, k === 1 ? ORG : c, (k - 1) * 5, 13 + (k === 1 ? 0 : -2), -11 - (k === 1 ? 3 : 0), 3.2, 14, -Math.PI / 2 - 0.2, 0, 0); W.glow.push([1, 0, 13, -10, 26, [1, 0.6, 0.2], 0.5]); }
+          if (t >= 5) { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3; cn(T, GOLD, Math.cos(a) * 20, 13 + Math.sin(a) * 20, -3, 1.6, 7, -0.2, 0, a - Math.PI / 2); } tor(T, GOLD, 0, 13, -2.5, 19, 1, -0.2); W.glow.push([1, 0, 13, 0, 70, [1, 0.85, 0.35], 0.5]); }
+        },
+        (W, t, c, g) => { // Fast Hands: ammo racks, twin arms, barrels, constellation arch
+          for (let s = 0; s < Math.min(2, t); s++) { const x = s ? -13 : 13; bx(W.B, c, x, 9, 4, 6, 5, 9, 0, 0, 0); for (let k = 0; k < 3; k++) mstar(W.B, YEL, x, 13.5, 1 + k * 3, 0.55, 0, Math.PI / 2, 0); }
+          if (t >= 3) for (const s of [-1, 1]) { bx(W.T, c, s * 13, 9, 0, 3, 3, 3); mstar(W.T, YEL, s * 15, 13, 0, 0.9, -0.2); }
+          if (t >= 4) { for (const s of [-1, 0, 1]) cy(W.T, g ? GOLD : MET, s * 4, 4, 6, 1.6, 10, Math.PI / 2); bx(W.T, c, 0, 4, 1, 14, 4, 4); }
+          if (t >= 5) { tor(W.T, GOLD, 0, 13, -4, 22, 1.2, 0, 0, 0, Math.PI); for (let i = 0; i < 5; i++) { const a = 0.2 + i / 4 * (Math.PI - 0.4); mstar(W.T, i % 2 ? WHT : YEL, Math.cos(a) * 22, 13 + Math.sin(a) * 22, -4, 0.8); W.glow.push([1, Math.cos(a) * 22, 13 + Math.sin(a) * 22, -4, 14, [0.5, 0.7, 1], 0.6]); } }
+        },
+        (W, t, c, g) => { // Far Sight: telescope, radar, sniper barrel, observatory mast
+          scope(W.T, c, 11, 19, 1, 9 + t, 1.8 + t * 0.2);
+          if (t >= 2) { for (const s of [-1, 1]) cy(W.B, DRK, s * 4, 18, -10, 0.5, 8, 0, 0, s * 0.3); sp(W.B, c, 0, 22, -10, 1.6); }
+          if (t >= 3) { gA(W.T, domeG(), c, 0, 18, -8, 7, 2.5, 7, -Math.PI / 2 + 0.3); cy(W.T, DRK, 0, 18, -6, 0.7, 4, Math.PI / 2 - 0.3); }
+          if (t >= 4) { cy(W.T, g ? GOLD : DRK, 0, 5, 14, 1.8, 26, Math.PI / 2); cy(W.T, DRK, 0, 5, 27, 2.6, 3, Math.PI / 2); scope(W.T, c, 0, 8.5, 10, 8, 1.4); }
+          if (t >= 5) { cy(W.B, GOLD, -12, 30, -9, 1.2, 30); gA(W.B, extr("nstar", starPts(8, 3), 2.5, 1.2), GOLD, -12, 48, -9, 1); W.glow.push([0, -12, 48, -9, 40, [1, 0.9, 0.5], 0.7]); }
+        },
+      ],
+    },
+    rainbow: {
+      base(W, col) {
+        const B = W.B;
+        bx(B, "#e9ecf3", 0, 1, 0, 40, 2, 16);
+        arch(B, 0, 2, -1, 21, 2.3);
+        cloud(B, WHT, -16.5, 4, 0, 1.2); cloud(B, WHT, 16.5, 4, 0, 1.2);
+        const T = W.T;
+        cy(T, DRK, 0, 1, 4, 6, 2);
+        cy(T, MET, 0, 7, 4, 6.5, 9, 0, 0, 0, 5.2); tor(T, DRK, 0, 11.5, 4, 6.5, 0.8, Math.PI / 2);
+        sp(T, col, 0, 11.2, 4, 5.8, 1.2, 5.8);
+        cy(T, MET, 0, 12, -2, 0.6, 12, -0.9);
+        face3(T, 7, 10.4, 0.55, { cheek: false });
+        return 0;
+      },
+      mods: [
+        (W, t, c, g) => { // Big Splash: drips, puddle, water tank, tsunami
+          for (let i = 0; i < 2 + t; i++) { const a = 0.4 + i / (2 + t) * (Math.PI - 0.8); sp(W.B, c, Math.cos(a) * 18, 2 + Math.sin(a) * 18 - 1.5, 1.3, 1.3, 2, 1.3); }
+          if (t >= 2) for (const s of [-1, 1]) sp(W.B, c, s * 12, 2.2, 9, 5, 0.6, 3.5);
+          if (t >= 3) { cy(W.T, c, 0, 20, 4, 4.5, 7); tor(W.T, g ? GOLD : MET, 0, 23.5, 4, 4.5, 0.7, Math.PI / 2); cy(W.T, MET, 4, 15, 4, 0.8, 8, 0, 0, 0.6); }
+          if (t >= 4) for (const s of [-1, 1]) { cy(W.B, c, s * 9, 7, -9, 3, 12); dome(W.B, c, s * 9, 13, -9, 3); }
+          if (t >= 5) { tor(W.B, GOLD, 0, 6, -10, 15, 4, 0, 0, Math.PI * 0.15, Math.PI * 0.7); tor(W.B, "#4aa8ff", 0, 6, -11, 11, 3, 0, 0, Math.PI * 0.15, Math.PI * 0.7); W.glow.push([0, 0, 14, -10, 50, [0.4, 0.7, 1], 0.4]); }
+        },
+        (W, t, c, g) => { // Quick Brush: brushes, double/triple rainbow, paint cannon
+          for (let i = 0; i < Math.min(2, t); i++) { cy(W.T, WOOD, i ? -3 : 3, 15, 4, 0.7, 10, 0, 0, i ? 0.3 : -0.3); cn(W.T, c, i ? -4.5 : 4.5, 21, 4, 1.4, 4, Math.PI, 0, i ? 0.3 : -0.3); }
+          if (t >= 3) arch(W.B, 0, 2, -1, 21, 2.3, 0.7, Math.PI / 2);
+          if (t >= 4) arch(W.B, 0, 2, -9, 21, 2.3, 0.85, 0.5);
+          if (t >= 5) { cy(W.T, GOLD, 0, 8, 12, 4, 16, Math.PI / 2); RAINBOW.slice(0, 5).forEach((cc, i) => tor(W.T, cc, 0, 8, 6 + i * 3, 4.4, 0.8)); W.glow.push([1, 0, 8, 21, 24, [1, 0.6, 0.9], 0.6]); }
+        },
+        (W, t, c, g) => { // Colour Magic: goo, catapult arm, prism, spectrum ring
+          for (let i = 0; i < t + 1; i++) sp(W.B, c, -17 + (i % 3) * 3, 9 + (i >> 1) * 1.5, 3, 2 - i * 0.1, 1.4, 2);
+          if (t >= 2) for (let i = 0; i < 3; i++) sp(W.B, c, 15 + (i - 1) * 3, 9, 4, 1.8, 1.2, 1.8);
+          if (t >= 3) { bx(W.T, WOOD, 0, 15, -3, 2, 2, 16, -0.6); sp(W.T, c, 0, 20.5, -9.5, 2.8, 1.8, 2.8); }
+          if (t >= 4) { gA(W.B, prismG(), "#e6f5ff", 0, 27, -3, 4.5, 9, 4.5, 0, 0, 0); W.glow.push([0, 0, 27, -3, 26, [0.8, 0.7, 1], 0.5]); }
+          if (t >= 5) { tor(W.B, GOLD, 0, 27, -3, 9, 0.8, Math.PI / 2); RAINBOW.forEach((cc, i) => { const a = i / 6 * Math.PI * 2; oc(W.B, cc, Math.sin(a) * 9, 27, -3 + Math.cos(a) * 9, 1.6, 2.4); }); }
+        },
+      ],
+    },
+    snow: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#e9f6ff", 0, 0.8, 0, 17, 1.6); dome(B, "#f4fbff", 0, 1.5, 0, 15, 12);
+        for (let k = 1; k < 3; k++) tor(B, "#cfe6f5", 0, 1.5 + k * 4.2, 0, 15 * Math.cos(Math.asin(k * 4.2 / 12)), 0.4, Math.PI / 2);
+        cy(B, "#f4fbff", 0, 4.5, 13, 5, 9, Math.PI / 2); cy(B, "#2d3a5c", 0, 4.5, 17.6, 3.5, 0.4, Math.PI / 2);
+        tor(B, col, 0, 1.8, 0, 16.4, 1, Math.PI / 2);
+        const T = W.T;
+        cy(T, MET, 0, 2, 0, 3, 4);
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; bx(T, "#8fd0ff", Math.cos(a) * 6, 12 + Math.sin(a) * 6, 0, 12, 2.6, 2.4, 0, 0, a); for (const s of [-1, 1]) bx(T, "#bfe6ff", Math.cos(a) * 9 + Math.cos(a + s * 0.9) * 2, 12 + Math.sin(a) * 9 + Math.sin(a + s * 0.9) * 2, 0, 4.5, 1.6, 2, 0, 0, a + s * 0.9); }
+        hx(T, "#e6f7ff", 0, 12, 0, 5.5, 4.4, Math.PI / 2, 0, Math.PI / 2);
+        face3(T, 12.3, 2.5, 0.5, { cheek: false });
+        return 12;
+      },
+      mods: [
+        (W, t, c, g) => { // Deep Cold: icicles, freezer, permafrost spikes, absolute zero spire
+          for (let i = 0; i < 4 + t * 2; i++) { const a = i / (4 + t * 2) * Math.PI * 2; cn(W.B, "#cfefff", Math.sin(a) * 15.5, -0.5, Math.cos(a) * 15.5, 1.3, 4 + (i % 2) * 2, Math.PI); }
+          if (t >= 2) for (let i = 0; i < 3; i++) oc(W.B, c, -8 + i * 3, 12 + (i % 2) * 2, 3, 1.8, 3.5);
+          if (t >= 3) { bx(W.B, c, 13, 6, -7, 8, 10, 8); bx(W.B, WHT, 13, 6, -2.9, 6, 1.2, 0.4); bx(W.B, WHT, 13, 8.5, -2.9, 6, 1.2, 0.4); }
+          if (t >= 4) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; cn(W.B, "#bfe6ff", Math.sin(a) * 19, 3, Math.cos(a) * 19, 2, 8, 0.35 * Math.cos(a), 0, -0.35 * Math.sin(a)); }
+          if (t >= 5) { for (const [x, z, h] of [[-10, -8, 30], [-6, -11, 22], [-13, -4, 18]]) { hx(W.B, "#bfe6ff", x, h / 2, z, 2.6, h); cn(W.B, GOLD, x, h + 2.5, z, 2.6, 5); } W.glow.push([0, -10, 30, -8, 40, [0.6, 0.9, 1], 0.6]); }
+        },
+        (W, t, c, g) => { // Ice Shards: shards, launcher tubes, hail cloud, comet dish
+          oc(W.B, c, 0, 14 + t, -3, 2 + t * 0.4, 4 + t * 0.5);
+          if (t >= 2) for (const s of [-1, 1]) { cy(W.T, MET, s * 6.5, 5, 3, 1.4, 8, Math.PI / 2); oc(W.T, "#bfe6ff", s * 6.5, 5, 8, 1.4, 2.4, Math.PI / 2); }
+          if (t >= 3) for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; oc(W.T, c, Math.cos(a) * 3, 12 + Math.sin(a) * 3, 3.5, 1.2, 2.6, 0, 0, a); }
+          if (t >= 4) { cloud(W.B, "#dfe7ef", 0, 34, -4, 1.3); for (let i = 0; i < 4; i++) oc(W.B, WHT, -6 + i * 4, 26 - (i % 2) * 3, -3, 1); }
+          if (t >= 5) { gA(W.T, domeG(), GOLD, 0, 12, -6, 10, 3, 10, -Math.PI / 2); oc(W.T, "#bfe6ff", 0, 12, 8, 3, 5, Math.PI / 2); W.glow.push([1, 0, 12, 8, 30, [0.6, 0.9, 1], 0.7]); }
+        },
+        (W, t, c, g) => { // Wide Chill: fans, snowmen, winter wonderland
+          fan(W.B, c, 13, 9, 6, 4, 4 + t);
+          cy(W.B, MET, 13, 4.5, 5, 0.8, 9);
+          if (t >= 3) { fan(W.B, c, -13, 9, 6, 4, 6); cy(W.B, MET, -13, 4.5, 5, 0.8, 9); }
+          const man = (x, z, s) => { sp(W.B, WHT, x, 3 * s, z, 3.4 * s); sp(W.B, WHT, x, 8 * s, z, 2.5 * s); sp(W.B, WHT, x, 11.8 * s, z, 1.8 * s); cn(W.B, ORG, x, 11.8 * s, z + 2.3 * s, 0.5 * s, 2 * s, Math.PI / 2); tor(W.B, c, x, 9.8 * s, z, 2 * s, 0.7 * s, Math.PI / 2); cy(W.B, DRK, x, 14 * s, z, 1.6 * s, 2.4 * s); };
+          if (t >= 4) man(-16, 10, 0.9);
+          if (t >= 5) { man(16, -10, 1.1); for (const [x, z] of [[-15, -10], [11, 13]]) { cn(W.B, "#2f9e5a", x, 8, z, 5, 10); cn(W.B, "#2f9e5a", x, 13, z, 3.8, 8); cn(W.B, WHT, x, 16, z, 2, 3); oc(W.B, GOLD, x, 19, z, 1.4); } }
+        },
+      ],
+    },
+    rocket: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#c9ced8", 0, 5, 0, 16, 10); cy(B, "#e9ecf3", 0, 0.6, 0, 17.5, 1.2);
+        hazard(B, 16.2, 8, 3, 18, YEL, "#2d3242");
+        tor(B, DRK, 0, 10, 0, 13, 1.6, Math.PI / 2); cy(B, "#2d3242", 0, 10.2, 0, 11.5, 0.4);
+        for (const s of [-1, 1]) { bx(B, MET, s * 13, 14, -9, 1.4, 18, 1.4); bx(B, MET, s * 9, 14, -12, 1.4, 18, 1.4); for (let k = 0; k < 3; k++) bx(B, MET, s * 11, 8 + k * 6, -10.5, 5, 0.8, 0.8, 0, s * 0.6, 0); }
+        lamp(W, 0, RED, 13, 23.5, -9, 1.3, 8);
+        const T = W.T;
+        cy(T, DRK, 0, 1, 0, 6, 2); bx(T, MET, 0, 5, 0, 3, 6, 3);
+        bx(T, MET, 0, 8, 0, 4, 1.2, 22, -0.45);
+        cy(T, WHT, 0, 12.5, 0, 4, 18, Math.PI / 2 - 0.45); cn(T, col, 0, 12.5 + Math.sin(0.45) * 11, Math.cos(0.45) * 11, 4, 6, Math.PI / 2 - 0.45);
+        for (const a of [0, 2.1, 4.2]) bx(T, col, Math.sin(a) * 4.2, 12.5 - Math.sin(0.45) * 8 + Math.cos(a) * 3.8, -Math.cos(0.45) * 8, 0.9, 4, 4, -0.45, 0, -a);
+        sp(T, "#7cc8ff", 0, 12.5 + Math.sin(0.45) * 3 + 3.6, Math.cos(0.45) * 3, 1.6, 1.6, 0.8, -0.45);
+        return 10;
+      },
+      mods: [
+        (W, t, c, g) => { // Bigger Boom: fuel tanks, warheads, cluster pods, moon rocket
+          for (let i = 0; i < Math.min(2, t); i++) { const x = i ? -14 : 14; cy(W.B, c, x, 6, 9, 3.4, 12); dome(W.B, c, x, 12, 9, 3.4); tor(W.B, WHT, x, 8, 9, 3.5, 0.6, Math.PI / 2); }
+          if (t >= 2) cn(W.T, c, 0, 12.5 + Math.sin(0.45) * 12, Math.cos(0.45) * 12, 5, 8, Math.PI / 2 - 0.45);
+          if (t >= 3) for (const s of [-1, 1]) { cy(W.T, c, s * 5.5, 10, 2, 2, 9, Math.PI / 2 - 0.45); cn(W.T, WHT, s * 5.5, 10 + Math.sin(0.45) * 6, 2 + Math.cos(0.45) * 6, 2, 3, Math.PI / 2 - 0.45); }
+          if (t >= 4) for (const s of [-1, 1]) { cy(W.T, c, s * 8, 6, -1, 2.4, 10, Math.PI / 2 - 0.45); sp(W.T, YEL, s * 8, 6 + Math.sin(0.45) * 5.5, -1 + Math.cos(0.45) * 5.5, 1.6); }
+          if (t >= 5) { cy(W.B, GOLD, -9, 22, -10, 4.4, 26); cn(W.B, GOLD, -9, 39, -10, 4.4, 8); for (const s of [-1, 1]) { cy(W.B, WHT, -9 + s * 5, 14, -10, 2, 14); cn(W.B, RED, -9 + s * 5, 23, -10, 2, 4); } W.glow.push([0, -9, 8, -10, 36, [1, 0.6, 0.2], 0.6]); }
+        },
+        (W, t, c, g) => { // Rapid Launch: crates, twin rails, missile pods, swarm
+          for (let i = 0; i < Math.min(2, t); i++) crate(W.B, c, i ? -12 : 12, 0, 11, 6);
+          if (t >= 3) for (const s of [-1, 1]) { cy(W.T, WHT, s * 5.5, 10, 0, 2.2, 13, Math.PI / 2 - 0.45); cn(W.T, c, s * 5.5, 10 + Math.sin(0.45) * 8, Math.cos(0.45) * 8, 2.2, 3.5, Math.PI / 2 - 0.45); }
+          if (t >= 4) for (const s of [-1, 1]) { bx(W.T, c, s * 9, 8, 0, 6, 6, 10, -0.45); for (let k = 0; k < 4; k++) sp(W.T, DRK, s * 9 + (k % 2 - 0.5) * 2.8, 8 + ((k >> 1) - 0.5) * 2.8 + Math.sin(0.45) * 5, Math.cos(0.45) * 5, 1.1); }
+          if (t >= 5) { bx(W.T, GOLD, 0, 18, -3, 8, 6, 10, -0.45); for (let k = 0; k < 6; k++) sp(W.T, RED, (k % 3 - 1) * 2.5, 18 + ((k / 3 | 0) - 0.5) * 2.6 + 2.3, 1.6, 1); gA(W.B, domeG(), GOLD, 12, 26, -10, 5, 1.8, 5, -Math.PI / 2); }
+        },
+        (W, t, c, g) => { // Smart Rockets: antenna, radar, stun tip, napalm, orbital uplink
+          cy(W.B, DRK, -13, 26, -10, 0.5, 8); sp(W.B, c, -13, 30, -10, 1.3);
+          if (t >= 2) { cy(W.B, MET, 13, 26, -9, 0.6, 5); gA(W.B, domeG(), c, 13, 29, -9, 5, 1.8, 5, -Math.PI / 2 + 0.4); }
+          if (t >= 3) { for (let k = 0; k < 3; k++) tor(W.T, "#7cc8ff", 0, 12.5 + Math.sin(0.45) * (7 + k * 1.6), Math.cos(0.45) * (7 + k * 1.6), 3.6 - k * 0.6, 0.4, Math.PI / 2 - 0.45 + Math.PI / 2); W.glow.push([1, 0, 18, 12, 18, [0.5, 0.75, 1], 0.6]); }
+          if (t >= 4) { cy(W.B, c, 13, 5, 10, 3.6, 10); for (let k = 0; k < 2; k++) tor(W.B, DRK, 13, 2 + k * 6, 10, 3.7, 0.5, Math.PI / 2); flame(W.B, 13, 10, 10, 0.7); }
+          if (t >= 5) { cy(W.B, MET, -12, 18, -8, 1.2, 20); gA(W.B, domeG(), GOLD, -12, 30, -8, 9, 3, 9, -Math.PI / 2 + 0.5); bx(W.B, GOLD, -12, 48, -8, 6, 3, 3); for (const s of [-1, 1]) bx(W.B, "#4aa8ff", -12 + s * 7, 48, -8, 7, 0.5, 4); W.glow.push([0, -12, 48, -8, 22, [1, 0.4, 0.4], 0.7]); }
+        },
+      ],
+    },
+    zap: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, DRK, 0, 3, 0, 15, 6); cy(B, "#e9ecf3", 0, 0.6, 0, 16.5, 1.2);
+        rivets(B, YEL, 12, 15.1, 4, 0.9);
+        for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; bx(B, MET, Math.sin(a) * 12, 9, Math.cos(a) * 12, 2.5, 6, 2.5, 0, a, 0); }
+        const T = W.T;
+        cy(T, MET, 0, 8, 0, 3.4, 16, 0, 0, 0, 5);
+        for (let k = 0; k < 5; k++) tor(T, "#d98a3c", 0, 3 + k * 2.6, 0, 4.4, 0.9, Math.PI / 2);
+        tor(T, MET, 0, 18, 0, 7, 2.2, Math.PI / 2);
+        sp(T, YEL, 0, 22, 0, 4.4); face3(T, 22.5, 4, 0.45, { cheek: false });
+        W.glow.push([1, 0, 22, 0, 26, [1, 0.9, 0.4], 0.6]);
+        return 6;
+      },
+      mods: [
+        (W, t, c, g) => { // Long Chains: more rings, rods, storm cloud
+          for (let k = 0; k < t; k++) tor(W.T, c, 0, 18 + 2.4 * (k + 1), 0, 6 - k, 1, Math.PI / 2);
+          if (t >= 3) { cloud(W.B, "#7d8597", 0, 40, -4, 1.2); for (let i = 0; i < 2; i++) gA(W.B, extr("bolt", [[-5, 22], [10, 22], [3, 6], [12, 6], [-8, -22], [-1, -3], [-10, -3]], 4, 1), YEL, -5 + i * 10, 30, -4, 0.22); }
+          if (t >= 4) for (const s of [-1, 1]) { cy(W.B, MET, s * 14, 14, -6, 0.8, 18); cn(W.B, c, s * 14, 24.5, -6, 1.2, 3); }
+          if (t >= 5) { cloud(W.B, "#4a5070", 0, 44, -4, 1.7); for (let i = 0; i < 3; i++) gA(W.B, extr("bolt", [[-5, 22], [10, 22], [3, 6], [12, 6], [-8, -22], [-1, -3], [-10, -3]], 4, 1), GOLD, -9 + i * 9, 31, -2, 0.28); W.glow.push([0, 0, 40, -4, 50, [0.7, 0.7, 1], 0.5]); }
+        },
+        (W, t, c, g) => { // High Voltage: batteries, capacitors, big orb, ball lightning
+          for (let i = 0; i < Math.min(2, t); i++) { const x = i ? -13 : 13; cy(W.B, c, x, 9, 6, 3, 10); cy(W.B, MET, x, 14.6, 6, 1.2, 1.2); bx(W.B, YEL, x, 9, 9.1, 1, 4, 0.4); }
+          if (t >= 3) for (let i = 0; i < 3; i++) { const a = -0.8 + i * 0.8; cy(W.B, c, Math.sin(a) * 12, 11, -Math.cos(a) * 12, 2, 10); sp(W.B, YEL, Math.sin(a) * 12, 16.5, -Math.cos(a) * 12, 1.6); }
+          if (t >= 4) { sp(W.T, c, 0, 22, 0, 6); W.glow.push([1, 0, 22, 0, 34, parseCol(c), 0.6]); }
+          if (t >= 5) { sp(W.T, "#e6d8ff", 0, 32, 0, 5); for (let k = 0; k < 3; k++) tor(W.T, GOLD, 0, 32, 0, 8, 0.6, k, k * 1.1, 0); W.glow.push([1, 0, 32, 0, 50, [0.8, 0.6, 1], 0.8]); }
+        },
+        (W, t, c, g) => { // Quick Spark: prongs, antenna, static cage, giant coil
+          for (const s of [-1, 1]) { cy(W.T, MET, s * 4, 21, 0, 0.6, 6 + t, 0, 0, s * 0.5); sp(W.T, c, s * (6.5 + t * 0.5), 24 + t * 0.4, 0, 1.2); }
+          if (t >= 3) { cy(W.B, MET, 12, 16, -8, 0.6, 24); for (let k = 0; k < 4; k++) bx(W.B, MET, 12, 8 + k * 5, -8, 5 - k, 0.5, 0.5, 0, 0.7, 0); sp(W.B, c, 12, 28.5, -8, 1.6); }
+          if (t >= 4) for (let k = 0; k < 3; k++) tor(W.B, c, 0, 12, 0, 18, 0.4, Math.PI / 2 + (k - 1) * 0.6, k * 1.05, 0);
+          if (t >= 5) { cy(W.B, MET, -12, 16, -8, 3, 30, 0, 0, 0, 2); for (let k = 0; k < 8; k++) tor(W.B, GOLD, -12, 4 + k * 3.5, -8, 3.6, 0.7, Math.PI / 2); tor(W.B, MET, -12, 33, -8, 5, 2, Math.PI / 2); W.glow.push([0, -12, 33, -8, 34, [0.6, 0.8, 1], 0.7]); }
+        },
+      ],
+    },
+    sun: {
+      base(W, col) {
+        const B = W.B;
+        hx(B, "#d8cbb0", 0, 4, 0, 15, 8); hx(B, "#c4b594", 0, 8.5, 0, 12, 1.5);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; bx(B, "#b9a682", Math.sin(a) * 13.6, 4, Math.cos(a) * 13.6, 1, 8, 1.4, 0, a, 0); }
+        for (const s of [-1, 1]) { tor(B, "#8f98a8", s * 7, 5, 13.4, 3, 1, 0, 0, 0); sp(B, DRK, s * 7, 5, 13.6, 1); }
+        const T = W.T;
+        cy(T, DRK, 0, 1, 0, 6, 2); for (const s of [-1, 1]) bx(T, "#8b5a2b", s * 13, 10, 0, 2.4, 18, 3);
+        cy(T, MET, 0, 19, 0, 1.2, 28, 0, 0, Math.PI / 2);
+        tor(T, "#3d4560", 0, 19, 0, 11, 2.4, -0.35); cy(T, GLS, 0, 19, 0, 10, 1.6, Math.PI / 2 - 0.35);
+        sp(T, WHT, -4, 23, 1, 2.2, 1.2, 0.4, -0.35);
+        face3(T, 18.5, 1.6, 0.6, { cheek: false });
+        W.glow.push([1, 0, 19, 2, 22, [1, 0.85, 0.5], 0.45]);
+        return 9;
+      },
+      mods: [
+        (W, t, c, g) => { // Hotter: hot rim, vents, mirrors, furnace, solar sun
+          tor(W.T, c, 0, 19, 0, 12.6, 0.8 + t * 0.2, -0.35);
+          if (t >= 2) for (const s of [-1, 1]) { cy(W.B, DRK, s * 8, 11, -6, 1.6, 5); flame(W.B, s * 8, 13, -6, 0.5); }
+          if (t >= 3) for (const s of [-1, 1]) bx(W.B, "#dff3ff", s * 15, 12, -4, 0.8, 9, 7, 0, s * 0.5, s * 0.2);
+          if (t >= 4) { bx(W.B, DRK, 0, 12, -10, 9, 7, 6); bx(W.B, ORG, 0, 11, -6.9, 5, 3, 0.4); W.glow.push([0, 0, 11, -6, 16, [1, 0.5, 0.2], 0.7]); }
+          if (t >= 5) { sp(W.B, GOLD, 0, 44, -6, 6); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; cn(W.B, i % 2 ? ORG : GOLD, Math.cos(a) * 9, 44 + Math.sin(a) * 9, -6, 1.6, 5, 0, 0, a - Math.PI / 2); } W.glow.push([0, 0, 44, -6, 60, [1, 0.75, 0.3], 0.7]); }
+        },
+        (W, t, c, g) => { // More Lenses: side lenses up to a lens ring
+          const lens = (x, y, z, r, cc) => { tor(W.T, cc, x, y, z, r, 1.2, -0.35); cy(W.T, GLS, x, y, z, r * 0.9, 0.9, Math.PI / 2 - 0.35); };
+          lens(13, 28, 0, 3 + t * 0.6, c);
+          if (t >= 2) cy(W.T, MET, 11, 24, 0, 0.6, 7, 0, 0, 0.5);
+          if (t >= 3) { lens(-13, 28, 0, 5, c); cy(W.T, MET, -11, 24, 0, 0.6, 7, 0, 0, -0.5); }
+          if (t >= 4) { lens(0, 35, -2, 5, c); cy(W.T, MET, 0, 31, -1, 0.6, 5); }
+          if (t >= 5) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; tor(W.B, GOLD, Math.sin(a) * 16, 14, Math.cos(a) * 16, 2.4, 0.8, 0, a, 0); cy(W.B, GLS, Math.sin(a) * 16, 14, Math.cos(a) * 16, 2.2, 0.5, Math.PI / 2, a, 0); cy(W.B, MET, Math.sin(a) * 16, 10.5, Math.cos(a) * 16, 0.5, 5); }
+        },
+        (W, t, c, g) => { // Burn: coals, wildfire, torches, sunburst crown
+          for (let i = 0; i < 3 + t * 2; i++) { const a = i * 2.3; sp(W.B, i % 3 ? "#3d3f46" : c, Math.sin(a) * 15, 1.2, Math.cos(a) * 15 + 2, 1.6, 1, 1.6); }
+          if (t >= 2) W.glow.push([0, 0, 2, 8, 30, [1, 0.4, 0.1], 0.35]);
+          if (t >= 3) for (const s of [-1, 1]) flame(W.B, s * 10, 9, 8, 0.7);
+          if (t >= 4) for (const s of [-1, 1]) { cy(W.B, WOOD, s * 17, 7, 5, 0.9, 14); flame(W.B, s * 17, 13, 5, 0.6); }
+          if (t >= 5) { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; flame(W.T, Math.cos(a) * 14, 19 + Math.sin(a) * 14, -1.5, 0.45, true); } W.glow.push([1, 0, 19, 0, 50, [1, 0.6, 0.2], 0.5]); }
+        },
+      ],
+    },
+    heart: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#f7d9e6", 0, 3, 0, 16, 6); tor(B, "#f7d9e6", 0, 6, 0, 15, 1.6, Math.PI / 2);
+        cy(B, "#ff9ec4", 0, 5.6, 0, 13.5, 0.6);
+        cy(B, "#f7d9e6", 0, 9, 0, 3, 7);
+        const T = W.T;
+        gA(T, extr("heart3", null, 6, 2.4, (s) => { s.moveTo(0, -13); s.bezierCurveTo(-5, -8, -15, -2, -14, 5); s.bezierCurveTo(-12, 12, -3, 13, 0, 7); s.bezierCurveTo(3, 13, 12, 12, 14, 5); s.bezierCurveTo(15, -2, 5, -8, 0, -13); }), "#ff6fa0", 0, 12, 0, 1);
+        face3(T, 13, 5.5, 0.7);
+        W.glow.push([1, 0, 12, 0, 30, [1, 0.5, 0.7], 0.3]);
+        return 10;
+      },
+      mods: [
+        (W, t, c, g) => { // Love Boost: floating hearts, arrow, candy, wings, true love
+          for (let i = 0; i < t + 1; i++) { const a = i / (t + 1) * Math.PI * 2; gA(W.B, extr("mheart", null, 1.6, 0.6, (s) => { s.moveTo(0, -3); s.bezierCurveTo(-1, -2, -3.5, -0.5, -3, 1.2); s.bezierCurveTo(-2.6, 3, -0.6, 3, 0, 1.6); s.bezierCurveTo(0.6, 3, 2.6, 3, 3, 1.2); s.bezierCurveTo(3.5, -0.5, 1, -2, 0, -3); }), c, Math.sin(a) * 14, 9 + (i % 2) * 3, Math.cos(a) * 14, 1.1, 1.1, 1.1, 0, a, 0); }
+          if (t >= 2) { cy(W.T, WOOD, 0, 13, 0, 0.7, 34, 0, 0, Math.PI / 2 - 0.3); cn(W.T, MET, 16, 17.8, 0, 1.6, 4, 0, 0, -Math.PI / 2 - 0.3); for (const s of [-1, 1]) bx(W.T, c, -16, 8.2 + s * 1.2, 0, 3, 1.2, 0.3, 0, 0, -0.3 + s * 0.4); }
+          if (t >= 3) for (const s of [-1, 1]) tor(W.B, s > 0 ? c : WHT, 0, 12 + s * 2, 0, 4, 0.8, Math.PI / 2);
+          if (t >= 4) for (const s of [-1, 1]) for (let f = 0; f < 3; f++) sp(W.T, f === 2 ? c : g ? GOLD : WHT, s * (16 + f * 2.5), 16 - f * 3.5, -3, 1.4, 3.6, 8 - f * 2, -0.2, 0, s * (1.2 - f * 0.25));
+          if (t >= 5) { tor(W.T, GOLD, 0, 30, 0, 6, 0.9, Math.PI / 2); W.glow.push([1, 0, 30, 0, 26, [1, 0.9, 0.5], 0.7]); }
+        },
+        (W, t, c, g) => { // Big Heart: speakers, shield, heart of gold
+          gA(W.T, extr("heart3b", null, 3, 1.2, (s) => { s.moveTo(0, -6); s.bezierCurveTo(-2.5, -4, -7, -1, -6.5, 2.5); s.bezierCurveTo(-5.5, 6, -1.5, 6, 0, 3.4); s.bezierCurveTo(1.5, 6, 5.5, 6, 6.5, 2.5); s.bezierCurveTo(7, -1, 2.5, -4, 0, -6); }), t >= 5 ? GOLD : c, 0, 12, -5, 1 + t * 0.3);
+          if (t >= 3) for (const s of [-1, 1]) { cn(W.B, MET, s * 13, 13, -6, 4, 7, -0.4, 0, -s * 0.5); cy(W.B, DRK, s * 12, 9, -5, 0.7, 6); }
+          if (t >= 4) { gA(W.B, extr("shield", [[-6, 7], [6, 7], [6, 0], [0, -8], [-6, 0]], 1.6, 0.8), c, -14, 9, 8, 0.9, 0.9, 0.9, 0, 0.5, 0); oc(W.B, YEL, -14 + 0.5, 9, 9.2, 1.4); }
+          if (t >= 5) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; cn(W.T, GOLD, Math.sin(a) * 3.6, 27, Math.cos(a) * 3.6, 1, 3.5); } tor(W.T, GOLD, 0, 25.5, 0, 4, 1, Math.PI / 2); W.glow.push([1, 0, 12, -5, 46, [1, 0.85, 0.4], 0.5]); }
+        },
+        (W, t, c, g) => { // Cheer: pom-poms, guard posts, megaphone, letter, life ring
+          for (const s of [-1, 1]) { cy(W.B, WOOD, s * 13, 7 + t, 8, 0.5, 6); sp(W.B, c, s * 13, 11 + t * 1.2, 8, 2 + t * 0.3); }
+          if (t >= 2) for (const s of [-1, 1]) { cy(W.B, c, s * 15, 6, -6, 1.4, 12); sp(W.B, YEL, s * 15, 12.8, -6, 1.6); }
+          if (t >= 3) { cn(W.T, c, 9, 22, 0, 3.6, 7, 0, 0, -Math.PI / 2 - 0.4); cy(W.T, DRK, 6, 20.5, 0, 1, 2, 0, 0, -0.4 - Math.PI / 2); }
+          if (t >= 4) { bx(W.B, WHT, 0, 21, -9, 10, 7, 1); bx(W.B, "#f7d9e6", 0, 22.4, -8.3, 10, 4.5, 0.4, 0.9); sp(W.B, RED, 0, 20.8, -8.2, 1.4, 1.4, 0.5); }
+          if (t >= 5) { tor(W.B, RED, 0, 3, 0, 18, 2.6, Math.PI / 2); for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; bx(W.B, GOLD, Math.sin(a) * 18, 3, Math.cos(a) * 18, 4, 5.4, 5.4, 0, a, 0); } bx(W.B, WHT, 0, 30, -8, 6, 2, 2); bx(W.B, WHT, 0, 30, -8, 2, 6, 2); bx(W.B, RED, 0, 30, -7, 4, 1.2, 0.5); bx(W.B, RED, 0, 30, -7, 1.2, 4, 0.5); }
+        },
+      ],
+    },
+    jar: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#e9ecf3", 0, 0.8, 0, 16, 1.6);
+        cy(B, "#e3f4ff", 0, 13, 0, 11, 22); cy(B, "#f7a8e0", 0, 7, 0, 11.3, 10);
+        for (let i = 0; i < 12; i++) { const a = i * 2.4; oc(B, i % 3 ? GOLD : WHT, Math.sin(a) * 11.4, 3 + (i % 4) * 2.2, Math.cos(a) * 11.4, 1.1); }
+        sp(B, "#e3f4ff", 0, 24, 0, 11, 4, 11); cy(B, "#e3f4ff", 0, 29, 0, 5, 5); cy(B, "#c08a55", 0, 33, 0, 4.6, 5);
+        bx(B, WHT, -6.5, 17, 8.6, 1.4, 9, 0.6, 0, 0.6, 0);
+        face3(B, 15, 11.1, 0.75);
+        W.glow.push([0, 0, 8, 0, 28, [1, 0.7, 0.9], 0.3]);
+        return null;
+      },
+      mods: [
+        (W, t, c, g) => { // Bigger Batches: funnel, pipes, factory, lab, galaxy
+          cn(W.B, MET, 0, 38, 0, 5 + t * 0.6, 5, Math.PI);
+          if (t >= 2) { cy(W.B, MET, 11, 20, -4, 1, 14); cy(W.B, MET, 7, 27, -4, 1, 8, 0, 0, Math.PI / 2); }
+          if (t >= 3) { bx(W.B, c, 13, 6, -8, 8, 12, 8); cn(W.B, c, 13, 13.5, -8, 6, 3, 0, Math.PI / 4); cy(W.B, DRK, 15, 17, -10, 1.4, 8); W.glow.push([0, 15, 22, -10, 12, [0.9, 0.9, 1], 0.4]); }
+          if (t >= 4) for (const [x, z, cc] of [[-13, 6, "#9fdcff"], [-14, -4, "#c8f0a0"]]) { sp(W.B, cc, x, 4, z, 3.6); cy(W.B, GLS, x, 9, z, 1.2, 5); }
+          if (t >= 5) { tor(W.B, GOLD, 0, 18, 0, 17, 1.2, Math.PI / 2 - 0.35, 0, 0.2); tor(W.B, "#9b6bff", 0, 18, 0, 20, 0.8, Math.PI / 2 - 0.35, 0, 0.2); for (let i = 0; i < 4; i++) { const a = i * 1.6; sp(W.B, ["#4aa8ff", "#ff9a2e", "#3cbf7a", GOLD][i], Math.cos(a) * 18, 18 + Math.sin(a) * 4, Math.sin(a) * 18, 1.6); } }
+        },
+        (W, t, c, g) => { // Fancy Glitter: bow, gems, piggy bank, vault, treasure chest
+          for (const s of [-1, 1]) sp(W.B, c, s * 4, 33, 4.5, 3.6, 2.4, 1.4, 0, 0, s * 0.3); sp(W.B, c, 0, 33, 5, 1.6);
+          if (t >= 2) for (let i = 0; i < 5; i++) { const a = -0.8 + i * 0.4; oc(W.B, [c, "#4aa8ff", "#3cbf7a"][i % 3], Math.sin(a) * 11.4, 22, Math.cos(a) * 11.4, 1.4, 2); }
+          if (t >= 3) { sp(W.B, "#ffb3cf", 14, 5, 6, 5, 4.4, 4); sp(W.B, "#ffb3cf", 14, 6, 10.4, 2, 1.6, 1.4); for (const s of [-1, 1]) { cy(W.B, "#ffb3cf", 14 + s * 2.6, 1.2, 6, 1, 2.4); cn(W.B, "#ffb3cf", 14 + s * 2, 9.4, 7, 1.2, 2); } bx(W.B, DRK, 14, 9.3, 5, 3, 0.4, 0.8); }
+          if (t >= 4) { bx(W.B, MET, -14, 7, -4, 9, 12, 9); cy(W.B, DRK, -14, 7, 0.6, 3, 0.8, Math.PI / 2); for (let i = 0; i < 4; i++) bx(W.B, MET, -14, 7, 1.1, 0.6, 5, 0.6, 0, 0, i * Math.PI / 4); }
+          if (t >= 5) { bx(W.B, WOOD, -13, 5, 10, 10, 6, 7); bx(W.B, GOLD, -13, 5, 13.6, 10.4, 1.2, 0.4); bx(W.B, WOOD, -13, 10, 7, 10, 1.4, 7, -0.9); for (let i = 0; i < 6; i++) cy(W.B, GOLD, -16 + i * 1.3, 8.3 + (i % 2), 10, 1.6, 0.6); W.glow.push([0, -13, 9, 10, 26, [1, 0.85, 0.3], 0.7]); }
+        },
+        (W, t, c, g) => { // Easy Pickings: magnet, recycler, shop, mall, empire
+          tor(W.B, c, 0, 38.5, 0, 3, 1.2, 0, 0, 0, Math.PI); for (const s of [-1, 1]) bx(W.B, RED, s * 3, 37, 0, 2.4, 2.4, 2.4);
+          if (t >= 2) { cy(W.B, c, 14, 5, 7, 4, 10); tor(W.B, WHT, 14, 6, 11.1, 2, 0.5, 0, 0, 0); }
+          if (t >= 3) { for (const s of [-1, 1]) cy(W.B, WOOD, -14 + s * 4, 6, 8, 0.6, 12); bx(W.B, WOOD, -14, 5, 8, 10, 1.2, 5); for (let i = 0; i < 5; i++) bx(W.B, i % 2 ? WHT : c, -18 + i * 2, 12.5, 9, 2, 0.8, 6, 0.4); }
+          if (t >= 4) { bx(W.B, "#dfe3ea", 13, 9, -8, 10, 18, 8); for (let k = 0; k < 3; k++) bx(W.B, "#7cc8ff", 13, 5 + k * 5, -3.9, 8, 2.4, 0.4); bx(W.B, c, 13, 18.6, -8, 10.6, 1.4, 8.6); }
+          if (t >= 5) { bx(W.B, GOLD, -12, 18, -10, 7, 36, 7); cn(W.B, GOLD, -12, 39, -10, 5, 6, 0, Math.PI / 4); cy(W.B, MET, -12, 45, -10, 0.4, 8); bx(W.B, c, -9.5, 47.5, -10, 5, 3, 0.4); W.glow.push([0, -12, 30, -10, 30, [1, 0.85, 0.3], 0.4]); }
+        },
+      ],
+    },
+    cactus: {
+      base(W, col) {
+        const B = W.B;
+        gA(B, U3().pot, "#d9774a", 0, 5, 0, 13, 10, 13); cy(B, "#c4643a", 0, 10.5, 0, 14, 3); cy(B, "#e8c98f", 0, 11.6, 0, 12.6, 0.8);
+        tor(B, col, 0, 5, 0, 11.7, 1, Math.PI / 2);
+        const T = W.T;
+        cy(T, "#4fb35a", 0, 9, 0, 7.5, 18); sp(T, "#4fb35a", 0, 18, 0, 7.5);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; bx(T, "#3f9a4a", Math.sin(a) * 7.4, 10, Math.cos(a) * 7.4, 1, 16, 0.8, 0, a, 0); }
+        for (const s of [-1, 1]) { const hy = s < 0 ? 7 : 11; cy(T, "#4fb35a", s * 9.5, hy, 0, 3, 6, 0, 0, Math.PI / 2); cy(T, "#4fb35a", s * 12, hy + 4, 0, 3, 8); sp(T, "#4fb35a", s * 12, hy + 8, 0, 3); }
+        face3(T, 12, 7.6, 0.65);
+        return 12;
+      },
+      mods: [
+        (W, t, c, g) => { // Sharp Spines: spines, steel spines, barbed ring, cactus bombs, king
+          for (let i = 0; i < 6 + t * 3; i++) { const a = i * 1.37, y = 3 + (i * 5.3) % 17; cn(W.T, t >= 2 ? MET : WHT, Math.sin(a) * 7.6, y, Math.cos(a) * 7.6, 0.6, 2.4 + t * 0.4, Math.PI / 2, a, 0); }
+          if (t >= 3) { tor(W.B, MET, 0, 13, 0, 15, 0.5, Math.PI / 2); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; oc(W.B, MET, Math.sin(a) * 15, 13, Math.cos(a) * 15, 0.9); } }
+          if (t >= 4) for (const s of [-1, 1]) { sp(W.B, "#3f9a4a", s * 16, 4, 8, 3.6); cy(W.B, DRK, s * 16, 8.4, 8, 0.4, 2); sp(W.B, c, s * 16, 9.6, 8, 0.9); }
+          if (t >= 5) { tor(W.T, GOLD, 0, 24, 0, 5, 1, Math.PI / 2); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; cn(W.T, GOLD, Math.sin(a) * 5, 26.5, Math.cos(a) * 5, 1.1, 4); } bx(W.T, c, 0, 12, -8, 14, 16, 0.8, 0.15); W.glow.push([1, 0, 26, 0, 24, [1, 0.85, 0.4], 0.6]); }
+        },
+        (W, t, c, g) => { // Spine Spray: flowers, nozzles, more arms, tumbleweeds
+          const flower = (x, y, z, s) => { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; sp(W.T, c, x + Math.cos(a) * 1.8 * s, y, z + Math.sin(a) * 1.8 * s, 1.5 * s, 0.8 * s, 1.5 * s); } sp(W.T, YEL, x, y + 0.5 * s, z, 1 * s); };
+          flower(0, 25, 0, 1.2);
+          if (t >= 2) flower(12, 20, 0, 0.9);
+          if (t >= 3) for (const s of [-1, 1]) { cy(W.T, MET, s * 4, 15, 7, 1, 4, Math.PI / 2); cy(W.T, c, s * 4, 15, 9.4, 1.3, 1, Math.PI / 2); }
+          if (t >= 4) for (const s of [-1, 1]) { cy(W.T, "#4fb35a", s * 7, 16, -6, 2.4, 6, 0.6, 0, s * 0.6); sp(W.T, "#4fb35a", s * 9.5, 18.5, -8.5, 2.4); }
+          if (t >= 5) for (const [x, z] of [[-15, 9], [15, -9], [14, 10]]) { for (let k = 0; k < 3; k++) tor(W.B, GOLD, x, 4, z, 3.6, 0.4, k * 1.05, k * 0.7, 0); }
+        },
+        (W, t, c, g) => { // Deep Roots: roots, spine piles, second cactus, rocks, cactus garden
+          for (let i = 0; i < 3 + t; i++) { const a = i / (3 + t) * Math.PI * 2 + 0.4; cy(W.B, i % 2 ? "#8b5a2b" : c, Math.sin(a) * 16, 0.8, Math.cos(a) * 16, 1.2, 9, Math.PI / 2, a, 0); }
+          if (t >= 2) for (const s of [-1, 1]) for (let k = 0; k < 5; k++) cn(W.B, WHT, s * 14 + (k - 2) * 1.2, 1.5, 12, 0.4, 3, 0.3 * (k - 2), 0, 0.5 * (k - 2));
+          const small = (x, z, h) => { gA(W.B, U3().pot, "#d9774a", x, 2.5, z, 4, 5, 4); cy(W.B, "#4fb35a", x, 5 + h / 2, z, 2.6, h); sp(W.B, "#4fb35a", x, 5 + h, z, 2.6); };
+          if (t >= 3) small(-15, -6, 8);
+          if (t >= 4) for (const [x, z] of [[15, -7], [17, 2]]) sp(W.B, "#8f98a8", x, 1.8, z, 3, 2.2, 2.6);
+          if (t >= 5) { small(15, 9, 12); small(-16, 9, 6); sp(W.B, "#ff6fa0", 15, 18.5, 9, 1.6); sp(W.B, GOLD, -16, 12, 9, 1.4); tor(W.B, GOLD, 0, 1, 0, 19, 0.8, Math.PI / 2); }
+        },
+      ],
+    },
+    bubble: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#cfd6e6", 0, 4, 0, 15, 8, 0, 0, 0, 13); tor(B, "#cfd6e6", 0, 8, 0, 14.5, 1.4, Math.PI / 2);
+        for (let i = 0; i < 9; i++) { const a = i * 0.7; sp(B, WHT, Math.sin(a) * 9, 8.5, Math.cos(a) * 9, 3.4, 2, 3.4); }
+        tor(B, col, 0, 4, 0, 14.6, 0.8, Math.PI / 2);
+        const T = W.T;
+        cy(T, "#9b6bff", 0, 6, 0, 1.6, 12); tor(T, "#5ec8f2", 0, 19, 0, 8, 1.8); cy(T, "#e6f5ff", 0, 19, 0, 7.4, 0.8, Math.PI / 2);
+        face3(T, 19, 0.9, 0.55, { cheek: false });
+        for (const [x, y, z, r] of [[9, 28, 3, 2.6], [12, 23, -1, 1.7]]) sp(T, "#d8f2ff", x, y, z, r);
+        return 9;
+      },
+      mods: [
+        (W, t, c, g) => { // Big Bubbles: bubble clusters, bathtub, foam, bubble dome
+          for (let i = 0; i < t + 1; i++) sp(W.T, "#d8f2ff", -10 + i * 2, 26 + i * 3, -2, 2 + i * 0.6);
+          if (t >= 3) { bx(W.B, WHT, 13, 3, 6, 8, 5, 12); bx(W.B, "#9fdcff", 13, 5.4, 6, 6.6, 0.4, 10.6); for (const z of [1, 11]) for (const x of [10, 16]) sp(W.B, GOLD, x, 0.3, z, 0.9); }
+          if (t >= 4) for (let i = 0; i < 6; i++) sp(W.B, WHT, -13 + (i % 3) * 3, 3 + (i / 3 | 0) * 3, -8 + (i % 2) * 2, 3);
+          if (t >= 5) { sp(W.B, "#d8f2ff", 0, 36, -6, 9); tor(W.B, GOLD, 0, 36, -6, 9.2, 0.6, Math.PI / 2); W.glow.push([0, 0, 36, -6, 40, [0.7, 0.9, 1], 0.5]); }
+        },
+        (W, t, c, g) => { // Strong Soap: soap bars, balloons, crane, giant bubble
+          for (let i = 0; i < Math.min(3, t + 1); i++) { bx(W.B, c, 12, 9.6 + i * 2.2, 5, 6, 2, 4, 0, i * 0.3, 0); }
+          if (t >= 3) for (const s of [-1, 1]) { cy(W.B, WHT, s * 12, 18, -6, 0.2, 16); sp(W.B, s > 0 ? c : "#ff6fa0", s * 12, 28, -6, 3.2, 3.8, 3.2); }
+          if (t >= 4) { cy(W.B, YEL, -14, 14, -6, 1.4, 22); bx(W.B, YEL, -9, 25, -6, 12, 1.6, 1.6); cy(W.B, DRK, -4, 21, -6, 0.2, 8); tor(W.B, MET, -4, 16.5, -6, 1.4, 0.5, 0, 0, 0, Math.PI); }
+          if (t >= 5) { sp(W.T, "#d8f2ff", 0, 34, 0, 7); tor(W.T, GOLD, 0, 34, 0, 7.3, 0.6); W.glow.push([1, 0, 34, 0, 34, [0.8, 0.7, 1], 0.6]); }
+        },
+        (W, t, c, g) => { // Fizzy: soda bottles, long wand, cans, soda machine
+          for (let i = 0; i < t; i++) { const x = -14 + i * 3.2; cy(W.B, c, x, 12, 6, 1.6, 6); cy(W.B, c, x, 15.6, 6, 0.7, 2); cy(W.B, RED, x, 17, 6, 0.8, 0.6); }
+          if (t >= 3) cy(W.T, "#9b6bff", 0, 6, 0, 1.6, 22);
+          if (t >= 4) for (let i = 0; i < 3; i++) { cy(W.B, i % 2 ? WHT : c, 14, 1.8 + i * 3.4, -6 + (i % 2), 2, 3.2); }
+          if (t >= 5) { bx(W.B, c, 0, 12, -13, 18, 24, 6); bx(W.B, "#dff3ff", -3, 14, -9.9, 9, 12, 0.4); for (let k = 0; k < 4; k++) lamp(W, 0, GOLD, 6, 6 + k * 4, -9.8, 1, 6); }
+        },
+      ],
+    },
+    duck: {
+      base(W, col) {
+        const B = W.B;
+        tor(B, col, 0, 2, 0, 16, 3.6, Math.PI / 2);
+        for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; bx(B, WHT, Math.sin(a) * 16, 2, Math.cos(a) * 16, 4, 5.2, 5.2, 0, a, 0); }
+        const T = W.T;
+        sp(T, YEL, 0, 6, 0, 12, 8, 11); cn(T, YEL, 0, 10, -11, 3.6, 6, -1.1);
+        for (const s of [-1, 1]) sp(T, "#f6c12e", s * 11, 8, -1, 2.6, 4.4, 7, 0, 0, -s * 0.3);
+        sp(T, YEL, 0, 17, 5, 7.5); sp(T, ORG, 0, 15.5, 12, 3.8, 1.8, 4);
+        face3(T, 19.2, 11, 0.55, { smile: false });
+        return 0;
+      },
+      mods: [
+        (W, t, c, g) => { // Water Power: squirt gun, ice, fire hose, cannon, tidal wave
+          bx(W.T, c, 9, 10, 6, 3, 3, 8); cy(W.T, c, 9, 10, 11, 1, 4 + t, Math.PI / 2); bx(W.T, c, 9, 7.5, 4, 2, 4, 2);
+          if (t >= 2) oc(W.T, "#bfe6ff", -9, 12, 4, 2.2, 2.2);
+          if (t >= 3) { tor(W.T, RED, 0, 11, -8, 4, 1.2, 0, Math.PI / 2, 0); cy(W.T, MET, 0, 11, -8, 1.8, 3, 0, 0, Math.PI / 2); }
+          if (t >= 4) { cy(W.T, c, 0, 15, -2, 3, 14, Math.PI / 2 - 0.3); tor(W.T, g ? GOLD : MET, 0, 15 + Math.sin(0.3) * 7, -2 + Math.cos(0.3) * 7, 3.2, 0.8, -0.3); }
+          if (t >= 5) { tor(W.B, "#4aa8ff", 0, 6, -14, 16, 5, 0, 0, Math.PI * 0.2, Math.PI * 0.6); tor(W.B, WHT, 0, 6, -13, 18, 1.6, 0, 0, Math.PI * 0.2, Math.PI * 0.6); bx(W.T, GOLD, 0, 0.5, 0, 9, 1.4, 26); }
+        },
+        (W, t, c, g) => { // Duck Family: ducklings in a row, mama duck crown
+          const kid = (x, z) => { sp(W.B, YEL, x, 2.5, z, 3.2, 2.4, 3); sp(W.B, YEL, x, 5.6, z + 1.4, 2.2); sp(W.B, ORG, x, 5.2, z + 3.6, 1.1, 0.6, 1.2); for (const s of [-1, 1]) sp(W.B, INK, x + s * 0.9, 6.3, z + 3.1, 0.4); };
+          for (let i = 0; i < Math.min(4, t); i++) kid(Math.sin(2.4 + i * 0.75) * 21, Math.cos(2.4 + i * 0.75) * 21);
+          if (t >= 4) for (let i = 0; i < 3; i++) bx(W.B, c, -6 + i * 6, 0.6, 18, 2, 1, 2);
+          if (t >= 5) { tor(W.T, GOLD, 0, 25, 5, 3.8, 0.8, Math.PI / 2); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; cn(W.T, GOLD, Math.sin(a) * 3.8, 27, 5 + Math.cos(a) * 3.8, 0.9, 3); } }
+        },
+        (W, t, c, g) => { // Bath Time: nozzle, bubbles, soap, lighthouse, armada flags
+          cy(W.T, c, -3, 21, 3, 0.6, 6 + t, 0.4); sp(W.T, c, -3, 24 + t * 0.5, 4, 1.2);
+          if (t >= 2) for (let i = 0; i < 3; i++) sp(W.B, "#d8f2ff", -10 + i * 4, 6 + i * 2, -12, 2);
+          if (t >= 3) bx(W.B, "#ff9ec4", 13, 3, -10, 6, 2.4, 4, 0, 0.4, 0);
+          if (t >= 4) { cy(W.T, WHT, 0, 22, -7, 3, 14, 0, 0, 0, 3.6); for (let k = 0; k < 3; k++) tor(W.T, RED, 0, 17 + k * 4.4, -7, 3.5 - k * 0.2, 0.8, Math.PI / 2); cy(W.T, GLS, 0, 30.5, -7, 2.6, 3); cn(W.T, RED, 0, 33.5, -7, 3, 3); W.glow.push([1, 0, 30.5, -7, 26, [1, 0.95, 0.6], 0.7]); }
+          if (t >= 5) for (const s of [-1, 1]) { cy(W.B, WOOD, s * 16, 7, 0, 0.5, 14); gA(W.B, extr("flag", [[0, 0], [9, -2.5], [0, -5]], 1, 0.4), GOLD, s * 16 + 0.5, 14, 0, 1); }
+        },
+      ],
+    },
+    boat: {
+      base(W, col) {
+        const B = W.B;
+        gA(B, extr("hull3", [[-20, 7], [20, 7], [13, -3], [-13, -3]], 13, 1.5), "#f7f7f2", 0, 3, 0, 1);
+        bx(B, col, 0, 7.5, 7.6, 34, 1.6, 0.6); bx(B, "#e9e2d0", 0, 9.6, 0, 37, 0.8, 12);
+        const T = W.T;
+        cy(T, WOOD, 0, 15, 0, 0.9, 26); gA(T, extr("sail3", [[-11, 0], [11, 0], [0, 19]], 2, 0.8), WHT, 0, 12, 1.5, 1);
+        gA(T, extr("flag", [[0, 0], [9, -2.5], [0, -5]], 1, 0.4), col, 0.6, 29, 0, 1);
+        face3(T, 18, 3.6, 0.55);
+        return 7;
+      },
+      mods: [
+        (W, t, c, g) => { // Broadside: cannons, double barrels, dreadnought
+          for (let i = 0; i < Math.min(4, t + 1); i++) { const x = -12 + i * 8; cy(W.B, t >= 5 ? GOLD : DRK, x, 6, 8.5, 1.4, 4, Math.PI / 2); if (t >= 3) cy(W.B, DRK, x, 6, -8.5, 1.4, 4, Math.PI / 2); }
+          if (t >= 4) { bx(W.B, MET, 0, 12, 0, 20, 4, 9); rivets(W.B, DRK, 8, 0.1, 14.2, 0.1); }
+          if (t >= 5) { bx(W.B, MET, 0, 2, 0, 42, 1.4, 14); cy(W.B, DRK, -12, 16, 0, 3.4, 3); cy(W.B, DRK, -12, 16, 4, 1, 6, Math.PI / 2); cy(W.B, DRK, 12, 16, 0, 3.4, 3); cy(W.B, DRK, 12, 16, 4, 1, 6, Math.PI / 2); }
+        },
+        (W, t, c, g) => { // Trade Ship: crates, barrels, merchant sail, galleon castle, golden fleet
+          crate(W.B, c, -13, 10, 0, 4.5);
+          if (t >= 2) for (const x of [12, 15]) { cy(W.B, WOOD, x, 12.5, -1, 2, 5); tor(W.B, DRK, x, 12.5, -1, 2.1, 0.3, Math.PI / 2); }
+          if (t >= 3) gA(W.T, extr("sail4", [[-8, 0], [8, 0], [7, 10], [-7, 10]], 1.4, 0.6), c, 0, 15, -2, 1);
+          if (t >= 4) { bx(W.B, WOOD, -15, 14, 0, 8, 8, 12); for (const s of [-1, 1]) bx(W.B, "#7cc8ff", -15, 15, s * 6.2, 4, 3, 0.3); }
+          if (t >= 5) { gA(W.T, extr("sail3", [[-11, 0], [11, 0], [0, 19]], 2, 0.8), GOLD, 0, 12, 2.6, 1.05); for (let i = 0; i < 6; i++) cy(W.B, GOLD, -3 + i * 1.3, 10.8 + (i % 2), 4, 1.4, 0.5); W.glow.push([1, 0, 20, 2, 36, [1, 0.85, 0.35], 0.45]); }
+        },
+        (W, t, c, g) => { // Navigator: spyglass, crow's nest, harpoon, anchor, kraken
+          scope(W.T, WOOD, 6, 19, 1, 6, 0.9);
+          if (t >= 2) { cy(W.T, WOOD, 0, 24, 0, 2.4, 3, 0, 0, 0, 2); tor(W.T, c, 0, 25.5, 0, 2.4, 0.5, Math.PI / 2); }
+          if (t >= 3) { cy(W.B, MET, 17, 12, 0, 1.6, 4, 0, 0, 0); cy(W.B, DRK, 17, 13, 4, 0.6, 9, Math.PI / 2); cn(W.B, MET, 17, 13, 9.5, 1.4, 3, Math.PI / 2); }
+          if (t >= 4) { tor(W.B, DRK, -17, 4, 8, 3, 0.7, 0, 0, Math.PI, Math.PI); cy(W.B, DRK, -17, 7, 8, 0.6, 6); tor(W.B, DRK, -17, 10.5, 8, 1.2, 0.4); }
+          if (t >= 5) for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + 0.6; for (let k = 0; k < 4; k++) sp(W.B, k === 3 ? GOLD : "#9b6bff", Math.sin(a) * (18 + k * 0.5), 1 + k * 3.2, Math.cos(a) * (14 + k * 0.5) + (k % 2) * 1.2, 2.4 - k * 0.4); }
+        },
+      ],
+    },
+  };
+  // cached kit per type and upgrade combo: {base, top, ht, glow}
+  function towerKit(type, UL) {
+    const key = `kit|${type}|${UL ? UL.key : "0"}`;
+    let K = M3.geo.get(key);
+    if (K) return K;
+    m3Init();
+    const kit = UPG_LOOK[type], W = { B: GB(), T: GB(), glow: [] };
+    const tier = UL ? UL.tier : 0, col = UL ? (tier >= 5 ? GOLD : UL.col) : "#c9ced8";
+    const ht = KIT3[type].base(W, col);
+    const p = UL ? UL.p : [0, 0, 0];
+    for (let i = 0; i < 3; i++) if (p[i] > 0) KIT3[type].mods[i](W, p[i], p[i] >= 5 ? GOLD : kit[i][0], p[i] >= 5);
+    // tier rings around the foot: one notch per tier of the main path
+    if (tier >= 3 && !TYPES[type].water) for (let i = 0; i < tier; i++) { const a = (i - (tier - 1) / 2) * 0.32; oc(W.B, tier >= 5 ? GOLD : UL.col, Math.sin(a) * 18.5, 1.2, Math.cos(a) * 18.5, 1.3, 1.3); }
+    K = { base: gBuild(W.B), top: ht === null ? null : gBuild(W.T), ht: ht || 0, glow: W.glow };
+    M3.geo.set(key, K);
+    return K;
+  }
   // ---- doodles ----
   function blob3(b, c0, sx = 1, sy = 0.85, sz = 1) { gA(b, M3.unit.sph, c0, 0, sy, 0, sx, sy, sz); }
   function eyes3(b, y, z, s = 1, gap = 0.34, x = 0) {
@@ -6842,8 +7062,7 @@
   }
   function orbit3(tw, UL, t, lift) {
     const list = [];
-    if (UL.tier >= 4) list.push(["gem", UL.tier >= 5 ? GOLD : UL.col, 3]);
-    for (const it of UL.items) if (ACC_SLOT[it.acc] === "orbit") list.push([it.acc, it.gold ? GOLD : it.col, it.big ? 4 : 3]);
+    if (UL.tier >= 5) list.push(["gem", GOLD, 3]);
     list.forEach(([kind, col, n], j) => {
       for (let i = 0; i < n; i++) {
         const a = t * (1.3 + j * 0.4) * (j % 2 ? -1 : 1) + i * Math.PI * 2 / n + j, r = R + 10 + j * 6;
@@ -6983,11 +7202,19 @@
         if (tw.type === "sun" && tw.beams && tw.beams.length && !tw.beams[0].e.dead) { aimX = tw.beams[0].e.x; aimY = tw.beams[0].e.y; }
         if (aimX !== undefined && Math.hypot(aimX - tw.x, aimY - tw.y) > 4) tw.yaw3 = angLerp(tw.yaw3 ?? 0, yawTo(aimX - tw.x, aimY - tw.y), Math.min(1, dt * 14 || 0.2));
         const yaw = (tw.yaw3 || 0) + (mp ? mp.spin : 0);
-        const geo = towerGeo(tw.type, UL, tv.level);
-        const bk = kick * kick * 3.5;
-        model("tower3", geo, { x: tw.x - Math.sin(yaw) * bk, y: tw.y - Math.cos(yaw) * bk, h: lift + (mp ? mp.lift : 0) + (TYPES[tw.type].water ? Math.sin(t * 2.4 + tw.x) * 1.2 : 0), yaw,
-          rz: TYPES[tw.type].water ? Math.sin(t * 1.8 + tw.y) * 0.06 : 0, sx: 1 / sq * (mp ? 1 + mp.sq : 1), sy: sq * (mp ? 1 - mp.sq : 1),
-          tint, flash: Math.max(0, (tw.sheen || 0) - 0.5) * 0.45 + (mp && mp.old === false && tw.morph && tw.morph.t < tw.morph.dur * 0.55 ? 0.35 : 0), w: 1.25 });
+        const K = towerKit(tw.type, UL);
+        const bk = kick * kick * 3.5, wet = TYPES[tw.type].water;
+        const hh = lift + (mp ? mp.lift : 0) + (wet ? Math.sin(t * 2.4 + tw.x) * 1.2 : 0);
+        const sxx = 1 / sq * (mp ? 1 + mp.sq : 1), syy = sq * (mp ? 1 - mp.sq : 1);
+        const tfl = Math.max(0, (tw.sheen || 0) - 0.5) * 0.45 + (mp && mp.old === false && tw.morph && tw.morph.t < tw.morph.dur * 0.55 ? 0.35 : 0);
+        const byaw = (mp ? mp.spin : 0) + (K.top ? 0 : Math.sin(t * 0.8 + tw.x) * 0.25);
+        const wob = wet ? Math.sin(t * 1.8 + tw.y) * 0.06 : 0;
+        model("tower3", K.base, { x: tw.x, y: tw.y, h: hh, yaw: byaw, rz: wob, sx: sxx, sy: syy, tint, flash: tfl, w: 1.25 });
+        if (K.top) model("turret3", K.top, { x: tw.x - Math.sin(yaw) * bk, y: tw.y - Math.cos(yaw) * bk, h: hh + K.ht * syy, yaw, rz: wob, sx: sxx, sy: syy, tint, flash: tfl, w: 1.2 });
+        if (settings.vfx) for (const gl of K.glow) {
+          const a = gl[0] ? yaw : byaw, ca = Math.cos(a), sa = Math.sin(a);
+          pushGlow(tw.x + gl[1] * ca + gl[3] * sa, hh + (gl[0] ? K.ht : 0) + gl[2] * syy, tw.y - gl[1] * sa + gl[3] * ca, gl[4] * (0.9 + Math.sin(t * 5 + gl[2]) * 0.1), gl[5], gl[6]);
+        }
         if (UL && UL.tier >= 5 && settings.vfx) pushGlow(tw.x, 6, tw.y, R * 3.2 + Math.sin(t * 4) * 6, parseCol(UL.col), 0.32);
       }
     }
@@ -7089,7 +7316,7 @@
     // magnifier beams
     for (const tw of towers) {
       if (tw.type !== "sun" || !tw.beams || !tw.beams.length) continue;
-      const lens = { x: tw.x + Math.sin(tw.yaw3 || 0) * 4, y: tw.y + Math.cos(tw.yaw3 || 0) * 4, h: 33 };
+      const lens = { x: tw.x + Math.sin(tw.yaw3 || 0) * 2, y: tw.y + Math.cos(tw.yaw3 || 0) * 2, h: 28 };
       for (const b of tw.beams) {
         const e = b.e; if (e.dead) continue;
         const em = standeeMid(e.x, e.y, ENEMIES[e.kind].r);
@@ -7195,7 +7422,11 @@
       const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
       const tex = placing === "hero" ? texFrom(`h|${heroId}|${prog.look.hero[heroId] || ""}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
       if (placing === "hero") standee({ x: hover.x, y: hover.y, tex, mid: R * 1.12, lift: 10 + Math.sin(t * 5) * 2, opacity: ok ? 0.9 : 0.45, tint: ok ? [1, 1, 1] : [1, 0.6, 0.6], back: false });
-      else model("ghost3", towerGeo(placing, null, 1), { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55] });
+      else {
+        const K = towerKit(placing, null), go = { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55] };
+        model("ghost3", K.base, go);
+        if (K.top) model("ghost3", K.top, { ...go, h: go.h + K.ht });
+      }
     }
 
     for (const name in G3.pools) { const p = G3.pools[name]; for (let i = p.n; i < p.items.length; i++) p.items[i].visible = false; }
