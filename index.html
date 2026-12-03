@@ -303,7 +303,11 @@
   }
   .upanel.left { left: 8px; } .upanel.right { right: 8px; }
   .up-head { display: flex; align-items: center; gap: 8px; }
-  .up-head canvas { width: 40px; height: 40px; flex: none; }
+  .up-head canvas { width: 64px; height: 64px; flex: none; }
+  .up-buy.has-pv { grid-template-columns: 48px 1fr; column-gap: 8px; align-items: center; }
+  .up-buy .up-pv { grid-row: span 2; width: 48px; height: 48px; background: rgba(255,255,255,0.22); border-radius: 8px; }
+  .up-buy.has-pv b, .up-buy.has-pv span { grid-column: 2; }
+  .ub-cell canvas { width: 44px; height: 44px; display: block; margin: 0 auto 2px; }
   .up-head b { font-family: var(--display); font-weight: 400; color: var(--ink); font-size: 18px; line-height: 1.1; flex: 1; min-width: 0; }
   .up-close { font: inherit; font-size: 15px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 4px 10px; min-height: 36px; cursor: pointer; }
   .up-stats { font-size: 14px; color: var(--muted); line-height: 1.25; }
@@ -6366,13 +6370,16 @@
   const OUT_VS = "uniform float w; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w; gl_Position = projectionMatrix * mv; }";
   const OUT_FS = "uniform vec3 col; uniform float op; void main() { gl_FragColor = vec4(col, op); }";
   function m3Init() {
+    if (G3.scene && !M3.lit) {
+      M3.lit = true;
+      G3.scene.add(new G3.T.HemisphereLight(0xffffff, 0x9aa0b8, 0.62));
+      const sun = new G3.T.DirectionalLight(0xffffff, 0.5); sun.position.set(-0.5, 1, 0.7); G3.scene.add(sun);
+    }
     if (M3.unit) return;
     const T = G3.T;
     const grad = new T.DataTexture(new Uint8Array([110, 110, 110, 190, 190, 190, 255, 255, 255]), 3, 1, T.RGBFormat);
     grad.minFilter = grad.magFilter = T.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
     M3.grad = grad;
-    G3.scene.add(new T.HemisphereLight(0xffffff, 0x9aa0b8, 0.62));
-    const sun = new T.DirectionalLight(0xffffff, 0.5); sun.position.set(-0.5, 1, 0.7); G3.scene.add(sun);
     M3.unit = {
       box: new T.BoxGeometry(1, 1, 1), sph: new T.SphereGeometry(1, 12, 8), cyl: new T.CylinderGeometry(1, 1, 1, 12), cone: new T.CylinderGeometry(0, 1, 1, 10),
       oct: new T.OctahedronGeometry(1), hex: new T.CylinderGeometry(1, 1, 1, 6), pot: new T.CylinderGeometry(1, 0.75, 1, 12), cyl8: new T.CylinderGeometry(1, 1, 1, 8),
@@ -6933,6 +6940,145 @@
     M3.geo.set(key, K);
     return K;
   }
+  // ---- heroes as 3D characters (the whole figure turns to aim) ----
+  const heroTier = (L) => L >= 10 ? 3 : L >= 8 ? 2 : L >= 4 ? 1 : 0;
+  const HERO3 = {
+    sparkle(b, k, g) {
+      const body = g ? "#fff4cf" : WHT, mane = g ? [GOLD, "#ffe066", GOLD, "#fff3b0"] : RAINBOW;
+      sp(b, body, 0, 15, -1, 8, 7.5, 11);
+      for (const [x, z] of [[-4.5, 6], [4.5, 6], [-4.5, -7], [4.5, -7]]) { cy(b, body, x, 5, z, 2, 10); cy(b, "#c9b6e8", x, 0.8, z, 2.3, 1.6); }
+      cy(b, body, 0, 22, 7, 3.8, 10, 0.6);
+      sp(b, body, 0, 27, 11, 5.6, 5.4, 7, 0.3);
+      sp(b, "#ffd6e7", 0, 25.4, 16.6, 3.4, 2.6, 2.6);
+      for (const s of [-1, 1]) cn(b, body, s * 3, 32, 8.5, 1.4, 4, -0.3, 0, s * 0.3);
+      cn(b, k >= 2 ? GOLD : "#ff9ec4", 0, 35, 13, 1.6, 8 + k, 0.45);
+      for (let i = 0; i < 7; i++) sp(b, mane[i % mane.length], (i % 2 ? 1.2 : -1.2), 32 - i * 2.6, 6 - i * 1.7, 3 + (k >= 3 ? 0.8 : 0), 2.8, 3);
+      for (let i = 0; i < 5; i++) sp(b, mane[(i + 2) % mane.length], 0, 16 - i * 2.4, -11.5 - i * 1.8, 3.2 - i * 0.3);
+      face3(b, 28, 16.2, 0.55, { smile: false });
+      return k >= 2 ? [[0, 39, 15, 22, [1, 0.7, 0.85], 0.7]] : [];
+    },
+    rex(b, k, g) {
+      const c = g ? GOLD : "#5cbf5a", bel = g ? "#fff3b0" : "#c8f0a0";
+      sp(b, c, 0, 15, 0, 9, 11, 8.5);
+      sp(b, bel, 0, 14, 4.5, 6.5, 8.5, 5);
+      cn(b, c, 0, 9, -12, 5, 14, -Math.PI / 2 - 0.35);
+      for (const s of [-1, 1]) { cy(b, c, s * 5, 4, 1, 3.4, 8); sp(b, c, s * 5, 1, 3, 3.6, 1.6, 4.5); cy(b, c, s * 7.5, 17, 6, 1.2, 5, 1.1, 0, s * 0.4); }
+      sp(b, c, 0, 28, 4, 7, 6.4, 8.5);
+      sp(b, c, 0, 24.5, 7, 6.2, 3, 7);
+      for (let i = 0; i < 5; i++) bx(b, WHT, -3 + i * 1.5, 25.8, 12.8 - Math.abs(i - 2) * 0.6, 0.9, 1.4, 0.9);
+      for (let i = 0; i < 6; i++) cn(b, g ? "#ff9a2e" : "#ff9a2e", 0, 32 - i * 3.6, -1 - i * 2.4, 2.2, 4, -0.5 - i * 0.12);
+      face3(b, 31, 10.5, 0.62, { smile: false });
+      if (k >= 1) { tor(b, "#e0525b", 0, 22.5, 3, 6.6, 1.6, Math.PI / 2 + 0.25); bx(b, "#e0525b", 4, 20, -3, 2.4, 5, 1, 0.3, 0, 0.3); }
+      return [];
+    },
+    hoot(b, k, g) {
+      const c = g ? GOLD : "#a8754a", bel = "#f3e2c4";
+      sp(b, c, 0, 15, 0, 10, 13, 9);
+      sp(b, bel, 0, 13, 4, 7.5, 9.5, 5.5);
+      for (const s of [-1, 1]) { sp(b, c, s * 9.5, 15, -1, 2.6, 8, 6, 0, 0, s * 0.25); cn(b, c, s * 5, 29, 0, 2, 5, 0, 0, -s * 0.35); sp(b, ORG, s * 3, 1.5, 4, 2.2, 1.2, 3); }
+      for (const s of [-1, 1]) { sp(b, WHT, s * 4.2, 22, 7.2, 3.8, 3.8, 1.8); sp(b, INK, s * 3.9, 21.6, 8.6, 1.8, 2.1, 1); sp(b, WHT, s * 3.5, 22.4, 9.4, 0.6); tor(b, k >= 2 ? GOLD : DRK, s * 4.2, 22, 8.2, 4.3, 0.6); }
+      bx(b, DRK, 0, 22.4, 8.4, 2, 0.6, 0.6);
+      cn(b, ORG, 0, 18.5, 8.6, 1.4, 3, Math.PI);
+      bx(b, INK, 0, 28.5, 0, 14, 1.2, 14, 0, Math.PI / 4); cy(b, INK, 0, 27, 0, 5, 3);
+      cy(b, g ? GOLD : YEL, 5, 26, 5, 0.4, 5); sp(b, g ? GOLD : YEL, 5, 23.5, 5, 1);
+      cy(b, YEL, 10, 14, 6, 1, 14, 0.4, 0, -0.3); cn(b, "#f2d3a8", 12.2, 20.5, 8.8, 1, 2.4, 0.4, 0, -0.3);
+      return [];
+    },
+    pip(b, k, g) {
+      const c = g ? GOLD : "#2d3242";
+      sp(b, c, 0, 14, 0, 9, 12.5, 8.5);
+      sp(b, WHT, 0, 13, 3.6, 7, 10, 5.4);
+      for (const s of [-1, 1]) { sp(b, c, s * 9, 14, -1, 2, 7, 4.5, 0, 0, s * 0.35); sp(b, ORG, s * 3.4, 1, 3, 2.6, 1, 4); }
+      cn(b, ORG, 0, 20.5, 9.5, 1.6, 4, Math.PI / 2);
+      face3(b, 23, 7.6, 0.55, { smile: false, cheek: false });
+      if (k >= 1) { bx(b, INK, 2.5, 23, 8.8, 3.4, 3, 0.8); bx(b, INK, 0, 25, 7.8, 12, 0.6, 0.6, 0, 0, -0.25); }
+      cy(b, INK, 0, 27.5, 0, 7, 2); tor(b, INK, 0, 28, 0, 8.5, 1.6, Math.PI / 2);
+      for (const a of [0, 2.1, 4.2]) bx(b, INK, Math.sin(a) * 6, 29.5, Math.cos(a) * 6, 8, 3, 1.2, 0, a, 0);
+      cy(b, INK, 0, 30, 0, 6, 4);
+      sp(b, k >= 3 ? GOLD : WHT, 0, 30, 6.2, 1.5, 1.5, 0.6);
+      cy(b, k >= 2 ? GOLD : DRK, 10, 8, 4, 2.2, 10, Math.PI / 2 - 0.3); for (const s of [-1, 1]) cy(b, WOOD, 10 + s * 2.8, 4, 2, 2.6, 1, 0, 0, Math.PI / 2);
+      return [];
+    },
+    gizmo(b, k, g) {
+      const c = g ? GOLD : "#b8c0d0", d = g ? "#d4a017" : "#6d7488";
+      bx(b, d, 0, 3, 0, 14, 5, 11); for (const s of [-1, 1]) { cy(b, INK, s * 7.6, 3, 0, 2.6, 2, 0, 0, Math.PI / 2); for (const z of [-4, 4]) cy(b, MET, s * 7.8, 3, z, 2, 1.4, 0, 0, Math.PI / 2); }
+      bx(b, c, 0, 12.5, 0, 13, 12, 10); bx(b, "#7cc8ff", 0, 13, 5.1, 6, 4, 0.4);
+      for (let i = 0; i < 3; i++) sp(b, [RED, YEL, "#3cbf7a"][i], -2 + i * 2, 9.4, 5.2, 0.7);
+      bx(b, c, 0, 23, 0, 11, 8.5, 9); bx(b, "#1d2440", 0, 23, 4.6, 9, 6, 0.4);
+      for (const s of [-1, 1]) bx(b, "#5fe3f0", s * 2.4, 23.6, 4.9, 2, 2.4, 0.3); bx(b, "#5fe3f0", 0, 21, 4.9, 3.6, 0.6, 0.3);
+      cy(b, MET, 0, 29, 0, 0.5, 4); sp(b, RED, 0, 31.5, 0, 1.4);
+      cy(b, c, -8, 13, 1, 1.6, 9, 0.4); sp(b, d, -8, 9, 4, 2);
+      cy(b, d, 8.5, 14, 4, 2.6, 10, Math.PI / 2); cy(b, "#ff5d8f", 8.5, 14, 9.4, 1.6, 1, Math.PI / 2); for (let i = 0; i < 2; i++) tor(b, MET, 8.5, 14, 1 + i * 4, 2.8, 0.5);
+      return [[1, 8.5, 14, 10, 14, [1, 0.35, 0.55], 0.8], [1, 0, 31.5, 0, 10, [1, 0.35, 0.35], 0.7]];
+    },
+  };
+  function heroKit(id, L) {
+    const k = heroTier(L || 1), key = `hero|${id}|${k}`;
+    let K = M3.geo.get(key);
+    if (K) return K;
+    m3Init();
+    const W = { B: GB(), T: GB(), glow: [] }, rgb = (HERO_GLOW[id] || "255,255,255").split(",").map((v) => v / 255);
+    const col = "#" + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+    cy(W.B, "#fbfbf6", 0, 1.5, 0, 16, 3); tor(W.B, k >= 3 ? GOLD : col, 0, 2.6, 0, 16, 1.3, Math.PI / 2);
+    for (let i = 0; i < 1 + k; i++) { const a = (i - k / 2) * 0.4; mstar(W.B, GOLD, Math.sin(a) * 16.8, 2.6, Math.cos(a) * 16.8, 0.42, 0, a, 0); }
+    const gl = (HERO3[id] || HERO3.sparkle)(W.T, k, k >= 3);
+    for (const g of gl) W.glow.push(g);
+    if (k >= 2) W.glow.push([0, 0, 3, 0, 46, k >= 3 ? [1, 0.82, 0.3] : rgb, 0.35]);
+    K = { base: gBuild(W.B), top: gBuild(W.T), ht: 3, glow: W.glow };
+    M3.geo.set(key, K);
+    return K;
+  }
+
+  // ---- little 3D pictures of a model, for the upgrade panel, the upgrade book and the hero cards ----
+  const SNAP = { r: null, cache: new Map() };
+  function snapReady() {
+    if (SNAP.r !== null) return !!SNAP.r;
+    SNAP.r = false;
+    try {
+      if (!HAS3D || typeof THREE === "undefined") return false;
+      if (!G3.T) G3.T = THREE;
+      m3Init();
+      const T = G3.T, cv = document.createElement("canvas"); cv.width = cv.height = 256;
+      const r = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      r.setClearColor(0x000000, 0);
+      const scene = new T.Scene();
+      scene.add(new T.HemisphereLight(0xffffff, 0x9aa0b8, 0.62));
+      const sun = new T.DirectionalLight(0xffffff, 0.5); sun.position.set(-0.5, 1, 0.7); scene.add(sun);
+      const cam = new T.PerspectiveCamera(28, 1, 1, 4000);
+      const a = makeModel(), b = makeModel(); scene.add(a, b);
+      Object.assign(SNAP, { r, scene, cam, a, b, box: new T.Box3(), v: new T.Vector3() });
+      return true;
+    } catch (err) { SNAP.r = false; return false; }
+  }
+  // K: a kit {base, top, ht}; returns a canvas (size px) or null when 3D is not available
+  function snapKit(key, K, size = 128, yaw = 0.55) {
+    const ck = `${key}|${size}`;
+    if (SNAP.cache.has(ck)) return SNAP.cache.get(ck);
+    if (!snapReady()) return null;
+    const { r, scene, cam, a, b, box } = SNAP;
+    const put = (g, geo, h) => {
+      g.visible = !!geo; if (!geo) return;
+      g.userData.body.geometry = geo; g.userData.line.geometry = geo;
+      g.position.set(0, h, 0); g.rotation.set(0, yaw, 0); g.scale.set(1, 1, 1);
+      const m = g.userData.body.material; m.color.setRGB(1, 1, 1); m.emissive.setRGB(0, 0, 0); m.opacity = 1; m.transparent = false;
+      g.userData.line.material.uniforms.w.value = 1.1; g.userData.line.material.uniforms.op.value = 1;
+    };
+    put(a, K.base, 0); put(b, K.top, K.ht || 0);
+    box.makeEmpty(); a.updateMatrixWorld(true); b.updateMatrixWorld(true);
+    box.expandByObject(a); if (K.top) box.expandByObject(b);
+    const c = box.getCenter(new G3.T.Vector3()), sz = box.getSize(new G3.T.Vector3());
+    const rad = Math.max(sz.x, sz.y, sz.z) * 0.62 + 2, d = rad / Math.sin(14 * Math.PI / 180);
+    cam.position.set(c.x, c.y + d * Math.sin(0.5), c.z + d * Math.cos(0.5)); cam.lookAt(c); cam.updateProjectionMatrix();
+    r.setSize(size, size, false);
+    r.render(scene, cam);
+    const out = document.createElement("canvas"); out.width = out.height = size;
+    out.getContext("2d").drawImage(r.domElement, 0, 0);
+    if (SNAP.cache.size > 300) SNAP.cache.clear();
+    SNAP.cache.set(ck, out);
+    return out;
+  }
+  const snapTower = (type, paths, size) => { if (!snapReady()) return null; const UL = upgLook({ type, paths }); return snapKit(`t|${type}|${paths.join("")}`, towerKit(type, UL), size); };
+  const snapHero = (id, L, size) => { if (!snapReady()) return null; return snapKit(`h|${id}|${heroTier(L)}`, heroKit(id, L), size); };
   // ---- doodles ----
   function blob3(b, c0, sx = 1, sy = 0.85, sz = 1) { gA(b, M3.unit.sph, c0, 0, sy, 0, sx, sy, sz); }
   function eyes3(b, y, z, s = 1, gap = 0.34, x = 0) {
@@ -7182,17 +7328,11 @@
       const sq = 1 + Math.sin(kick * 9) * 0.08 * kick;
       const tint = tw.stun > 0 ? [0.62, 0.64, 0.7] : tw.glue > 0 ? [0.96, 0.98, 0.84] : [1, 1, 1];
       if (tw.type === "hero") {
-        const key = `${tw.hero}|${tw.hlvl}|${Math.floor(t * 20)}|${prog.look.hero[tw.hero] || ""}`;
-        if (G3.heroKey !== key) {
-          G3.heroKey = key;
-          const half = 48, S = 3, cv = G3.heroCv;
-          if (cv.width !== half * 2 * S) { cv.width = cv.height = half * 2 * S; }
-          const c = cv.getContext("2d"); c.setTransform(S, 0, 0, S, 0, 0); c.clearRect(0, 0, half * 2, half * 2);
-          drawHero(c, tw.hero, half, half, 1, tw.hlvl, 0, 0);
-          if (!G3.heroTex) G3.heroTex = { tex: new G3.T.CanvasTexture(cv), size: half * 2 };
-          G3.heroTex.tex.needsUpdate = true;
-        }
-        standee({ x: tw.x, y: tw.y, tex: G3.heroTex, mid: R * 1.2, lift, sx: 1 / sq, sy: sq, rot: (tw.rot || 0) * 0.5, tint, depth: 2.2 });
+        if (tw.aimX !== undefined && Math.hypot(tw.aimX - tw.x, tw.aimY - tw.y) > 4) tw.yaw3 = angLerp(tw.yaw3 ?? 0, yawTo(tw.aimX - tw.x, tw.aimY - tw.y), Math.min(1, dt * 12 || 0.2));
+        const K = heroKit(tw.hero, tw.hlvl), hy = tw.yaw3 || 0, hop = Math.abs(Math.sin(t * 3 + tw.x)) * 1.5;
+        model("tower3", K.base, { x: tw.x, y: tw.y, h: lift, sx: 1 / sq, sy: sq, tint, w: 1.2 });
+        model("turret3", K.top, { x: tw.x, y: tw.y, h: lift + K.ht + hop, yaw: hy, rz: (tw.rot || 0) * 0.3, sx: 1 / sq, sy: sq, tint, flash: tw.kick > 0.6 ? 0.15 : 0, w: 1.2 });
+        if (settings.vfx) for (const gl of K.glow) { const ca = Math.cos(gl[0] ? hy : 0), sa = Math.sin(gl[0] ? hy : 0); pushGlow(tw.x + gl[1] * ca + gl[3] * sa, lift + (gl[0] ? K.ht + hop : 0) + gl[2], tw.y - gl[1] * sa + gl[3] * ca, gl[4], gl[5], gl[6]); }
       } else {
         const mp = morphPose(tw), tv = mp && mp.old ? { ...tw, paths: tw.morph.paths, level: tw.morph.level } : tw;
         const UL = upgLook(tv);
@@ -7421,9 +7561,8 @@
     if (placing && hover.inside && started && !over) {
       const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
       const tex = placing === "hero" ? texFrom(`h|${heroId}|${prog.look.hero[heroId] || ""}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
-      if (placing === "hero") standee({ x: hover.x, y: hover.y, tex, mid: R * 1.12, lift: 10 + Math.sin(t * 5) * 2, opacity: ok ? 0.9 : 0.45, tint: ok ? [1, 1, 1] : [1, 0.6, 0.6], back: false });
-      else {
-        const K = towerKit(placing, null), go = { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55] };
+      {
+        const K = placing === "hero" ? heroKit(heroId, 1) : towerKit(placing, null), go = { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55] };
         model("ghost3", K.base, go);
         if (K.top) model("ghost3", K.top, { ...go, h: go.h + K.ht });
       }
@@ -7644,7 +7783,8 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "hero-pick";
       b.setAttribute("aria-pressed", String(settings.hero === id));
       const cv = document.createElement("canvas"); cv.width = 104; cv.height = 104;
-      const c = cv.getContext("2d"); c.scale(2, 2); drawHero(c, id, 26, 26, 0.8, 1, 0, 2);
+      const c = cv.getContext("2d"); const hs = settings.d3 && snapHero(id, 1, 104);
+      if (hs) c.drawImage(hs, 0, 0); else { c.scale(2, 2); drawHero(c, id, 26, 26, 0.8, 1, 0, 2); }
       const nb = document.createElement("b"); nb.textContent = hd.name;
       const r1 = document.createElement("span"); r1.textContent = hd.role;
       const r2 = document.createElement("span"); r2.textContent = `${hd.cost} glitter · ${hd.abilities.map((a) => a.name).join(", ")}`;
@@ -7810,6 +7950,18 @@
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const upanel = $("upanel");
   let panelKey = "";
+  // a picture of a sticker with the given upgrades: the 3D model in 3D view, the drawn sticker otherwise
+  function previewCanvas(type, paths, size) {
+    const snap = settings.d3 && snapTower(type, paths, size);
+    const cv = document.createElement("canvas"); cv.width = cv.height = size;
+    const c = cv.getContext("2d");
+    if (snap) c.drawImage(snap, 0, 0);
+    else {
+      const k = size / 40, mock = { type, paths, level: artLevel({ paths }), x: 0, y: 0 };
+      c.scale(k, k); drawDeco(c, mock, "back", 20, 21, 0.5, -0.06, 0); drawSticker(c, type, 20, 21, 0.5, mock.level, -0.06, 1.5); drawDeco(c, mock, "front", 20, 21, 0.5, -0.06, 0);
+    }
+    return cv;
+  }
   function renderPanel() {
     const t = selected && selected.type !== "hero" && towers.includes(selected) && started && !over ? selected : null;
     if (!t) { if (!upanel.hidden) upanel.hidden = true; panelKey = ""; return; }
@@ -7822,8 +7974,7 @@
     upanel.className = "upanel " + side;
     upanel.innerHTML = "";
     const head = mk("div", "up-head");
-    const cv = document.createElement("canvas"); cv.width = 80; cv.height = 80;
-    const c = cv.getContext("2d"); c.scale(2, 2); drawDeco(c, t, "back", 20, 21, 0.5, -0.06, 0); drawSticker(c, t.type, 20, 21, 0.5, t.level, -0.06, 1.5); drawDeco(c, t, "front", 20, 21, 0.5, -0.06, 0);
+    const cv = previewCanvas(t.type, t.paths, 128);
     const close = mk("button", "up-close", "Close"); close.type = "button";
     close.addEventListener("click", () => { selected = null; updateInfo(true); });
     head.append(cv, mk("b", "", `${TYPES[t.type].name} ${t.paths.join("-")}`), close);
@@ -7840,7 +7991,10 @@
         const up = P.ups[st.tier - 1];
         const bb = mk("button", "up-buy" + (coins < st.cost ? " poor" : ""));
         bb.type = "button";
-        bb.append(mk("b", "", `${up[0]} · ${st.cost}`), mk("span", "", up[1]));
+        const np = t.paths.slice(); np[pi] = st.tier;
+        const pv = previewCanvas(t.type, np, 96); pv.className = "up-pv"; pv.setAttribute("aria-hidden", "true");
+        bb.classList.add("has-pv");
+        bb.append(pv, mk("b", "", `${up[0]} · ${st.cost}`), mk("span", "", up[1]));
         bb.setAttribute("aria-label", `Buy ${up[0]} for ${st.cost} glitter: ${up[1]}. Shortcut ${[",", ".", "/"][pi]}`);
         bb.addEventListener("click", () => { ensureAudio(); buyUpgrade(t, pi); });
         box.append(bb);
@@ -7868,7 +8022,8 @@
     for (const type of ORDER) {
       const tb = mk("button", "ub-tab"); tb.type = "button"; tb.setAttribute("aria-pressed", String(type === ubType));
       const cv = document.createElement("canvas"); cv.width = 56; cv.height = 56;
-      const c = cv.getContext("2d"); c.scale(2, 2); drawSticker(c, type, 14, 15, 0.45, 1, -0.06, 1);
+      const c = cv.getContext("2d"); const ts = settings.d3 && snapTower(type, [0, 0, 0], 56);
+      if (ts) c.drawImage(ts, 0, 0); else { c.scale(2, 2); drawSticker(c, type, 14, 15, 0.45, 1, -0.06, 1); }
       tb.append(cv, mk("span", "", TYPES[type].name));
       if (!hasSt(type)) { tb.classList.add("lk"); tb.title = "Not unlocked yet: see Stickers in the lobby"; }
       if (canUnlockAny(type)) tb.append(mk("i", "dot"));
@@ -7885,7 +8040,9 @@
       P.ups.forEach((up, k) => {
         const tier = k + 1;
         const cell = mk("button", "ub-cell"); cell.type = "button";
-        cell.append(mk("b", "", `${tier}. ${up[0]}`), mk("span", "", up[1]));
+        const pp = [0, 0, 0]; pp[pi] = tier;
+        const pv = previewCanvas(ubType, pp, 88); pv.setAttribute("aria-hidden", "true");
+        cell.append(pv, mk("b", "", `${tier}. ${up[0]}`), mk("span", "", up[1]));
         if (tier <= un) { cell.classList.add("on"); cell.append(mk("em", "", "Unlocked")); cell.disabled = true; }
         else if (tier === un + 1) {
           const cost = XP_COST[k], ok = (prog.txp[ubType] || 0) >= cost;
