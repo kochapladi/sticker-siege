@@ -7362,7 +7362,18 @@
 </script>
 
 <script>
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // Updates: look for a new version whenever the game comes back to the screen, and reload by itself
+  // once it is in, but only while the lobby is showing (never in the middle of a game).
+  if ("serviceWorker" in navigator) addEventListener("load", () => {
+    const had = !!navigator.serviceWorker.controller; let pending = false;
+    const idle = () => { const g = (id) => document.getElementById(id); return g("lobby") && !g("lobby").hidden && g("packOpen").hidden && g("dev").hidden; };
+    const reloadSafe = () => { if (idle()) location.reload(); else pending = true; };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (had) reloadSafe(); });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((reg) => {
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+      setInterval(() => { if (pending) reloadSafe(); }, 3000);
+    }).catch(() => {});
+  });
 </script>
 </body>
 </html>
