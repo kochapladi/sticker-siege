@@ -6576,7 +6576,7 @@
   }
   // Capsule machine: a lucky draw paid with stamps you earn by playing. Nothing here costs real money,
   // the odds below are the real ones the code uses, and every 12th capsule without a prize is a prize.
-  const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12;
+  const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12, CAP_DUPE = 4;
   const CAP_ODDS = [
     { id: "s20",  w: 34, label: "20 stamps",          give: () => { prog.stamps += 20; } },
     { id: "s50",  w: 26, label: "50 stamps",          give: () => { prog.stamps += 50; } },
@@ -6606,11 +6606,9 @@
     let res;
     if (o.prize) {
       prog.cap.since = 0;
-      const left = capLeft();
-      if (left.length) {
-        const pick = left[Math.floor(Math.random() * left.length)];
-        prog.owned[pick.key] = 1; res = { prize: pick, text: `Capsule prize: ${pick.name}! Wear it in the Wardrobe.` };
-      } else { prog.gstars += 5; res = { text: "Capsule prize: you own every prize, so here are 5 glitter stars!" }; }
+      const all = capItems(), pick = all[Math.floor(Math.random() * all.length)];
+      if (!prog.owned[pick.key]) { prog.owned[pick.key] = 1; res = { prize: pick, text: `Capsule prize: ${pick.name}! Wear it in the Wardrobe.` }; }
+      else { prog.gstars += CAP_DUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; res = { prize: pick, text: `Capsule prize: ${pick.name}, but you have it already. It turns into ${CAP_DUPE} glitter stars!` }; }
     } else { prog.cap.since++; o.give(); res = { text: `You got ${o.label}.` }; }
     prog.cap.got[o.id] = (prog.cap.got[o.id] || 0) + 1;
     saveProg();
@@ -6648,7 +6646,7 @@
     side.append(res);
     const meter = mk("div", "cap-meter");
     const to = CAP_PITY - prog.cap.since;
-    meter.append(mk("span", "", left ? `Lucky meter: a capsule prize is guaranteed in ${to} ${to === 1 ? "capsule" : "capsules"} at most.` : "Lucky meter: you own every capsule prize."));
+    meter.append(mk("span", "", `Lucky meter: a capsule prize is guaranteed in ${to} ${to === 1 ? "capsule" : "capsules"} at most.`));
     const bar = mk("div", "tbar"); const f = mk("i"); f.style.width = `${Math.round(100 * prog.cap.since / (CAP_PITY - 1))}%`; bar.append(f); meter.append(bar);
     side.append(meter);
     const tbl = mk("table", "cap-odds");
@@ -6656,14 +6654,14 @@
     const tb = mk("tbody");
     for (const o of CAP_ODDS) {
       const tr = mk("tr", o.prize ? "prize" : "");
-      const td = mk("td", "", o.prize ? (left ? `Capsule prize (${left} of ${all} left to find)` : "5 glitter stars (every prize found)") : o.label);
+      const td = mk("td", "", o.prize ? `Capsule prize (you have ${all - left} of ${all})` : o.label);
       const b = mk("i", "bar"); b.style.width = `${o.w * 2}%`; td.append(b);
       tr.append(td, mk("td", "p", `${o.w}% (1 in ${Math.round(100 / o.w * 10) / 10})`), mk("td", "p", String(prog.cap.got[o.id] || 0)));
       tb.append(tr);
     }
     tbl.append(tb); side.append(tbl);
     box.append(m, side);
-    box.append(mk("p", "small", `Capsules cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above, and a capsule prize is always one you don't own yet. Max ${CAP_DAY} capsules a day. Opened in total: ${prog.cap.n}. On average a capsule gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
+    box.append(mk("p", "small", `Capsules cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each capsule prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. Max ${CAP_DAY} capsules a day. Opened in total: ${prog.cap.n}. On average a capsule gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
     return box;
   }
   function renderShop() {
