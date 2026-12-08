@@ -1254,6 +1254,10 @@
     duck: { shots: 1, splash: 0, chill: 0, knock: 0 },
     boat: { balls: 1, waveGlitter: 0 },
   };
+  // Late power: tier 4 and tier 5 upgrades add a little raw damage on top, more for stickers that fall behind late.
+  const LATE_DMG = { star: [1.1, 1.15], snow: [1.1, 1.2], rocket: [1.05, 1.1], zap: [1.1, 1.15], sun: [1.1, 1.2], cactus: [1.05, 1.1],
+    bubble: [1.1, 1.2], duck: [1.1, 1.15], boat: [1.05, 1.15] };
+  for (const ty in LATE_DMG) PATHS[ty].forEach((p) => [3, 4].forEach((k) => { p.ups[k][1] += `. +${Math.round((LATE_DMG[ty][k - 3] - 1) * 100)}% damage`; }));
   const ADD_KEYS = new Set(["dmg", "range", "splash", "chains", "blast", "waveGlitter", "lifeWave", "piles", "spikes", "popR"]);
   const MUL_KEYS = new Set(["dmgMul", "rate", "heat", "bombletMul", "valueMul"]);
   function getStats(t) {
@@ -1270,6 +1274,8 @@
         }
       }
     });
+    const top = t.paths ? Math.max(...t.paths) : 0, late = LATE_DMG[t.type];
+    if (late && top >= 4) s.dmg *= late[top >= 5 ? 1 : 0];
     s.dmg *= s.dmgMul * (1 + RB.dmg);
     s.range *= 1 + RB.range;
     if (s.rate) s.rate /= 1 + RB.rate;
@@ -1338,7 +1344,15 @@
       levels: { 2: "Longer range", 3: "Learned Overload", 4: "Charges faster, with lightning stripes", 5: "Fires faster", 6: "Sharper spikes",
                 7: "Learned Power Bank", 8: "Bigger battery and an antenna", 9: "Fires even faster", 10: "Golden Bolt: spikes zap a second doodle" } },
   };
+  // Late hero power: levels 8 to 10 each add a share of extra damage (full bonus at level 10).
+  const HERO_LATE = { sparkle: 0.1, rex: 0, hoot: 0.2, pip: 0.12, gizmo: 0.12, nori: 0.15, mossy: 0.2, bolt: 0.2 };
+  for (const id in HERO_LATE) if (HERO_LATE[id]) [8, 9, 10].forEach((L) => { HEROES[id].levels[L] += `. +${Math.round(HERO_LATE[id] * 100 * (L - 7) / 3)}% damage`; });
   function heroStats(id, L) {
+    const h = heroStats0(id, L), b = HERO_LATE[id] || 0;
+    if (b && L >= 8) h.dmg *= 1 + b * (L - 7) / 3;
+    return h;
+  }
+  function heroStats0(id, L) {
     if (id === "sparkle") return { dmg: (12 + 3 * L + (L >= 6 ? 6 : 0)) * (L >= 10 ? 1.5 : 1), rate: L >= 9 ? 0.37 : L >= 5 ? 0.45 : 0.55,
       range: 130 + (L >= 2 ? 15 : 0), splash: L >= 4 ? 24 : 0, shots: L >= 8 ? 3 : 1 };
     if (id === "rex") return { dmg: (16 + 4 * L + (L >= 8 ? 15 : 0)) * (L >= 10 ? 1.3 : 1), rate: L >= 9 ? 0.95 : L >= 5 ? 1.15 : 1.4,
