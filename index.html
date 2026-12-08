@@ -1460,8 +1460,24 @@
     sharpie: ["#2b2d36", "#f4f5f8", "#e0525b"],
     shredder: ["#9aa3b8", "#ffffff", "#e0525b"], scrap: ["#ffffff", "#9fc3e8", "#e0525b"],
   };
-  const hpScale = (w) => 1 + 0.25 * (w - 1) + 0.02 * (w - 1) * (w - 1);
+  // endless: past the last page every wave multiplies doodle health, so runs end in an exponential wall
+  const endK = (w) => w > MAX_WAVE ? Math.pow(1.12, w - MAX_WAVE) : 1;
+  const endSpd = (w) => w > MAX_WAVE ? Math.min(1.6, 1 + 0.025 * (w - MAX_WAVE)) : 1;
+  const endCount = (w) => w > MAX_WAVE ? Math.min(1.8, Math.pow(1.04, w - MAX_WAVE)) : 1;
+  const hpScale = (w) => (1 + 0.25 * (w - 1) + 0.02 * (w - 1) * (w - 1)) * endK(w);
   function buildWave(w) {
+    const q = buildWave0(w), k = endCount(w);
+    if (k <= 1) return q;
+    // endless: extra doodles squeezed in between the normal ones (bosses are not copied)
+    const extra = [];
+    for (const it of q) {
+      if (ENEMIES[it.kind].boss) continue;
+      let n = Math.floor(k - 1) + (Math.random() < (k - 1) % 1 ? 1 : 0);
+      for (let i = 1; i <= n; i++) extra.push({ t: it.t + i * 0.17, kind: it.kind, hpK: it.hpK });
+    }
+    return q.concat(extra).sort((a, b) => a.t - b.t);
+  }
+  function buildWave0(w) {
     const q = []; let t = 0;
     const real = w; w = Math.min(w, 20);
     const add = (kind, count, gap, hpK) => {
@@ -6210,7 +6226,7 @@
       if (e.slowT > 0 && Math.random() < dt * 8) fx({ x: e.x + (Math.random() - 0.5) * 22, y: e.y + (Math.random() - 0.5) * 22, vx: 0, vy: -22, life: 0.6, max: 0.6, size: 3.5, color: "#7cc4f0", shape: "spark", g: 0 });
       if (e.kind === "highlighter" && Math.random() < dt * 30) fx({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, size: 6, color: "#fff176", shape: "dot", g: 0 });
       if (e.born > 0) e.born = Math.max(0, e.born - dt * 2.5);
-      let spd = def.speed * D().spd * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
+      let spd = def.speed * D().spd * endSpd(wave) * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
       if (statics.length && statics.some((z) => Math.hypot(z.x - e.x, z.y - e.y) <= z.st.range)) spd *= 0.8;
       if (e.weakT > 0) e.weakT -= dt;
       if (e.armorOffT > 0) e.armorOffT -= dt;
@@ -10428,7 +10444,8 @@
       prog.endl[mapId] = wave;
       if (prev >= MAX_WAVE && !endlessRec) { endlessRec = true; word(W / 2, 128, "NEW RECORD!", "#7b5cff"); sfx("gold"); }
     }
-    if (wave === MAX_WAVE) say(W / 2, 96, "Past the last page of the homework… keep going!", "#7b5cff", 2.4, 22);
+    if (wave === MAX_WAVE) say(W / 2, 96, "Past the last page! From now on every wave gets much tougher…", "#7b5cff", 2.6, 22);
+    if (wave > MAX_WAVE) say(W / 2, 96, `Next wave: doodles ×${(hpScale(wave + 1) / hpScale(MAX_WAVE)).toFixed(1)} health`, "#7b5cff", 2, 20);
     if (wave % 10 === 0) { prog.gstars += 1; say(W / 2, 128, `Wave ${wave}! +1 glitter star`, "#7b5cff", 2.2, 24); sfx("levelup"); }
     if (wave >= 25) earn("endless");
     saveProg();
