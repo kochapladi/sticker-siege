@@ -1376,6 +1376,11 @@
     frog:    { hp: 70,  speed: 40, reward: 8,  r: 15, hopper: true },
     brolly:  { hp: 95,  speed: 40, reward: 9,  r: 17, brolly: true },
     cloud:   { hp: 1800, speed: 24, reward: 130, r: 34, boss: true, fly: true, rainer: true, spawner: { kind: "drip", n: 3, every: 4.5, word: "DRIP DROP!" } },
+    // desk drawer doodles
+    staple:  { hp: 42,  speed: 50, reward: 5,  r: 13, zig: true },
+    tape:    { hp: 170, speed: 25, reward: 12, r: 17, taper: true },
+    cat:     { hp: 52,  speed: 84, reward: 6,  r: 14, shrink: true },
+    sharpie: { hp: 115, speed: 42, reward: 10, r: 15, inkproof: true },
   };
   const PAINTS = ["#e0525b", "#4aa8ff", "#3cbf7a", "#ff9a2e", "#9b6bff", "#ff6fa0"];
   const BOSS_END = { stain: ["SPLAT!", "#8b5a2b", "boss"], scissors: ["SNAPPED!", "#5a6170", "snip"], duster: ["WIPED OUT!", "#5a6170", "duster"],
@@ -1404,6 +1409,10 @@
     frog: "New doodle: Frog. It hops ahead, right over spines.",
     brolly: "New doodle: Umbrella. Lobbed shots bounce off it.",
     cloud: "Boss: Rain Cloud. Its rain soaks land stickers!",
+    staple: "New doodle: Staple. It zigzags in hops and can't be hit mid-air.",
+    tape: "New doodle: Tape Roll. Stickers aiming into its sticky trail fire slower.",
+    cat: "New doodle: Doodle Cat. Super quick, and it shrinks with every hit.",
+    sharpie: "New doodle: Sharpie. Permanent ink: Rainbow paint can't hurt it.",
   };
   const KILL_COLS = {
     stain: ["#8b5a2b", "#c08a55", "#6e401c"], smudge: ["#55575f", "#9a9ca6", "#3d3f46"],
@@ -1420,6 +1429,8 @@
     queen: ["#7a2f2f", "#2b2023", "#ffd23f"],
     drip: ["#4aa8ff", "#9fdcff", "#ffffff"], frog: ["#3cbf7a", "#2a8f5a", "#c8f0a0"], brolly: ["#e0525b", "#ffd23f", "#4aa8ff"],
     cloud: ["#8fa3b8", "#dfe7ef", "#4aa8ff"],
+    staple: ["#b8c0cc", "#7d8597", "#ffffff"], tape: ["#f3e3ad", "#c49a5c", "#fff8de"], cat: ["#f6f3ea", "#2b3a8c", "#ff8fab"],
+    sharpie: ["#2b2d36", "#f4f5f8", "#e0525b"],
   };
   const hpScale = (w) => 1 + 0.25 * (w - 1) + 0.02 * (w - 1) * (w - 1);
   function buildWave(w) {
@@ -1452,8 +1463,10 @@
       if (w >= 3) add("splodge", 1 + Math.floor(w / 2), 1.3);
       if (w >= 4) add("glue", 1 + Math.floor((w - 3) / 2), 2);
       if (w >= 7) add("crayon", w * 2, 0.3);
-      if (w >= 8) add("splodge", w - 4, 0.8);
-      if (w >= 10) add("glue", w - 7, 1.2);
+      if (w >= 5) add("sharpie", Math.floor((w - 3) / 2), 1.3);
+      if (w >= 8) add("splodge", w - 6, 0.8);
+      if (w >= 9) add("tape", 1 + Math.floor((w - 9) / 3), 2.4);
+      if (w >= 10) add("glue", w - 8, 1.2);
       if (w >= 11) add("dot", w * 3, 0.18);
       bosses("tube");
       return q;
@@ -1481,15 +1494,19 @@
       return q;
     }
     add("scribble", 5 + w * 2, Math.max(0.45, 0.9 - w * 0.03));
-    if (w >= 3) add("plane", 2 + Math.floor(w * 1.1), 0.45);
+    if (w >= 3) add("plane", 2 + Math.floor(w * (w >= 5 ? 0.8 : 1.1)), 0.45);
+    if (w >= 4) add("cat", 1 + Math.floor((w - 3) / 2), 0.6);
+    if (w >= 5) add("staple", Math.floor((w - 3) / 2), 0.8);
     if (w >= 4) add("smudge", Math.floor(w / 2), 1.5);
     if (w >= 6) add("eraser", 1 + Math.floor((w - 5) / 2), 1.8);
     if (w >= 8) add("highlighter", w - 5, 0.6);
-    if (w >= 7) add("scribble", w * 2, 0.35);
+    if (w >= 7) add("scribble", w, 0.35);
+    if (w >= 7) add("cat", Math.floor(w / 2), 0.45);
     if (w >= 5) add("blot", Math.floor(w / 2), 1.4);
+    if (w >= 9) add("tape", 1 + Math.floor((w - 9) / 3), 2.4);
     if (w >= 7) add("clip", w - 5, 1.2);
     if (w >= 9) add("pen", 1 + Math.floor((w - 9) / 2), 2.5);
-    if (w >= 11) add("smudge", w - 8, 0.9);
+    if (w >= 11) add("smudge", w - 9, 0.9);
     if (w === 5) add("stain", 1, 3);
     if (w === 10) add("scissors", 1, 3);
     if (w === 15 && real === 15) { add("stain", 2, 3); add("scissors", 1, 3); }
@@ -1711,7 +1728,7 @@
   // ---------- Game state ----------
   let coins, lives, wave, waveActive, queue, waveTime, spawnN, autoT, lostThisWave;
   let drops = [], waveSpan = 30, jarTotal = 0, spikes = [], walls = [], lootT = 0, pokes = 0, rockAsk = null, rockAskT = 0;
-  let towers = [], enemies = [], shots = [], parts = [], texts = [], decals = [], bolts = [], zones = [], newborn = [];
+  let towers = [], enemies = [], shots = [], parts = [], texts = [], decals = [], bolts = [], zones = [], newborn = [], tapes = [], tapeChk = 0, lastTgt = null;
   let seen = {}, xpHinted = false;
   let skyT = 0, timers = [], clock = 0, stormT = 0, stormTick = 0, stormDmg = 0, frenzyT = 0, quizFlash = 0;
   let shake = 0, vignette = 0, lastWord = 0, hitstop = 0;
@@ -1727,7 +1744,7 @@
     buildPaths();
     coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
     spawnN = 0; autoT = 0; lostThisWave = false;
-    towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; seen = {}; drops = []; jarTotal = 0;
+    towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; tapes = []; seen = {}; drops = []; jarTotal = 0;
     spikes = []; walls = []; lootT = 0; pokes = 0;
     rewardedWave = 0; timers = []; clock = 0; skyT = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
     shake = 0; vignette = 0; hitstop = 0;
@@ -3572,6 +3589,57 @@
         for (let i = 0; i < 6; i++) { const x = -22 + i * 9, y = 26 + ((t * 60 + i * 13) % 18); c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y + 6); c.stroke(); }
       }
       eyes(c, e, 0, -2, 6.5, true);
+    } else if (e.kind === "staple") {
+      const air = e.hopT > 0, sp = air ? 3 : 0;
+      c.save(); c.rotate((e.zz || 1) * (air ? 0.18 : 0.04) + Math.sin(t * 10 + e.seed) * 0.04);
+      c.lineCap = "round"; c.lineJoin = "round";
+      const leg = () => { c.beginPath(); c.moveTo(-11 - sp, 9); c.lineTo(-11, -5); c.lineTo(11, -5); c.lineTo(11 + sp, 9); };
+      leg(); c.strokeStyle = "#4b4d57"; c.lineWidth = 6.5; c.stroke();
+      leg(); c.strokeStyle = "#c9ced8"; c.lineWidth = 4; c.stroke();
+      c.beginPath(); c.moveTo(-10, -6.2); c.lineTo(10, -6.2); c.strokeStyle = "#ffffff"; c.lineWidth = 1.4; c.stroke();
+      if (!air) { c.fillStyle = "#7d8597"; c.beginPath(); c.moveTo(-13, 9); c.lineTo(-9, 9); c.lineTo(-11, 12); c.closePath(); c.moveTo(9, 9); c.lineTo(13, 9); c.lineTo(11, 12); c.closePath(); c.fill(); }
+      c.restore();
+      eyes(c, e, 0, -10, 3.2, true);
+    } else if (e.kind === "tape") {
+      const dir = Math.cos(e.a) < -0.2 ? -1 : 1, spin = (e.d || 0) / 15 * dir;
+      c.fillStyle = "rgba(214,186,110,0.55)"; c.fillRect(dir > 0 ? -24 : 0, 12, 24, 5);
+      c.beginPath(); c.arc(0, 0, 16, 0, 7); c.fillStyle = "#f3e3ad"; c.fill();
+      c.strokeStyle = "#a8803c"; c.lineWidth = 1.6; c.stroke();
+      c.strokeStyle = "rgba(168,128,60,0.35)"; c.lineWidth = 1;
+      for (const rr of [12.5, 10]) { c.beginPath(); c.arc(0, 0, rr, 0, 7); c.stroke(); }
+      c.beginPath(); c.arc(0, 0, 8, 0, 7); c.fillStyle = "#c49a5c"; c.fill(); c.strokeStyle = "#8b6a3a"; c.lineWidth = 1.2; c.stroke();
+      c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fillStyle = "#f7f3e8"; c.fill();
+      c.save(); c.rotate(spin); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 2; c.lineCap = "round";
+      c.beginPath(); c.arc(0, 0, 13.5, -0.5, 0.4); c.stroke(); c.beginPath(); c.arc(0, 0, 13.5, 2.6, 3.0); c.stroke(); c.restore();
+      c.fillStyle = "#e9d496"; c.beginPath(); c.moveTo(dir * -6, 15.5); c.lineTo(dir * -16, 15.5); c.lineTo(dir * -14, 18); c.lineTo(dir * -6, 17.5); c.closePath(); c.fill();
+      eyes(c, e, dir * 2, -9, 3.6);
+    } else if (e.kind === "cat") {
+      const dir = Math.cos(e.a) < -0.2 ? -1 : 1, z = e.sz || 1, run = Math.sin(t * 22 + e.seed);
+      c.save(); c.scale(z * dir, z);
+      c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#2b3a8c"; c.lineWidth = 1.8;
+      c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(-20, -4 + run * 3, -17, -14 + run * 2); c.stroke();
+      c.beginPath(); c.moveTo(-7, 6); c.lineTo(-9 - run * 3, 11); c.moveTo(-3, 6); c.lineTo(-1 + run * 3, 11); c.moveTo(4, 6); c.lineTo(2 + run * 3, 11); c.moveTo(8, 6); c.lineTo(10 - run * 3, 11); c.stroke();
+      c.beginPath(); c.ellipse(-1, 1, 11, 7, 0, 0, 7); c.fillStyle = "#f6f3ea"; c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-5, -5); c.lineTo(-4, -1); c.moveTo(-1, -6); c.lineTo(0, -2); c.moveTo(3, -5.5); c.lineTo(3.5, -2); c.stroke();
+      c.beginPath(); c.moveTo(4, -9); c.lineTo(5, -18); c.lineTo(9, -12); c.lineTo(13, -18); c.lineTo(15, -8);
+      c.quadraticCurveTo(17, 0, 10, 1); c.quadraticCurveTo(3, 0, 4, -9); c.closePath(); c.fillStyle = "#f6f3ea"; c.fill(); c.stroke();
+      c.fillStyle = "#ff8fab"; c.beginPath(); c.moveTo(11, -4.5); c.lineTo(13, -4.5); c.lineTo(12, -3); c.closePath(); c.fill();
+      c.lineWidth = 0.9; c.beginPath(); c.moveTo(14, -3.5); c.lineTo(20, -5); c.moveTo(14, -2.5); c.lineTo(20, -1.5); c.stroke();
+      c.restore();
+      eyes(c, e, dir * 9.5 * z, -8 * z, 2.5 * Math.max(0.75, z));
+    } else if (e.kind === "sharpie") {
+      if (fxOn && !bare) { c.fillStyle = "rgba(43,45,54,0.12)"; c.beginPath(); c.arc(0, 0, def.r + 6, 0, 7); c.fill(); }
+      c.save(); c.rotate(e.a + Math.sin(t * 7 + e.seed) * 0.05);
+      rrect(c, -19, -6.5, 6, 13, 3); c.fillStyle = "#2b2d36"; c.fill();
+      rrect(c, -14, -6, 22, 12, 2); c.fillStyle = "#3a3d4a"; c.fill();
+      c.fillStyle = "#f4f5f8"; c.fillRect(-10, -6, 12, 12);
+      c.fillStyle = "#2b2d36"; c.font = "bold 7px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("INK", -4, 0.5);
+      c.fillStyle = "#e0525b"; c.fillRect(3.5, -6, 2, 12);
+      rrect(c, 8, -5, 5, 10, 1.5); c.fillStyle = "#2b2d36"; c.fill();
+      c.beginPath(); c.moveTo(13, -3.2); c.lineTo(19.5, -1); c.lineTo(19.5, 1); c.lineTo(13, 3.2); c.closePath(); c.fillStyle = "#14151b"; c.fill();
+      c.fillStyle = "rgba(255,255,255,0.25)"; c.fillRect(-18, -5, 26, 2);
+      c.restore();
+      eyes(c, e, 0, -11, 3.2, true);
     } else if (e.kind === "stain") {
       c.beginPath(); c.arc(0, 0, def.r, 0, 7);
       c.fillStyle = "rgba(160,105,55,0.35)"; c.fill();
@@ -4393,6 +4461,26 @@
     }
     c.restore();
   }
+  // sticky tape trail left by tape rolls: one union path so overlaps stay even
+  function drawTapes(c) {
+    if (!tapes.length) return;
+    c.save();
+    const strip = (p, k) => { const ca = Math.cos(p.a), sa = Math.sin(p.a), hl = 7, hw = 9 * k;
+      c.moveTo(p.x - ca * hl + sa * hw, p.y - sa * hl - ca * hw); c.lineTo(p.x + ca * hl + sa * hw, p.y + sa * hl - ca * hw);
+      c.lineTo(p.x + ca * hl - sa * hw, p.y + sa * hl + ca * hw); c.lineTo(p.x - ca * hl - sa * hw, p.y - sa * hl + ca * hw); c.closePath(); };
+    for (const [lo, hi, al] of [[1.2, 99, 1], [0.6, 1.2, 0.6], [0, 0.6, 0.3]]) {
+      c.beginPath(); let n = 0;
+      for (const p of tapes) if (p.life > lo && p.life <= hi) { strip(p, 1); n++; }
+      if (!n) continue;
+      c.fillStyle = `rgba(214,186,110,${(0.5 * al).toFixed(3)})`; c.fill();
+      c.beginPath();
+      for (const p of tapes) if (p.life > lo && p.life <= hi) strip(p, 0.55);
+      c.fillStyle = `rgba(255,246,210,${(0.35 * al).toFixed(3)})`; c.fill();
+    }
+    c.fillStyle = "rgba(255,255,255,0.6)";
+    for (let i = 0; i < tapes.length; i += 5) { const p = tapes[i]; if (p.life < 1) continue; c.beginPath(); c.arc(p.x + Math.sin(p.a + i) * 4, p.y + Math.cos(i * 1.7) * 4, 1.3, 0, 7); c.fill(); }
+    c.restore();
+  }
   function drawDecals() {
     for (const d of decals) {
       ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
@@ -4639,6 +4727,15 @@
       if (Math.random() < 0.6) say(e.x, e.y - 20, "whoosh", "#7d8597", 0.6, 16);
       return;
     }
+    if (def0.zig && e.hopT > 0) {
+      if (!opts.quiet && Math.random() < 0.35) { say(e.x, e.y - 30, "miss!", "#7d8597", 0.5, 15); sparksToward(e.x, e.y - 10, -Math.PI / 2, 2, ["#ffffff", "#b8c0cc"], 110); }
+      return;
+    }
+    if (def0.inkproof && opts.paint) {
+      if (!opts.quiet && Math.random() < 0.4) say(e.x, e.y - 28, "permanent!", "#2b2d36", 0.6, 15);
+      e.flash = Math.max(e.flash, 0.02);
+      return;
+    }
     if (e.brittleT > 0) dmg *= 2;
     if (e.weakT > 0) dmg *= 1.5;
     if (def0.brolly && opts.lob) {
@@ -4671,6 +4768,11 @@
       }
     }
     e.hp -= dmg; e.lastHit = 0;
+    if (def0.shrink && e.hp > 0) {
+      const was = e.sz || 1;
+      e.sz = Math.max(0.5, was * (opts.quiet ? 0.992 : 0.93));
+      if (was >= 0.7 && e.sz < 0.7) { say(e.x, e.y - 22, "mew!", "#2b3a8c", 0.7, 16); puffs(e.x, e.y, 2, "#f6f3ea"); }
+    }
     if (opts.hero) gainXP(dmg * 0.15);
     if (e.kind === "scribble" && !e.enraged && e.hp > 0 && e.hp < e.maxHp * 0.5) {
       e.enraged = true;
@@ -4742,6 +4844,7 @@
       if (e.x < 0 || e.y < 0 || e.x > W || e.y > H) continue;
       if (Math.hypot(e.x - t.x, e.y - t.y) <= s.range + ENEMIES[e.kind].r * 0.5 && e.d > bestD) { bestD = e.d; target = e; }
     }
+    lastTgt = target;
     return target;
   }
 
@@ -4755,7 +4858,7 @@
     for (const b of t.beams) {
       const e = b.e;
       b.heat = Math.min(1, b.heat + dt * 0.55 * s.heat);
-      const dps = s.dmg * (1 + s.maxHeat * b.heat) / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1);
+      const dps = s.dmg * (1 + s.maxHeat * b.heat) / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1) * (e.onTape ? 0.67 : 1);
       damage(e, dps * dt, "#ff7a1a", t.level, { quiet: true, pierce: true });
       if (s.burn) { e.burnT = 2; e.burnDps = Math.max(e.burnDps || 0, dps * s.burn); if (s.wildfire) e.wild = true; }
       if (s.trail && Math.random() < dt * 1.2) zones.push({ x: e.x, y: e.y, r: 22, life: 2, max: 2, dps: s.dmg * 0.6, tick: 0, lvl: t.level, seed: Math.random() * 6, fire: true });
@@ -5077,7 +5180,7 @@
         const px = en.x - x, py = en.y - y, along = px * ca + py * sa, side = -px * sa + py * ca;
         if (along < f - 30 || along > f + 18 || Math.abs(side) > w + ENEMIES[en.kind].r) continue;
         hit.add(en); en.kb = 1.6; en.squash = 1;
-        if (Math.hypot(px, py) > s.splash) damage(en, s.dmg * 0.5, "#4aa8ff", s.lvl, { lob: true });
+        if (Math.hypot(px, py) > s.splash) damage(en, s.dmg * 0.5, "#4aa8ff", s.lvl, { lob: true, paint: true });
       }
       if (!settings.vfx) return;
       for (let i = 0, n = fxN(5); i < n; i++) {
@@ -5763,6 +5866,19 @@
         if (e.hopT > 0) { e.hopT -= dt; spd *= 3.6; }
         else if (e.hopCd <= 0 && !(e.stunT > 0)) { e.hopT = 0.45; e.hopCd = 2.6; puffs(e.x, e.y + 8, 2, "#cfe8d6"); }
       }
+      if (def.zig && onBoard(e)) {
+        e.hopCd = (e.hopCd ?? 0.5 + (e.seed % 1)) - dt;
+        if (e.hopT > 0) {
+          e.hopT -= dt; spd *= 2.1;
+          e.zo = (e.zo || 0) + ((e.zz || 1) * 12 - (e.zo || 0)) * Math.min(1, dt * 9);
+          if (e.hopT <= 0 && onBoard(e)) { puffs(e.x, e.y + 8, 1, "#dfe3ea"); if (juicy()) fx({ k: "wave", x: e.x, y: e.y + 8, r0: 3, r1: 16, color: "rgba(125,133,151,", wd: 2, life: 0.25, max: 0.25 }); }
+        } else if (e.hopCd <= 0 && !(e.stunT > 0)) { e.hopT = 0.45; e.hopCd = 1.35; e.zz = -(e.zz || 1); }
+      }
+      if (def.taper && onBoard(e)) {
+        e.tapeCd = (e.tapeCd ?? 0) - dt;
+        if (e.tapeCd <= 0 && !(e.stunT > 0)) { e.tapeCd = 0.2; if (tapes.length < 400) tapes.push({ x: e.x, y: e.y, a: e.a, life: 7, max: 7 }); }
+      }
+      if (def.inkproof && Math.random() < dt * 1.5 && onBoard(e)) splat(e.x - Math.cos(e.a) * 14, e.y - Math.sin(e.a) * 14, "#2b2d36", 0.18);
       if (def.rainer && onBoard(e)) {
         e.rainCd = (e.rainCd ?? 4) - dt;
         if (settings.vfx && Math.random() < dt * 25) fx({ x: e.x + (Math.random() - 0.5) * 60, y: e.y + 10, vx: -10, vy: 260, life: 0.25, max: 0.25, size: 3, color: "#4aa8ff", shape: "dot", g: 0 });
@@ -5823,6 +5939,7 @@
         else e.d = w.d;
       }
       const p = posAt(e.d, e.pi); e.x = p.x; e.y = p.y; e.a = p.a;
+      if (e.zo) { e.x -= Math.sin(e.a) * e.zo; e.y += Math.cos(e.a) * e.zo; }
       if (def.eraser && e.x > 0 && e.y > 0 && e.x < W && e.y < H) {
         e.abil -= dt;
         if (e.abil <= 0) {
@@ -5940,8 +6057,16 @@
       if (t.type === "sun") { sunUpdate(t, dt); continue; }
       t.cd -= dt / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1) * (armada && TYPES[t.type].water ? 1.25 : 1);
       if (t.cd <= 0) {
-        if (fire(t)) { t.cd = t.st.rate; t.kick = 1; }
-        else t.cd = 0.1;
+        lastTgt = null;
+        if (fire(t)) {
+          t.cd = t.st.rate; t.kick = 1;
+          if (lastTgt && lastTgt.onTape) {
+            t.cd *= 1.5;
+            t.tapeMsg = (t.tapeMsg || 0) - 1;
+            if (t.tapeMsg <= 0) { t.tapeMsg = 6; say(t.x, t.y - 30, "sticky!", "#a8803c", 0.8, 15); }
+            fx({ x: t.x + rnd(-10, 10), y: t.y - 8, vx: rnd(-20, 20), vy: -30, life: 0.5, max: 0.5, size: 5, color: "#f3e3ad", shape: "shard", g: 0, rot: Math.random() * 6 });
+          }
+        } else t.cd = 0.1;
       }
     }
     tagShots();
@@ -5986,7 +6111,7 @@
           s.done = true;
           let hits = 0;
           for (const e of enemies) if (!e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) {
-            damage(e, s.dmg, "#8a55e8", s.lvl, { lob: true }); hits++;
+            damage(e, s.dmg, "#8a55e8", s.lvl, { lob: true, paint: true }); hits++;
             if (s.sticky && !ENEMIES[e.kind].noSlow) { e.slowM = Math.min(e.slowT > 0 ? e.slowM : 1, s.sticky); e.slowT = Math.max(e.slowT, 2); }
             if (s.prism) e.armorOffT = 3;
             if (s.spectrum) e.weakT = 3;
@@ -6132,7 +6257,7 @@
     for (const z of zones) {
       z.life -= dt; z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && Math.hypot(e.x - z.x, e.y - z.y) <= z.r) {
-        damage(e, z.dps * 0.25, z.fire ? "#e8630a" : z.fizz ? "#2f8fd6" : "#8a55e8", z.lvl, { quiet: true });
+        damage(e, z.dps * 0.25, z.fire ? "#e8630a" : z.fizz ? "#2f8fd6" : "#8a55e8", z.lvl, { quiet: true, paint: !z.fire && !z.fizz });
         if (!z.fire && juicy() && Math.random() < 0.45) {
           fx({ k: "wave", x: e.x, y: e.y + 6, r0: 4, r1: 24, color: z.fizz ? "rgba(150,210,255," : "rgba(255,255,255,", wd: 3, life: 0.35, max: 0.35 });
           for (let i = 0; i < 3; i++) fx({ x: e.x + rnd(-6, 6), y: e.y + 4, vx: rnd(-50, 50), vy: rnd(-110, -60), life: 0.4, max: 0.4, size: rnd(2.5, 4), color: z.fizz ? "#bfe6ff" : RAINBOW[Math.floor(Math.random() * 6)], shape: "dot", g: 380 });
@@ -6141,6 +6266,19 @@
       if (Math.random() < dt * 6) fx({ x: z.x + (Math.random() - 0.5) * z.r, y: z.y + (Math.random() - 0.5) * z.r * 0.6, vx: 0, vy: -20, life: 0.5, max: 0.5, size: 3, color: z.fire ? (Math.random() < 0.5 ? "#ff8a3d" : "#ffd23f") : z.fizz ? "#ffffff" : RAINBOW[Math.floor(Math.random() * 6)], shape: "dot", g: z.fire ? -40 : 0 });
     }
     zones = zones.filter((z) => z.life > 0);
+    if (tapes.length) {
+      for (const p of tapes) p.life -= dt;
+      tapes = tapes.filter((p) => p.life > 0);
+    }
+    tapeChk -= dt;
+    if (tapeChk <= 0) {
+      tapeChk = 0.1;
+      for (const e of enemies) {
+        e.onTape = false;
+        if (!tapes.length || ENEMIES[e.kind].fly) continue;
+        for (const p of tapes) if (Math.abs(p.x - e.x) < 14 && Math.abs(p.y - e.y) < 14) { e.onTape = true; break; }
+      }
+    }
     for (const b of bolts) b.life -= dt;
     bolts = bolts.filter((b) => b.life > 0);
     if (newborn.length) { enemies.push(...newborn); newborn.length = 0; }
@@ -6385,6 +6523,7 @@
     ctx.setTransform(scale, 0, 0, scale, shx * scale, shy * scale);
     drawWaterFx(ctx, t);
     drawDecals();
+    drawTapes(ctx);
     for (const z of zones) drawZone(ctx, z, t);
 
     drawSpikes(ctx); drawWalls(ctx, t);
@@ -7760,6 +7899,20 @@
     brolly(b, C) { const U = M3.unit; gA(b, U.cyl8, C[0], 0, 1.35, 0, 1.05, 0.1, 1.05); gA(b, new G3.T.CylinderGeometry(0, 1, 1, 8), C[0], 0, 1.65, 0, 1.05, 0.55, 1.05); gA(b, U.cyl, INK, 0, 0.65, 0, 0.06, 1.4, 0.06); gA(b, U.sph, C[1], 0, 2, 0, 0.12); gA(b, U.sph, C[2], 0, 0.6, 0, 0.42, 0.55, 0.42); eyes3(b, 0.8, 0.38, 0.75, 0.24); },
     cloud(b, C) { const U = M3.unit; [[0, 0.95, 0, 0.8], [0.7, 0.75, 0, 0.6], [-0.7, 0.75, 0, 0.6], [0.35, 1.35, -0.2, 0.55], [-0.3, 1.3, -0.25, 0.5]].forEach(([x, y, z, r], i) => gA(b, U.sph, i ? C[1] : C[0], x, y, z, r)); eyes3(b, 1.05, 0.78, 1); gA(b, U.smile, INK, 0, 0.8, 0.8, 0.18, 0.14, 0.12, 0, 0, Math.PI); },
   };
+  Object.assign(DOODLE3, {
+    staple(b, C) { const U = M3.unit; gA(b, U.box, C[0], 0, 1.15, 0, 0.34, 0.24, 1.7); for (const s of [-1, 1]) gA(b, U.box, C[0], 0, 0.62, s * 0.74, 0.34, 1.0, 0.24, s * 0.1, 0, 0); gA(b, U.box, C[2], 0.1, 1.28, 0, 0.1, 0.05, 1.5); eyes3(b, 1.45, 0.6, 0.85, 0.32); },
+    tape(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.95, 0, 0.95, 0.72, 0.95, 0, 0, Math.PI / 2); gA(b, U.cyl, C[1], 0, 0.95, 0, 0.52, 0.76, 0.52, 0, 0, Math.PI / 2); gA(b, U.cyl, "#5a4a35", 0, 0.95, 0, 0.38, 0.78, 0.38, 0, 0, Math.PI / 2); gA(b, U.box, C[0], 0, 0.03, -0.9, 0.66, 0.05, 1.1); eyes3(b, 1.45, 0.75, 0.85, 0.3); },
+    cat(b, C) {
+      const U = M3.unit;
+      gA(b, U.sph, C[0], 0, 0.62, -0.15, 0.62, 0.52, 0.9); gA(b, U.sph, C[0], 0, 1.12, 0.62, 0.55, 0.5, 0.5);
+      for (const s of [-1, 1]) { gA(b, U.cone, C[0], s * 0.3, 1.62, 0.6, 0.2, 0.38, 0.13, 0, 0, -s * 0.2); gA(b, U.cone, C[2], s * 0.3, 1.6, 0.66, 0.11, 0.24, 0.06, 0, 0, -s * 0.2);
+        for (const zz of [-0.55, 0.3]) gA(b, U.cyl, C[0], s * 0.32, 0.22, zz, 0.1, 0.45, 0.1); }
+      for (let i = 0; i < 3; i++) gA(b, U.box, C[1], 0, 1.08, -0.5 + i * 0.3, 0.7, 0.06, 0.07);
+      gA(b, U.cyl, C[0], 0, 1.05, -1.05, 0.08, 0.85, 0.08, -0.6, 0, 0); gA(b, U.sph, C[2], 0, 1.05, 1.1, 0.08);
+      eyes3(b, 1.22, 0.98, 0.72, 0.26);
+    },
+    sharpie(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.5, -0.25, 0.45, 1.5, 0.45, Math.PI / 2, 0, 0); gA(b, U.cyl, C[1], 0, 0.5, -0.2, 0.47, 0.75, 0.47, Math.PI / 2, 0, 0); gA(b, U.cyl, C[2], 0, 0.5, 0.25, 0.48, 0.12, 0.48, Math.PI / 2, 0, 0); gA(b, U.cyl, C[0], 0, 0.5, 0.62, 0.38, 0.35, 0.38, Math.PI / 2, 0, 0); gA(b, U.cone, "#14151b", 0, 0.5, 0.98, 0.24, 0.45, 0.24, Math.PI / 2, 0, 0); eyes3(b, 0.95, 0.05, 0.8, 0.28); },
+  });
   function enemyGeo(e) {
     const def = ENEMIES[e.kind], C = e.col ? [e.col, "#ffffff", e.col] : KILL_COLS[e.kind] || ["#24357f", "#4a5bc0", "#ffffff"];
     const key = `${e.kind}|${e.col || ""}|${e.kind === "snail" && e.shellT > 0 ? 1 : 0}`;
@@ -7875,6 +8028,7 @@
     drawWaterFx(g, t);
     drawDecals();
     drawSpikes(g); drawWalls(g, t);
+    drawTapes(g);
     for (const z of zones) drawZone(g, z, t);
     if (selected) rangeCircle(selected.x, selected.y, rangeOf(selected), true, selected);
     if (placing && hover.inside && started && !over) rangeCircle(hover.x, hover.y, TYPES[placing].range, !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost, placing);
@@ -8005,7 +8159,7 @@
       const ma = e.a ?? 0, walk = fxOn && !e.stunT && !def.fly ? Math.sin(t * 11 + e.seed * 9) : 0;
       const ty3 = Math.max(-1.75, Math.min(1.75, yawTo(Math.cos(ma), Math.sin(ma))));
       e.yaw3 = angLerp(e.yaw3 ?? ty3, ty3, Math.min(1, dt * 10 || 0.15));
-      const rr = def.r * 1.4;
+      const rr = def.r * 1.4 * (e.sz || 1);
       model("doodle3", enemyGeo(e), { x, y, h: bob + hop + fly + bub, yaw: e.yaw3 + (e.kind === "scissors" && e.dashT > 0 ? Math.sin(t * 40) * 0.2 : 0),
         rz: walk * 0.1 + (e.kind === "plane" ? Math.sin(t * 3 + e.seed) * 0.25 : 0), rx: e.kind === "plane" ? -0.12 : 0,
         sx: rr * (1 + sq * 0.3 * wb), sy: rr * (1 - sq * 0.26 * wb) * Math.abs(roll) * (1 + Math.abs(walk) * 0.04), sz: rr * (1 + sq * 0.3 * wb),
