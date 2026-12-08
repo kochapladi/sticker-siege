@@ -964,8 +964,8 @@
                perks: ["Chains to 3 doodles", "Chains to 4 doodles", "Storm cloud: chains to 6 and stuns"] },
     sun:     { name: "Magnifier", cost: 110, range: 105, rate: 0,    dmg: 12, desc: "Sunbeam that heats up the longer it stays on one doodle. Melts through paperclip armor.",
                perks: ["One beam", "Heats up twice as fast", "Splits into two beams"] },
-    heart:   { name: "Heart",     cost: 90,  range: 100, rate: 0,    dmg: 0,  desc: "Doesn't attack. Stickers nearby fire faster.",
-               perks: ["Nearby stickers fire 15% faster", "Nearby stickers fire 25% faster", "Wings: 35% faster and 25% more damage"] },
+    heart:   { name: "Heart",     cost: 110,  range: 100, rate: 0,    dmg: 0,  desc: "Doesn't attack. Stickers nearby fire faster.",
+               perks: ["Nearby stickers fire 10% faster", "Love Boost: up to 40% faster and 15% more damage", "Cheer: glitter every wave, and one life a wave"] },
     jar:     { name: "Glitter Bottle", cost: 100, range: 60, rate: 0, dmg: 0, desc: "Doesn't attack. Shakes out glitter piles during each wave. Tap or swipe the piles to collect them before they fade.",
                perks: ["Glitter piles", "More glitter", "Glitter factory"] },
     cactus:  { name: "Cactus", cost: 105, range: 80, rate: 2.4, dmg: 7, desc: "Tosses piles of spines onto the road during waves. Doodles that walk over them get poked. Paper planes and ghosts float over.",
@@ -1029,7 +1029,7 @@
         ["Heavy Paint", "+8 damage", { dmg: 8 }],
         ["Paint Puddle", "Leaves a puddle that keeps hurting", { puddle: 1 }],
         ["Flood", "Bigger puddles that hurt twice as much", { puddle: 2, splash: 15 }],
-        ["Rainbow Tsunami", "Every 4th throw is a giant rainbow wave", { tsunami: true, dmg: 15 }] ] },
+        ["Rainbow Tsunami", "Every 5th throw is a giant rainbow wave, +8 damage", { tsunami: true, dmg: 8 }] ] },
       { name: "Quick Brush", ups: [
         ["Fast Brush", "Throws 15% faster", { rate: 0.85 }],
         ["Faster Brush", "Throws 15% faster again", { rate: 0.85 }],
@@ -1125,23 +1125,23 @@
     ],
     heart: [
       { name: "Love Boost", ups: [
-        ["Warm Heart", "Nearby stickers fire 18% faster", { haste: 1 / 1.18 }],
-        ["Big Love", "25% faster", { haste: 1 / 1.25 }],
-        ["Sweetheart", "35% faster", { haste: 1 / 1.35 }],
-        ["Lovestruck", "45% faster, 10% more damage", { haste: 1 / 1.45, dmgBuff: 1.1 }],
-        ["True Love", "60% faster, 30% more damage", { haste: 1 / 1.6, dmgBuff: 1.3 }] ] },
+        ["Warm Heart", "Nearby stickers fire 15% faster", { haste: 1 / 1.15 }],
+        ["Big Love", "20% faster", { haste: 1 / 1.2 }],
+        ["Sweetheart", "25% faster", { haste: 1 / 1.25 }],
+        ["Lovestruck", "30% faster, 5% more damage", { haste: 1 / 1.3, dmgBuff: 1.05 }],
+        ["True Love", "40% faster, 15% more damage", { haste: 1 / 1.4, dmgBuff: 1.15 }] ] },
       { name: "Big Heart", ups: [
         ["Bigger Heart", "+20 range", { range: 20 }],
         ["Huge Heart", "+25 range", { range: 25 }],
         ["Reach Out", "Nearby stickers get 15% more range", { rangeBuff: 1.15 }],
-        ["Courage", "Nearby stickers hit 20% harder", { dmgBuff: 1.2 }],
+        ["Courage", "Nearby stickers hit 15% harder", { dmgBuff: 1.15 }],
         ["Heart of Gold", "Doodles popped nearby drop 2 extra glitter", { goldHeart: true }] ] },
       { name: "Cheer", ups: [
         ["Cheer Up", "Smudged or snipped stickers nearby recover twice as fast", { cheer: true }],
         ["Bodyguard", "Nearby stickers can't be smudged or snipped", { guard: true }],
-        ["Pep Talk", "+20 glitter every wave", { waveGlitter: 20 }],
-        ["Love Letter", "+40 more glitter every wave", { waveGlitter: 40 }],
-        ["Life Saver", "+1 life every wave", { lifeWave: 1 }] ] },
+        ["Pep Talk", "+15 glitter every wave", { waveGlitter: 15 }],
+        ["Love Letter", "+25 more glitter every wave", { waveGlitter: 25 }],
+        ["Life Saver", "+1 life every wave (only one Life Saver counts)", { lifeWave: 1 }] ] },
     ],
     jar: [
       { name: "Bigger Batches", ups: [
@@ -1169,7 +1169,7 @@
         ["Pointy Spines", "+3 damage, spikes go through armor", { dmg: 3, pierce: true }],
         ["Barbed Spines", "+6 damage, poked doodles slow down", { dmg: 6, spSlow: 0.6 }],
         ["Cactus Bombs", "+6 damage, piles explode when their last spike is used", { spBomb: true, dmg: 6 }],
-        ["Desert King", "Triple damage, double again against bosses", { dmgMul: 3, bossX: 2 }] ] },
+        ["Desert King", "2.5x damage, and 50% more against bosses", { dmgMul: 2.5, bossX: 1.5 }] ] },
       { name: "Spine Spray", ups: [
         ["Quick Grow", "Tosses 20% faster", { rate: 0.8 }],
         ["Quicker Grow", "Tosses 20% faster again", { rate: 0.8 }],
@@ -1247,7 +1247,7 @@
   const BASE_EXTRA = {
     star: { shots: 1, bounce: 0 }, rainbow: { blobs: 1 }, snow: { slow: 0.55, freezeEvery: 0, freezeDur: 0.9 },
     rocket: { rockets: 1, blast: 30, bombletMul: 1 }, zap: { chains: 3, falloff: 0.85 }, sun: { heat: 1, maxHeat: 2, beams: 1 },
-    heart: { haste: 1 / 1.15, dmgBuff: 1, rangeBuff: 1, waveGlitter: 0, lifeWave: 0 },
+    heart: { haste: 1 / 1.1, dmgBuff: 1, rangeBuff: 1, waveGlitter: 0, lifeWave: 0 },
     jar: { piles: 4, value: 6, valueMul: 1, life: 14, autoT: 0, refundRate: 0.6, interest: 0, cap: 0, popBank: 0 },
     cactus: { spikes: 5, spLife: 14, spN: 1, spSlow: 0, bossX: 1 },
     bubble: { trap: 1.6, bubbles: 1, popR: 0, drift: 0 },
@@ -5957,7 +5957,7 @@
       sfx("star", t.x);
     } else if (t.type === "rainbow") {
       const n = s.blobs || 1, tgs = pickTargets(t, s, n);
-      const tsu = s.tsunami && t.shotN % 4 === 0;
+      const tsu = s.tsunami && t.shotN % 5 === 0;
       tgs.forEach((tg, i) => {
         const def = ENEMIES[tg.kind];
         const lead = posAt(tg.d + (tg.stunT > 0 ? 0 : def.speed * (tg.slowT > 0 ? tg.slowM : 1)) * (0.55 + i * 0.15) - (i && tg === tgs[0] ? 26 * i : 0), tg.pi);
@@ -6168,9 +6168,10 @@
     saveProg();
     const shown = new Set();
     for (const t of towers) if (t.type !== "hero" && !shown.has(t.type)) { shown.add(t.type); say(t.x, t.y + 34, `+${gained[t.type]} XP`, "#7a3fc0", 1.4, 15); }
+    let lifeSaved = false;
     for (const t of towers) if ((t.type === "heart" || t.type === "boat") && t.st) {
       if (t.st.waveGlitter) { coins += t.st.waveGlitter; say(t.x, t.y - 34, `+${t.st.waveGlitter} glitter`, "#8a5d00", 1.5, 18); }
-      if (t.st.lifeWave) { lives += t.st.lifeWave; say(t.x, t.y - 54, `+${t.st.lifeWave} life`, "#e0525b", 1.5, 18); }
+      if (t.st.lifeWave && !lifeSaved) { lifeSaved = true; lives += t.st.lifeWave; say(t.x, t.y - 54, `+${t.st.lifeWave} life`, "#e0525b", 1.5, 18); }
     }
     if (!xpHinted && ORDER.some(canUnlockAny)) { xpHinted = true; toast("Your stickers earned enough XP to unlock an upgrade. Open Menu, then the Upgrade book."); }
     gainXP(40 + wave * 5);
@@ -6620,7 +6621,7 @@
           if (hits >= 3 && !s.tsunami) word(s.tx, s.ty - 34, "SPLASH!", "#8a55e8");
           if (hits >= 5) earn("splash");
           addShake(1.5);
-          if (s.puddle) zones.push({ x: s.tx, y: s.ty, r: s.splash * 0.7 * (s.puddle > 1 ? 1.5 : 1), life: 2.6, max: 2.6, dps: s.dmg * 0.4 * (s.puddle > 1 ? 2 : 1), tick: 0, lvl: s.lvl, seed: Math.random() * 6 });
+          if (s.puddle) zones.push({ x: s.tx, y: s.ty, r: s.splash * 0.7 * (s.puddle > 1 ? 1.5 : 1), life: 2.6, max: 2.6, dps: s.dmg * (s.tsunami ? 0.2 : 0.4) * (s.puddle > 1 ? 2 : 1), tick: 0, lvl: s.lvl, seed: Math.random() * 6 });
           if (s.tsunami) rainbowTsunami(s);
         }
       } else if (s.kind === "rocket") {
@@ -9446,10 +9447,10 @@
     }
     const main = ty === "boat" ? `${Math.round(st.dmg)} damage cannonballs${st.balls > 1 ? ` x${st.balls}` : ""}${st.waveGlitter ? ` · +${st.waveGlitter} glitter every wave` : ""}`
       : ty === "duck" ? `${Math.round(st.dmg)} damage jets${st.shots > 1 ? ` x${st.shots}` : ""}`
-      : ty === "cactus" ? `${st.spikes} spikes of ${Math.round(st.dmg)} damage per pile${st.spN > 1 ? ` · ${st.spN} piles at a time` : ""}`
+      : ty === "cactus" ? `${st.spikes} spikes of ${Math.round(st.dmg)} damage per pile${st.bossX > 1 ? ` (${Math.round(st.dmg * st.bossX)} on bosses)` : ""}${st.spN > 1 ? ` · ${st.spN} piles at a time` : ""}`
       : ty === "bubble" ? `holds doodles for ${st.trap.toFixed(1)}s · pops for ${Math.round(st.dmg)}${st.bubbles > 1 ? ` · ${st.bubbles} bubbles` : ""}`
       : ty === "snow" ? `slows to ${Math.round(st.slow * 100)}% · ${Math.round(st.dmg)} damage`
-      : ty === "heart" ? `nearby stickers fire ${Math.round((1 / st.haste - 1) * 100)}% faster`
+      : ty === "heart" ? `nearby stickers fire ${Math.round((1 / st.haste - 1) * 100)}% faster${st.dmgBuff > 1 ? `, hit ${Math.round((st.dmgBuff - 1) * 100)}% harder` : ""}${st.waveGlitter ? ` · +${st.waveGlitter} glitter every wave` : ""}${st.lifeWave ? " · +1 life every wave" : ""}`
       : ty === "sun" ? `${Math.round(st.dmg)}–${Math.round(st.dmg * (1 + st.maxHeat))} damage per second`
       : ty === "zap" ? `${Math.round(st.dmg)} damage, chains to ${st.chains}`
       : `${Math.round(st.dmg)} damage`;
