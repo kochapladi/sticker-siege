@@ -1713,7 +1713,7 @@
   let drops = [], waveSpan = 30, jarTotal = 0, spikes = [], walls = [], lootT = 0, pokes = 0, rockAsk = null, rockAskT = 0;
   let towers = [], enemies = [], shots = [], parts = [], texts = [], decals = [], bolts = [], zones = [], newborn = [];
   let seen = {}, xpHinted = false;
-  let timers = [], clock = 0, stormT = 0, stormTick = 0, stormDmg = 0, frenzyT = 0, quizFlash = 0;
+  let skyT = 0, timers = [], clock = 0, stormT = 0, stormTick = 0, stormDmg = 0, frenzyT = 0, quizFlash = 0;
   let shake = 0, vignette = 0, lastWord = 0, hitstop = 0;
   let started = false, over = false, won = false, paused = false, menuOpen = false;
   let placing = null, selected = null;
@@ -1729,7 +1729,7 @@
     spawnN = 0; autoT = 0; lostThisWave = false;
     towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; seen = {}; drops = []; jarTotal = 0;
     spikes = []; walls = []; lootT = 0; pokes = 0;
-    rewardedWave = 0; timers = []; clock = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
+    rewardedWave = 0; timers = []; clock = 0; skyT = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
     shake = 0; vignette = 0; hitstop = 0;
     over = false; won = false; placing = null; selected = null;
     heroId = settings.hero; setHeroType(heroId); refreshHeroButton();
@@ -1880,6 +1880,7 @@
     leak: () => { osc(330, 0.42, { to: 150, type: "triangle", v: 0.12, vib: [7, 12], lp: 1400 }); nz(0.2, { f: 900, to: 300, q: 1, v: 0.08, pink: true }); },
     // big moments
     boom: (P) => { osc(130, 0.45, { to: 36, v: 0.4, pan: P }); nz(0.55, { ft: "lowpass", f: 2600, to: 180, v: 0.3, pan: P, pink: true, rv: 0.3 }); nz(0.05, { ft: "highpass", f: 2500, v: 0.13, pan: P }); for (let i = 0; i < 4; i++) nz(0.02, { f: 2000 + Math.random() * 3000, v: 0.05, d: 0.12 + Math.random() * 0.25, pan: P }); },
+    tsunami: (P) => { nz(0.95, { ft: "lowpass", f: 500, to: 2600, v: 0.3, a: 0.12, pan: P, pink: true, rv: 0.35 }); nz(0.75, { f: 3500, to: 1100, q: 0.7, v: 0.11, a: 0.2, d: 0.15, pan: P, rv: 0.3 }); osc(95, 0.4, { to: 40, v: 0.3, pan: P }); for (let i = 0; i < 6; i++) osc(400 + Math.random() * 700, 0.08, { to: 1400, v: 0.035, d: 0.2 + i * 0.09, pan: P }); [72, 76, 79, 84].forEach((m, i) => fm(NOTE(m), 0.3, { v: 0.03, d: 0.1 + i * 0.05, rv: 0.4, pan: P })); },
     meteor: (P) => { osc(1800, 0.42, { to: 260, v: 0.045, pan: P, rv: 0.2 }); nz(0.4, { f: 3000, to: 600, q: 1.5, v: 0.06, a: 0.1, pan: P }); osc(110, 0.4, { to: 36, v: 0.36, d: 0.42, pan: P }); nz(0.45, { ft: "lowpass", f: 2200, to: 200, v: 0.26, d: 0.42, pan: P, pink: true, rv: 0.3 }); },
     freeze: (P) => { [100, 98, 96, 93, 91].forEach((m, i) => fm(NOTE(m) * 0.5, 0.3, { r: 3.5, i: 1.3, v: 0.035, d: i * 0.035, pan: P, rv: 0.45 })); nz(0.45, { ft: "highpass", f: 9000, to: 3000, v: 0.055, a: 0.02, pan: P, rv: 0.3 }); },
     storm: () => { for (let i = 0; i < 10; i++) fm(1600 + Math.random() * 2400, 0.18, { r: 3, i: 1.3, v: 0.04, d: i * 0.045, pan: (Math.random() * 2 - 1) * 0.8, rv: 0.45 }); },
@@ -3721,7 +3722,7 @@
     }
     if (p.spin) p.rot = (p.rot || 0) + p.spin * dt;
   }
-  const GROUND_K = { wave: 1, light: 1 };
+  const GROUND_K = { wave: 1, light: 1, mark: 1 };
   function drawK(c, p) {
     const a = Math.max(0, p.life / p.max), pr = 1 - a, y = p.y - ((p.z || 0) - (p.b || 0));
     switch (p.k) {
@@ -3776,12 +3777,54 @@
         c.globalAlpha = Math.min(1, a * 2.5, pr * 6) * (p.al || 0.6); c.save(); c.translate(p.x, y); c.rotate((p.rot || 0) + (reduced ? 0 : pr * (p.spin ?? 1)));
         c.drawImage(raysSpr(p.color), -r, -r, r * 2, r * 2); c.restore(); break;
       }
+      case "mark": { // target marker on the page where something big is about to land
+        const sh = p.shot; if (sh && sh.done) break;
+        const mx = sh ? sh.tx : p.x, my = sh ? sh.ty : p.y, r = p.r * (1 + 0.7 * a), pulse = 0.8 + 0.2 * Math.sin(pr * 30);
+        c.save(); c.translate(mx, my); c.globalAlpha = Math.min(1, pr * 6);
+        c.fillStyle = p.color + (0.1 + 0.3 * pr).toFixed(3) + ")"; c.beginPath(); c.ellipse(0, 0, r, r * 0.8, 0, 0, 7); c.fill();
+        c.setLineDash([9, 7]); c.lineDashOffset = -pr * 60;
+        c.lineWidth = 6; c.strokeStyle = "rgba(29,36,64,0.35)"; c.beginPath(); c.ellipse(0, 0, r, r * 0.8, 0, 0, 7); c.stroke();
+        c.lineWidth = 3.2 * pulse; c.strokeStyle = p.color + "0.95)"; c.stroke(); c.setLineDash([]);
+        c.rotate(pr * 2.5); c.lineCap = "round";
+        for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(r * 0.45, 0); c.lineTo(r * 0.85, 0); c.lineWidth = 6; c.strokeStyle = "#fff"; c.stroke(); c.lineWidth = 3; c.strokeStyle = p.color + "1)"; c.stroke(); }
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, 4 + pr * 3, 0, 7); c.fill();
+        c.restore(); break;
+      }
+      case "tsu": { // the rolling rainbow tsunami: six curling bands with a foam crest
+        const G = tsuGeo(p, pr, a); if (!G) break;
+        c.save(); c.lineCap = "round"; c.lineJoin = "round";
+        c.globalAlpha = G.al * 0.28; c.fillStyle = "#4aa8ff"; c.beginPath(); c.ellipse(G.cx, G.cy, G.hw, G.hw * 0.3 + 8, p.a + Math.PI / 2, 0, 7); c.fill();
+        c.globalAlpha = G.al;
+        for (let i = 0; i < 6; i++) {
+          const pts = G.band((i + 0.5) / 6).map(([x, h, y]) => [x, y - h]);
+          c.beginPath(); pts.forEach(([x, y], j) => j ? c.lineTo(x, y) : c.moveTo(x, y));
+          c.lineWidth = G.bw + 4; c.strokeStyle = "rgba(29,36,64,0.55)"; c.stroke();
+          c.lineWidth = G.bw; c.strokeStyle = RAINBOW[5 - i]; c.stroke();
+          c.lineWidth = Math.max(1, G.bw * 0.22); c.strokeStyle = "rgba(255,255,255,0.45)"; c.stroke();
+        }
+        const top = G.band(1.02).map(([x, h, y]) => [x, y - h]);
+        top.forEach(([x, y], j) => { const fr = G.bw * (0.55 + 0.25 * Math.sin(j * 2.3 + pr * 20)); c.fillStyle = "#1d2440"; c.globalAlpha = G.al * 0.5; c.beginPath(); c.arc(x, y, fr + 2, 0, 7); c.fill(); c.globalAlpha = G.al; c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x, y, fr, 0, 7); c.fill(); });
+        c.restore(); break;
+      }
       case "zz": {
         c.globalAlpha = a; c.beginPath(); p.pts.forEach(([x, yy], i) => i ? c.lineTo(x, yy) : c.moveTo(x, yy));
         c.lineWidth = 4; c.strokeStyle = "rgba(120,170,255,0.45)"; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = "#fff"; c.stroke(); break;
       }
     }
     c.globalAlpha = 1;
+  }
+  function tsuGeo(p, pr, a) {
+    const e = 1 - Math.pow(1 - pr, 2), f = p.dist * e, ca = Math.cos(p.a), sa = Math.sin(p.a);
+    const hw = p.hw * (0.55 + 0.45 * e), H0 = p.hgt * Math.min(1, pr / 0.16) * (a < 0.35 ? a / 0.35 : 1);
+    if (H0 < 1) return null;
+    const cx = p.x + ca * f, cy = p.y + sa * f, bw = Math.max(4, H0 / 6 + 2.5);
+    const band = (k) => {
+      const lift = 2 + H0 * k, fwd = H0 * k * k * 0.5, bx = cx + ca * fwd, by = cy + sa * fwd, pts = [];
+      const lx = bx - sa * hw, ly = by + ca * hw, mx = bx + ca * hw * 0.45, my = by + sa * hw * 0.45, rx = bx + sa * hw, ry = by - ca * hw;
+      for (let j = 0; j <= 10; j++) { const u = j / 10, w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u), w2 = u * u; pts.push([w0 * lx + w1 * mx + w2 * rx, lift * (0.55 + 0.45 * Math.sin(u * Math.PI)), w0 * ly + w1 * my + w2 * ry]); }
+      return pts;
+    };
+    return { cx, cy, hw, bw, band, al: Math.min(1, a * 4) };
   }
   // a hit: a quick comic impact star on the doodle (at most a few per second per doodle)
   const HIT_COL = { "#2f8fd6": "#bfe6ff", "#3d7bff": "#9cc7ff", "#e0525b": "#ffb03b", "#8a55e8": "#e3c8ff", "#2f9e5a": "#bdf0c8" };
@@ -3817,7 +3860,7 @@
   // ---------- shots: soft tapering trails, a trail of its own per sticker, muzzle flashes ----------
   const TRAIL = { star: { c: "#ffc21a", w: 6 }, ice: { c: "#7cc4f0", w: 5 }, rocket: { c: "#ff8a3d", w: 5 }, hbolt: { c: "#ff7ad9", w: 6 }, pencil: { c: "#e8b04a", w: 3 },
     squirt: { c: "#4aa8ff", w: 4 }, harpoon: { c: "#9aa3b5", w: 3 }, orb: { c: "#7aa8ff", w: 8 }, cannon: { c: "#8e94a3", w: 4 }, thorn: { c: "#5fbf5a", w: 3 },
-    bomblet: { c: "#ff9a3d", w: 3 }, bubble: { c: "#9fd3f5", w: 4 }, glueshot: { c: "#c9ced8", w: 3 } };
+    bomblet: { c: "#ff9a3d", w: 3 }, bubble: { c: "#9fd3f5", w: 4 }, glueshot: { c: "#c9ced8", w: 3 }, meteor: { c: "#ff7a2e", w: 16 }, comet: { c: "#8fd3ff", w: 13 }, wish: { c: "#ffd23f", w: 13 } };
   function softTrail(c, tr, rgba, w) {
     const n = tr.length / 2; if (n < 2) return;
     c.save(); c.lineCap = "round";
@@ -3842,12 +3885,20 @@
         if (r(22)) at({ k: "ember", x: cx, y: cy, s: rnd(2, 3.2), color: "rgba(255,150,50,", vx: -Math.cos(s.a) * 70 + rnd(-30, 30), vy: -Math.sin(s.a) * 70 + rnd(-30, 30), vz: rnd(-10, 30), gz: 60, ph: rnd(0, 6), life: 0.35 });
         break;
       }
-      case "rainbow": if (r(24)) at({ k: "drop", s: rnd(3, 5), color: RAINBOW[Math.floor(Math.random() * 6)], vz: 0, gz: 520, life: 0.75 }); break;
+      case "rainbow":
+        if (r(s.tsunami ? 70 : 24)) at({ k: "drop", s: rnd(3, 5) * (s.tsunami ? 1.5 : 1), color: RAINBOW[Math.floor(Math.random() * 6)], vz: 0, gz: 520, life: 0.75 });
+        if (s.tsunami && r(30)) at({ k: "twk", s: rnd(4, 7), color: RAINBOW[Math.floor(Math.random() * 6)], rot: Math.random() * 6, life: 0.4 });
+        break;
+      case "wish": if (r(40)) at({ k: "twk", s: rnd(4, 8), color: Math.random() < 0.5 ? "#ffd23f" : "#fff3b0", rot: Math.random() * 6, vz: rnd(-30, 10), life: 0.5 }); break;
       case "hbolt": if (r(22)) at({ k: "twk", s: rnd(3, 6), color: RAINBOW[Math.floor(Math.random() * 6)], rot: Math.random() * 6, life: 0.35 }); break;
       case "orb": if (r(16)) at({ k: "twk", s: rnd(4, 7), color: "#9cc7ff", rot: Math.random() * 6, life: 0.3 }); break;
       case "squirt": if (r(18)) at({ k: "drop", s: rnd(2.5, 4), color: "#4aa8ff", vz: 0, gz: 500, life: 0.5 }); break;
       case "cannon": if (r(18)) at({ k: "smoke", s0: 2, s1: rnd(6, 9), color: "#d4d7df", al: 0.7, vz: 10, life: 0.5 }); break;
-      case "meteor": if (r(30)) at({ k: "smoke", s0: 6, s1: rnd(14, 20), color: "#8d8f99", al: 0.75, vz: 15, life: 0.6 }); break;
+      case "meteor":
+        if (r(45)) at({ k: "fire", s0: 9, s1: rnd(16, 24), color: ["#fff3b0", "#ffd23f", "#ff8a3d", "#e0525b"][Math.floor(Math.random() * 4)], al: 1, vz: rnd(20, 60), drag: 2, life: rnd(0.25, 0.4) });
+        if (r(30)) at({ k: "smoke", s0: 8, s1: rnd(18, 26), color: "#6f717b", al: 0.75, vz: 25, life: 0.8 });
+        if (r(30)) at({ k: "ember", s: rnd(2.5, 4), color: "rgba(255,160,50,", vx: rnd(-60, 60), vy: rnd(-40, 40), vz: rnd(-20, 60), gz: 120, ph: rnd(0, 6), life: 0.6 });
+        break;
       case "comet": if (r(26)) at({ k: "flake", s: rnd(5, 8), rot: Math.random() * 6, spin: rnd(-5, 5), vz: -20, life: 0.6 }); break;
     }
   }
@@ -4530,6 +4581,16 @@
       n++;
     }
     bolts.push({ pts: [[x, y], [ex, ey]], life: mega ? 0.7 : 0.16, max: mega ? 0.7 : 0.16, laser: true, w: mega ? 3.2 : 1 });
+    if (mega && juicy()) {
+      for (let d = 0; d < L; d += 45) {
+        const px = x + ca * d, py = y + sa * d;
+        fx({ k: "light", x: px, y: py, r: 60, color: "rgba(255,80,150,", al: 0.45, life: 0.8, max: 0.8, ess: d < 200 });
+        if (Math.random() < 0.6) fx({ k: "ember", x: px, y: py, z: 14, b: 0, vx: rnd(-60, 60), vy: rnd(-40, 40), vz: rnd(60, 200), gz: 300, s: rnd(2, 3.5), color: "rgba(255,120,180,", ph: rnd(0, 6), life: 0.8, max: 0.8 });
+        if (Math.random() < 0.35) fx({ k: "smoke", x: px, y: py, z: 4, vz: rnd(20, 40), drag: 1.5, s0: 5, s1: 13, color: "#ffd1e0", al: 0.7, life: 0.8, max: 0.8 });
+      }
+      fx({ k: "wave", x, y: y + 6, r0: 10, r1: 90, color: "rgba(255,61,127,", wd: 8, life: 0.45, max: 0.45, ess: true });
+      fx({ k: "glow", x, y, z: 20, b: 20, r0: 20, r1: 70, color: "rgba(255,120,180,", life: 0.35, max: 0.35, add: true, ess: true });
+    }
     flash(x, y, mega ? 40 : 12, "rgba(255,120,170,", 0.12);
     return n;
   }
@@ -4567,13 +4628,15 @@
       (h, L) => {
         stormT = 3; stormTick = 0; stormDmg = 6 + 2 * L;
         word(W / 2, 110, "GLITTER STORM!", "#b45ccc", true);
+        if (juicy()) for (let i = 0; i < 3; i++) fx({ k: "wave", x: h.x, y: h.y + R * 0.6, r0: R, r1: 170 + i * 40, color: ["rgba(255,158,196,", "rgba(200,155,255,", "rgba(255,210,60,"][i], wd: 8, life: 0.5 + i * 0.12, max: 0.5 + i * 0.12, ess: true });
         flash(h.x, h.y, 60, "rgba(255,200,240,", 0.3); sfx("storm");
       },
       (h, L) => {
         let best = null;
         for (const e of enemies) if (!e.dead && onBoard(e) && (!best || e.hp > best.hp)) best = e;
         if (!best) return false;
-        shots.push({ kind: "wish", sx: best.x + 220, sy: -70, tx: best.x, ty: best.y, target: best, p: 0, dur: 0.75, dmg: 400 + 60 * L, x: best.x + 220, y: -70, rot: 0 });
+        const ws = { kind: "wish", sx: best.x + 220, sy: -70, tx: best.x, ty: best.y, target: best, p: 0, dur: 0.75, dmg: 400 + 60 * L, x: best.x + 220, y: -70, rot: 0 };
+        shots.push(ws); if (settings.vfx) fx({ k: "mark", shot: ws, x: best.x, y: best.y, r: 56, color: "rgba(240,180,20,", life: 0.75, max: 0.75, ess: true });
         word(h.x, h.y - 52, "MAKE A WISH!", "#e0a800", true); sfx("wish");
       },
     ],
@@ -4587,6 +4650,11 @@
           e.kb = 1.4; e.squash = 1;
         }
         for (let i = 0; i < 4; i++) ring(h.x, h.y, R + i * 20, 190 + i * 15, "rgba(120,90,50,", 0.5 + i * 0.12, 6 - i);
+        if (juicy()) {
+          for (let i = 0; i < 3; i++) fx({ k: "wave", x: h.x, y: h.y + R * 0.6, r0: R, r1: 200 + i * 25, color: i === 1 ? "rgba(140,190,80," : "rgba(160,120,70,", wd: 13 - i * 3, life: 0.5 + i * 0.15, max: 0.5 + i * 0.15, ess: true });
+          for (let i = 0, n = fxN(16); i < n; i++) { const a = i / n * 6.28, l = rnd(0.8, 1.2); fx({ k: "smoke", x: h.x + Math.cos(a) * R, y: h.y + R * 0.5 + Math.sin(a) * R * 0.5, z: 6, vx: Math.cos(a) * 260, vy: Math.sin(a) * 130, vz: rnd(10, 40), drag: 2.2, s0: 8, s1: rnd(16, 24), color: i % 2 ? "#c9b49a" : "#a8927a", al: 0.85, life: l, max: l }); }
+          for (const e of enemies) if (!e.dead && Math.hypot(e.x - h.x, e.y - h.y) <= 190) fx({ k: "smoke", x: e.x, y: e.y + 6, z: 6, vz: 20, drag: 2, s0: 6, s1: 14, color: "#d8c8b0", al: 0.8, life: 0.6, max: 0.6 });
+        }
         word(h.x, h.y - 52, "ROAAAR!", "#5d7a2a", true); addShake(8); sfx("roar");
       },
       (h, L) => {
@@ -4595,10 +4663,13 @@
           const pool = enemies.filter((e) => !e.dead && onBoard(e));
           const tg = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
           const tx = tg ? tg.x : 100 + Math.random() * (W - 200), ty = tg ? tg.y : 100 + Math.random() * (H - 200);
-          shots.push({ kind: "meteor", sx: tx + 260, sy: -80, tx, ty, target: tg, p: 0, dur: 0.6, dmg: 120 + 25 * L, x: tx + 260, y: -80, rot: 0 });
-          sfx("meteor");
+          const ms = { kind: "meteor", sx: tx + 260, sy: -80, tx, ty, target: tg, p: 0, dur: 0.6, dmg: 120 + 25 * L, x: tx + 260, y: -80, rot: 0, seed: Math.random() * 9 };
+          shots.push(ms); skyT = Math.max(skyT, 1.2);
+          if (settings.vfx) fx({ k: "mark", shot: ms, x: tx, y: ty, r: 44, color: "rgba(255,80,50,", life: 0.6, max: 0.6, ess: true });
+          sfx("meteor", tx);
         } });
-        word(W / 2, 110, "METEOR SHOWER!", "#e0525b", true);
+        word(W / 2, 110, "METEOR SHOWER!", "#e0525b", true); skyT = 2.6;
+        if (juicy()) for (let i = 0; i < 3; i++) fx({ k: "wave", x: h.x, y: h.y + R * 0.6, r0: R, r1: 150 + i * 40, color: "rgba(255,110,60,", wd: 8 - i * 2, life: 0.5 + i * 0.12, max: 0.5 + i * 0.12, ess: true });
       },
     ],
     hoot: [
@@ -4633,6 +4704,7 @@
         coins += g; lootT = 12;
         say(h.x, h.y - 44, `+${g} glitter, double rewards!`, "#8a5d00", 2.2, 20);
         word(W / 2, 110, "TREASURE MAP!", "#e0a800", true);
+        if (juicy()) { boom(h.x, h.y, 0.9, "gold"); fx({ k: "rays", x: h.x, y: h.y, z: R, b: R, r: 120, color: "rgba(255,215,90,", al: 0.8, spin: 1.5, grow: true, life: 1.2, max: 1.2, ess: true }); }
         burst(h.x, h.y, 30, ["#ffd23f", "#e0a800", "#fff3b0"], 260, "spark");
         for (let i = 0; i < 6; i++) fx({ x: h.x, y: h.y - 10, vx: (Math.random() - 0.5) * 200, vy: -150 - Math.random() * 100, life: 1, max: 1, size: 8, color: "#ffd23f", shape: "bigstar", g: 300, rot: Math.random() * 6 });
         sfx("goldday");
@@ -4646,6 +4718,7 @@
         placeWall(q.x, q.y, 5);
         flash(q.x, q.y, 50, "rgba(95,227,240,", 0.3); ring(q.x, q.y, 6, 60, "rgba(95,227,240,", 0.4, 5);
         word(q.x, q.y - 40, "FORCE FIELD!", "#1fa7b8", true); sfx("zap");
+        if (juicy()) { for (let i = 0; i < 3; i++) fx({ k: "wave", x: q.x, y: q.y + 6, r0: 6, r1: 50 + i * 26, color: "rgba(95,227,240,", wd: 7 - i * 2, life: 0.4 + i * 0.12, max: 0.4 + i * 0.12, ess: true }); zapJuice([[q.x - 30, q.y - 10], [q.x, q.y - 26], [q.x + 30, q.y - 10]]); }
       },
       (h, L) => {
         const tg = toughest(enemies.filter((e) => !e.dead && onBoard(e)));
@@ -4680,13 +4753,52 @@
     for (let i = 0; i < 5; i++) fx({ x, y, vx: (Math.random() - 0.5) * 200, vy: -100 - Math.random() * 120, life: 1, max: 1, size: 8, color: "#ffd23f", shape: "bigstar", g: 200, rot: Math.random() * 6 });
     splat(x, y, "#f3cf55", 1.6);
     word(x, y - 40, "WISH GRANTED!", "#e0a800", true);
+    if (juicy()) { fx({ k: "rays", x, y, z: 20, b: 20, r: 150, color: "rgba(255,220,100,", al: 0.85, spin: 1.6, grow: true, life: 1.1, max: 1.1, ess: true }); for (let i = 0; i < fxN(16); i++) { const a = i / 16 * 6.28; fx({ k: "twk", x, y, z: 20, b: 20, vx: Math.cos(a) * 260, vy: Math.sin(a) * 160, drag: 2.5, s: rnd(6, 10), color: i % 2 ? "#ffd23f" : "#ff9ec4", rot: a, life: 0.7, max: 0.7 }); } }
     addShake(10); freeze(0.12); sfx("boom");
   }
+  // Rainbow Tsunami: the big glob lands and a curling rainbow wave rolls on across the page,
+  // washing over doodles in its way (they get a smaller second hit and a shove).
+  function rainbowTsunami(s) {
+    const x = s.tx, y = s.ty, a = Math.atan2(s.ty - s.sy, s.tx - s.sx), ca = Math.cos(a), sa = Math.sin(a);
+    const dist = s.splash * 2.2, hw = s.splash * 1.15, life = 1.1, hit = new Set();
+    word(x, y - 50, "TSUNAMI!", "#4aa8ff", true); addShake(6); sfx("tsunami", x);
+    flash(x, y, s.splash * 1.2, "rgba(200,230,255,", 0.25);
+    RAINBOW.forEach((col, i) => fx({ k: "wave", x, y: y + 4, r0: 8, r1: s.splash * (1.1 + i * 0.12), color: toRGBA(col), wd: 6, life: 0.4 + i * 0.05, max: 0.4 + i * 0.05, ess: i < 2 }));
+    fx({ k: "light", x, y, r: s.splash * 1.8, color: "rgba(140,200,255,", al: 0.5, life: 0.6, max: 0.6, ess: true });
+    fx({ k: "tsu", x, y, a, dist, hw, hgt: 52, life, max: life, ess: true });
+    for (let i = 0, n = fxN(22); i < n; i++) { const aa = rnd(0, 6.28), v = rnd(60, 220), l = rnd(0.7, 1.1); fx({ k: "drop", x, y, z: 8, b: 0, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v * 0.6, vz: rnd(160, 380), gz: 700, s: rnd(3.5, 6.5), color: RAINBOW[i % 6], life: l, max: l }); }
+    for (let k = 1; k <= 10; k++) timers.push({ at: clock + life * k / 11, fn: () => {
+      const pr = k / 11, e = 1 - Math.pow(1 - pr, 2), f = dist * e, cx = x + ca * f, cy = y + sa * f, w = hw * (0.55 + 0.45 * e);
+      for (const en of enemies) {
+        if (en.dead || hit.has(en)) continue;
+        const px = en.x - x, py = en.y - y, along = px * ca + py * sa, side = -px * sa + py * ca;
+        if (along < f - 30 || along > f + 18 || Math.abs(side) > w + ENEMIES[en.kind].r) continue;
+        hit.add(en); en.kb = 1.6; en.squash = 1;
+        if (Math.hypot(px, py) > s.splash) damage(en, s.dmg * 0.5, "#4aa8ff", s.lvl, { lob: true });
+      }
+      if (!settings.vfx) return;
+      for (let i = 0, n = fxN(5); i < n; i++) {
+        const u = rnd(-1, 1), l = rnd(0.5, 0.8);
+        fx({ k: "drop", x: cx - sa * w * u, y: cy + ca * w * u, z: 40, b: 0, vx: ca * rnd(60, 160), vy: sa * rnd(60, 160), vz: rnd(80, 220), gz: 700, s: rnd(3, 5.5), color: Math.random() < 0.4 ? "#ffffff" : RAINBOW[Math.floor(Math.random() * 6)], life: l, max: l });
+      }
+      for (let i = 0, n = fxN(2); i < n; i++) { const u = rnd(-1, 1); fx({ k: "smoke", x: cx - sa * w * u, y: cy + ca * w * u, z: 6, vx: ca * 40, vy: sa * 40, vz: 20, drag: 2, s0: 6, s1: 14, color: "#ffffff", al: 0.85, life: 0.45, max: 0.45 }); }
+      if (k % 3 === 0) splat(cx + rnd(-10, 10), cy + rnd(-10, 10), RAINBOW[k % 6], 0.45);
+      if (k === 10) { for (let i = 0, n = fxN(14); i < n; i++) { const u = rnd(-1, 1), l = rnd(0.8, 1.2); fx({ k: "drop", x: cx - sa * w * u, y: cy + ca * w * u, z: 30, b: 0, vx: ca * rnd(40, 140), vy: sa * rnd(40, 140), vz: rnd(200, 360), gz: 700, s: rnd(3.5, 6), color: RAINBOW[i % 6], life: l, max: l }); } addShake(2); }
+    } });
+  }
   function meteorImpact(s) {
-    for (const e of enemies) if (!e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) <= 45) damage(e, s.dmg, "#e0525b", 1, { hero: true });
-    explode(s.tx, s.ty, 1.3);
-    splat(s.tx, s.ty, "#4b3a30", 0.9);
-    sfx("boom");
+    const x = s.tx, y = s.ty;
+    for (const e of enemies) if (!e.dead && Math.hypot(e.x - x, e.y - y) <= 45) { damage(e, s.dmg, "#e0525b", 1, { hero: true }); if (!e.dead) { e.kb = 1.5; e.squash = 1; } }
+    splat(x, y, "#2b2320", 1.5); splat(x, y, "#4b3a30", 0.9);
+    if (!juicy()) { explode(x, y, 1.3); sfx("boom", x); return; }
+    boom(x, y, 1.7);
+    fx({ k: "wave", x, y: y + 4, r0: 12, r1: 130, color: "rgba(150,105,70,", wd: 11, life: 0.6, max: 0.6, ess: true });
+    fx({ k: "glow", x, y, z: 30, b: 30, r0: 30, r1: 110, color: "rgba(255,200,90,", life: 0.3, max: 0.3, add: true, ess: true });
+    const rk = ["#5b3d2e", "#7a5238", "#3c281f", "#9a6a48", "#6f717b"];
+    for (let i = 0, n = fxN(14); i < n; i++) { const a = rnd(0, 6.28), v = rnd(90, 260), l = rnd(1, 1.5); fx({ k: "shred", x, y: y + 4, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: rnd(220, 420), gz: 760, bounce: 0.4, drag: 1, rot: rnd(0, 6), spin: rnd(-10, 10), ph: rnd(0, 6), s: rnd(5, 9), color: rk[i % rk.length], life: l, max: l }); }
+    for (let i = 0, n = fxN(10); i < n; i++) { const a = i / n * 6.28, l = rnd(0.9, 1.3); fx({ k: "smoke", x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 8, z: 6, vx: Math.cos(a) * 150, vy: Math.sin(a) * 70, vz: rnd(10, 30), drag: 2.4, s0: 8, s1: rnd(16, 22), color: i % 2 ? "#b59a82" : "#8d7b6c", al: 0.85, life: l, max: l }); }
+    if (Math.random() < 0.3) word(x, y - 48, ["KRA-KOOM!", "THOOM!", "SMASH!"][Math.floor(Math.random() * 3)], "#ff6a2e", true);
+    addShake(4); sfx("boom", x);
   }
 
   function pickTargets(t, s, n) {
@@ -4709,7 +4821,8 @@
       const tg = toughest(near);
       if (!tg) { t.spT = 0.4; return; }
       t.spT = 5;
-      shots.push({ kind: "comet", sx: tg.x + 180, sy: -60, tx: tg.x, ty: tg.y, target: tg, p: 0, dur: 0.6, dmg: 300 * mul, x: tg.x + 180, y: -60, rot: 0, lvl: t.level });
+      const cs = { kind: "comet", sx: tg.x + 180, sy: -60, tx: tg.x, ty: tg.y, target: tg, p: 0, dur: 0.6, dmg: 300 * mul, x: tg.x + 180, y: -60, rot: 0, lvl: t.level, seed: Math.random() * 9 };
+      shots.push(cs); if (settings.vfx) fx({ k: "mark", shot: cs, x: tg.x, y: tg.y, r: 38, color: "rgba(80,170,240,", life: 0.6, max: 0.6, ess: true });
       sfx("meteor");
     } else if (s.orbital) {
       const tg = toughest(live);
@@ -5466,10 +5579,12 @@
           damage(e, stormDmg, "#b45ccc", 1, { quiet: true, hero: true });
           if (!ENEMIES[e.kind].noSlow) { e.slowM = Math.min(e.slowT > 0 ? e.slowM : 1, 0.6); e.slowT = Math.max(e.slowT, 0.4); }
           if (Math.random() < 0.3) burst(e.x, e.y, 2, ["#ff9ec4", "#c89bff", "#ffd23f"], 80, "spark");
+          if (juicy() && Math.random() < 0.5) fx({ k: "twk", x: e.x + rnd(-10, 10), y: e.y + rnd(-8, 8), z: rnd(10, 30), b: 0, s: rnd(5, 9), color: ["#ff9ec4", "#c89bff", "#ffd23f", "#7fe0b0"][Math.floor(Math.random() * 4)], rot: Math.random() * 6, life: 0.35, max: 0.35 });
         }
       }
     }
     if (frenzyT > 0) frenzyT -= dt;
+    if (skyT > 0) skyT -= dt;
     const armada = towers.some((o) => o.type === "duck" && o.st && o.st.armada && !(o.stun > 0));
     let tagT = null, tagN = shots.length, tagB = bolts.length;
     const tagShots = () => {
@@ -5573,11 +5688,11 @@
           ring(s.tx, s.ty, 6, s.splash, "rgba(155,107,255,", 0.3, 4);
           ring(s.tx, s.ty, 4, s.splash * 0.7, "rgba(255,162,59,", 0.4, 3);
           for (let i = 0; i < 4; i++) splat(s.tx + (Math.random() - 0.5) * s.splash, s.ty + (Math.random() - 0.5) * s.splash, RAINBOW[Math.floor(Math.random() * 6)], 0.35);
-          if (hits >= 3) word(s.tx, s.ty - 34, "SPLASH!", "#8a55e8");
+          if (hits >= 3 && !s.tsunami) word(s.tx, s.ty - 34, "SPLASH!", "#8a55e8");
           if (hits >= 5) earn("splash");
           addShake(1.5);
           if (s.puddle) zones.push({ x: s.tx, y: s.ty, r: s.splash * 0.7 * (s.puddle > 1 ? 1.5 : 1), life: 2.6, max: 2.6, dps: s.dmg * 0.4 * (s.puddle > 1 ? 2 : 1), tick: 0, lvl: s.lvl, seed: Math.random() * 6 });
-          if (s.tsunami) { ring(s.tx, s.ty, 10, s.splash * 1.3, "rgba(74,168,255,", 0.5, 7); word(s.tx, s.ty - 46, "TSUNAMI!", "#4aa8ff", true); addShake(5); }
+          if (s.tsunami) rainbowTsunami(s);
         }
       } else if (s.kind === "rocket") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
@@ -5833,15 +5948,18 @@
         c.restore();
       } else if (s.kind === "rainbow") {
         if (settings.vfx && s.hist.length > 1) {
-          c.lineCap = "round"; c.lineWidth = 2.6; c.globalAlpha = 0.85;
+          const tk = s.tsunami ? 2.4 : 1;
+          c.lineCap = "round"; c.lineWidth = 2.6 * tk; c.globalAlpha = 0.85;
           RAINBOW.forEach((col, i) => {
             c.strokeStyle = col; c.beginPath();
-            s.hist.forEach(([hx, hy], j) => { const yy = hy - 6 + i * 2.4; j ? c.lineTo(hx, yy) : c.moveTo(hx, yy); });
+            s.hist.forEach(([hx, hy], j) => { const yy = hy + (-6 + i * 2.4) * tk; j ? c.lineTo(hx, yy) : c.moveTo(hx, yy); });
             c.stroke();
           });
           c.globalAlpha = 1;
         }
-        RAINBOW.forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(s.x - (s.tx - s.sx) * 0.02 * i, s.y + i * 1.2, 7 - i * 0.6, 0, 7); c.fill(); });
+        const bk = s.tsunami ? 2.1 : 1;
+        if (s.tsunami) c.drawImage(glowSpr("rgba(150,200,255,"), s.x - 40, s.y - 40, 80, 80);
+        RAINBOW.forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(s.x - (s.tx - s.sx) * 0.02 * i * bk, s.y + i * 1.2 * bk, (7 - i * 0.6) * bk, 0, 7); c.fill(); });
       } else if (s.kind === "rocket") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.a);
         if (!s.bare && juicy()) {
@@ -5881,11 +5999,18 @@
       } else if (s.kind === "meteor" || s.kind === "comet") {
         const cm = s.kind === "comet";
         const ang = Math.atan2(s.ty - s.sy, s.tx - s.sx);
-        c.save(); c.translate(s.x, s.y); c.rotate(ang);
-        const g = c.createLinearGradient(-60, 0, 0, 0); g.addColorStop(0, cm ? "rgba(159,220,255,0)" : "rgba(255,138,61,0)"); g.addColorStop(1, cm ? "rgba(200,235,255,0.95)" : "rgba(255,170,60,0.9)");
-        c.fillStyle = g; c.beginPath(); c.moveTo(-60, -6); c.lineTo(0, -13); c.lineTo(0, 13); c.lineTo(-60, 6); c.closePath(); c.fill();
-        c.fillStyle = cm ? "#7cc4f0" : "#6b4a3a"; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill();
-        c.fillStyle = cm ? "#ffffff" : "#ffb03b"; c.beginPath(); c.arc(3, -2, 6, 0, 7); c.fill();
+        c.save(); c.translate(s.x, s.y);
+        c.drawImage(glowSpr(cm ? "rgba(150,210,255," : "rgba(255,140,50,"), -46, -46, 92, 92);
+        c.rotate(ang);
+        const fl = 1 + Math.sin(performance.now() / 40 + (s.seed || 0)) * 0.12;
+        const layers = cm ? [["rgba(120,190,255,", 90, 20], ["rgba(190,230,255,", 64, 14], ["rgba(255,255,255,", 36, 8]] : [["rgba(224,82,91,", 96, 22], ["rgba(255,138,61,", 72, 16], ["rgba(255,225,77,", 44, 10]];
+        for (const [col, len, wd] of layers) {
+          const L = len * fl, g = c.createLinearGradient(-L, 0, 0, 0); g.addColorStop(0, col + "0)"); g.addColorStop(1, col + "0.95)");
+          c.fillStyle = g; c.beginPath(); c.moveTo(-L, 0); c.quadraticCurveTo(-L * 0.4, -wd * 1.1, 4, -wd); c.arc(4, 0, wd, -Math.PI / 2, Math.PI / 2); c.quadraticCurveTo(-L * 0.4, wd * 1.1, -L, 0); c.fill();
+        }
+        c.fillStyle = cm ? "#5aa9e0" : "#5b3d2e"; c.strokeStyle = "#1d2440"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = cm ? "#bfe6ff" : "#3c281f"; for (const [cx, cy, cr] of [[-4, 5, 4], [5, 6, 2.6], [-6, -5, 2.4]]) { c.beginPath(); c.arc(cx, cy, cr, 0, 7); c.fill(); }
+        c.fillStyle = cm ? "#ffffff" : "#ffb03b"; c.beginPath(); c.arc(6, -4, 6, 0, 7); c.fill();
         c.restore();
       } else if (s.kind === "thorn") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.rot || 0);
@@ -6107,6 +6232,7 @@
     ctx.globalAlpha = 1; ctx.textAlign = "left";
 
     if (stormT > 0) { ctx.fillStyle = `rgba(214,120,255,${Math.min(0.1, stormT * 0.05).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
+    if (skyT > 0) { ctx.fillStyle = `rgba(255,96,40,${Math.min(0.13, skyT * 0.06).toFixed(3)})`; ctx.fillRect(-20, -20, W + 40, H + 40); }
     if (frenzyT > 0) {
       const fg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.65);
       fg.addColorStop(0, "rgba(255,210,60,0)"); fg.addColorStop(1, `rgba(255,200,40,${(0.22 + Math.sin(t * 6) * 0.06).toFixed(3)})`);
@@ -6470,7 +6596,7 @@
         if (M3.unit && fxL() >= 2 && M3.puffs < (fxL() >= 3 ? 90 : 55) && s > 5) {
           M3.puffs++;
           const rgb = parseCol(p.color), fire = p.k === "fire", al = Math.min(1, a * 2.2) * (p.al || 0.9);
-          model("puff3", gem3("puff"), { x: p.x, y: p.y, h: h + 4, s: s * 0.85, yaw: (p.ph || 0) + pr, tint: fire ? [rgb[0] * 0.75, rgb[1] * 0.75, rgb[2] * 0.75] : rgb, em: fire ? [rgb[0] * 0.45, rgb[1] * 0.4, rgb[2] * 0.3] : [0.05, 0.05, 0.06], op: al > 0.85 ? 1 : al, w: 1 });
+          model("puff3", gem3("puff"), { x: p.x, y: p.y, h: h + 4, s: s * 0.85, yaw: (p.ph || 0) + pr, tint: fire ? [rgb[0] * 0.75, rgb[1] * 0.75, rgb[2] * 0.75] : rgb, em: fire ? [rgb[0] * 0.45, rgb[1] * 0.4, rgb[2] * 0.3] : [0.05, 0.05, 0.06], op: al > 0.85 ? 1 : al, w: 1, line: al > 0.85 });
           if (fire) pushGlow(p.x, h + 4, p.y, s * 2.6, rgb, al * 0.35);
           return n;
         }
@@ -6488,6 +6614,13 @@
       case "drop": return pushPoint(n, p.x, h, p.y, p.s * 2.3, parseCol(p.color), Math.min(1, a * 2.5), 0, SHAPES.drop);
       case "rays": { const r = p.r * (p.grow ? 0.5 + pr * 0.7 : 1); spriteOf("rays", raysTex(p.color).tex, p.x, p.y, h, r * 2, -((p.rot || 0) + (reduced ? 0 : pr * (p.spin ?? 1))), Math.min(1, a * 2.5, pr * 6) * (p.al || 0.6)); return n; }
       case "zz": { const pts = p.pts.map(([x, y]) => [x, h, y]); ribbon(pts, 4, [0.55, 0.7, 1], 0.45 * a); ribbon(pts, 1.6, [1, 1, 1], a); return n; }
+      case "tsu": {
+        const G = tsuGeo(p, pr, a); if (!G) return n;
+        for (let i = 0; i < 6; i++) { const pts = G.band((i + 0.5) / 6); ribbon(pts, G.bw * 1.15, parseCol(RAINBOW[5 - i]), G.al); ribbon(pts, Math.max(1, G.bw * 0.25), [1, 1, 1], G.al * 0.5); }
+        G.band(1.04).forEach(([x, hh, y], j) => { n = pushPoint(n, x, hh + 2, y, G.bw * (2.4 + Math.sin(j * 2.3 + pr * 20) * 0.6), [1, 1, 1], G.al, 0, SHAPES.puff); });
+        pushGlow(G.cx, 20, G.cy, G.hw * 2.2, [0.6, 0.8, 1], 0.25 * G.al);
+        return n;
+      }
     }
     return n;
   }
@@ -7610,8 +7743,8 @@
         s._p3 = [x, h, y];
         const spinS = s.kind === "star" || s.kind === "hbolt";
         model("shot3", sg, { x, y, h, yaw: spinS ? 0 : s._yw || 0, rx: spinS ? -1.05 : s._pt || 0, rz: spinS ? t * 12 + (s.seed || 0) : s.kind === "rocket" ? t * 8 : 0,
-          s: s.kind === "meteor" || s.kind === "comet" ? 1 : 1.1, em: s.kind === "comet" ? [0.25, 0.3, 0.35] : s.kind === "meteor" ? [0.25, 0.1, 0] : [0.08, 0.08, 0.08], w: 1 });
-        if (s.kind === "meteor" || s.kind === "comet") pushGlow(x, h, y, 110, s.kind === "comet" ? [0.6, 0.85, 1] : [1, 0.55, 0.2], 0.55);
+          s: s.kind === "meteor" ? 1.3 : s.kind === "comet" ? 1.1 : s.tsunami ? 2.2 : 1.1, em: s.kind === "comet" ? [0.25, 0.3, 0.35] : s.kind === "meteor" ? [0.25, 0.1, 0] : [0.08, 0.08, 0.08], w: 1 });
+        if (s.kind === "meteor" || s.kind === "comet") { pushGlow(x, h, y, 150, s.kind === "comet" ? [0.6, 0.85, 1] : [1, 0.55, 0.2], 0.7); pushGlow(x, h, y, 60, [1, 0.95, 0.8], 0.6); }
         if (s.kind === "rocket" && settings.vfx) { const yw = s._yw || 0; pushGlow(x - Math.sin(yw) * 9, h, y - Math.cos(yw) * 9, 26, [1, 0.6, 0.2], 0.8); }
       } else spriteOf("shot", shotTex(s.kind).tex, x, y, h, half * 2 * (s.kind === "wish" ? 1.4 : 1.1), rot);
       if (settings.vfx && juicy() && (TRAIL[s.kind] || s.pc) && s.kind !== "rainbow") {
@@ -7624,7 +7757,9 @@
       }
       if (s.kind === "rainbow" && settings.vfx) {
         s._tr3 = s._tr3 || []; s._tr3.push([x, h, y]); if (s._tr3.length > 12) s._tr3.shift();
-        RAINBOW.forEach((col, i) => ribbon(s._tr3.map(([a, b, c]) => [a, b + 6 - i * 2.4, c]), 2.6, parseCol(col), 0.85));
+        const tk = s.tsunami ? 2.4 : 1;
+        RAINBOW.forEach((col, i) => ribbon(s._tr3.map(([a, b, c]) => [a, b + (6 - i * 2.4) * tk, c]), 2.6 * tk, parseCol(col), 0.85));
+        if (s.tsunami) pushGlow(x, h, y, 70, [0.7, 0.85, 1], 0.45);
       }
       if ((s.kind === "rocket" || s.kind === "meteor" || s.kind === "comet") && settings.vfx && running && !juicy()) {
         fx({ x, y, vx: (Math.random() - 0.5) * 20, vy: 0, life: 0.5, max: 0.5, size: s.kind === "rocket" ? 4 : 8, color: s.kind === "comet" ? "#dff3ff" : "#cfd3dc", puff: true, h0: h });
@@ -7801,6 +7936,7 @@
     }
     ctx.globalAlpha = 1; ctx.textAlign = "left";
     if (stormT > 0) { ctx.fillStyle = `rgba(214,120,255,${Math.min(0.12, stormT * 0.05).toFixed(3)})`; ctx.fillRect(0, 0, Wc, Hc); }
+    if (skyT > 0) { ctx.fillStyle = `rgba(255,96,40,${Math.min(0.15, skyT * 0.06).toFixed(3)})`; ctx.fillRect(0, 0, Wc, Hc); }
     if (frenzyT > 0) {
       const fg = ctx.createRadialGradient(Wc / 2, Hc / 2, Math.min(Wc, Hc) * 0.3, Wc / 2, Hc / 2, Math.max(Wc, Hc) * 0.65);
       fg.addColorStop(0, "rgba(255,210,60,0)"); fg.addColorStop(1, `rgba(255,200,40,${(0.22 + Math.sin(t * 6) * 0.06).toFixed(3)})`);
