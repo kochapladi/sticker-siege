@@ -959,7 +959,7 @@
                perks: ["Slows doodles", "Stronger slow", "Every third pulse freezes doodles solid"] },
     rocket:  { name: "Rocket",    cost: 120, range: 200, rate: 2.1,  dmg: 65, desc: "Homing rocket with huge range and punch.",
                perks: ["Homing rocket", "Cluster bomblets on impact", "Side boosters: twin rockets"] },
-    zap:     { name: "Lightning", cost: 95,  range: 120, rate: 1.25, dmg: 20, desc: "A bolt that chains from doodle to doodle.",
+    zap:     { name: "Lightning", cost: 95,  range: 120, rate: 1.0,  dmg: 24, desc: "A bolt that chains from doodle to doodle. With no one to jump to, it strikes the same doodle again.",
                perks: ["Chains to 3 doodles", "Chains to 4 doodles", "Storm cloud: chains to 6 and stuns"] },
     sun:     { name: "Magnifier", cost: 110, range: 105, rate: 0,    dmg: 12, desc: "Sunbeam that heats up the longer it stays on one doodle. Melts through paperclip armor.",
                perks: ["One beam", "Heats up twice as fast", "Splits into two beams"] },
@@ -1088,10 +1088,10 @@
         ["Even Longer", "Chains to 1 more doodle", { chains: 1 }],
         ["Storm Cloud", "Chains to 3 more, loses less power per jump", { chains: 3, falloff: 0.95 }],
         ["Super Chain", "Chains to 3 more", { chains: 3 }],
-        ["Thunderstorm", "Every 4 seconds lightning strikes 6 doodles anywhere", { thunder: true }] ] },
+        ["Thunderstorm", "Every 3 seconds lightning strikes 8 doodles anywhere", { thunder: true }] ] },
       { name: "High Voltage", ups: [
-        ["Charged", "+6 damage", { dmg: 6 }],
-        ["Supercharged", "+8 damage", { dmg: 8 }],
+        ["Charged", "+8 damage", { dmg: 8 }],
+        ["Supercharged", "+12 damage", { dmg: 12 }],
         ["Stun Bolt", "Bolts stun doodles", { zstun: 0.45 }],
         ["Overcharge", "60% more damage, longer stun", { dmgMul: 1.6, zstun: 0.7 }],
         ["Ball Lightning", "Every 3rd bolt also sends a crackling orb", { orb: true, dmgMul: 1.3 }] ] },
@@ -5137,8 +5137,8 @@
       explode(tg.x, tg.y, 1.8); word(tg.x, tg.y - 44, "ORBITAL STRIKE!", "#e0525b", true); addShake(6);
     } else if (s.thunder) {
       if (!live.length) { t.spT = 0.4; return; }
-      t.spT = 4;
-      for (let i = 0; i < 6; i++) {
+      t.spT = 3;
+      for (let i = 0; i < 8; i++) {
         const e = live[Math.floor(Math.random() * live.length)];
         if (e.dead) continue;
         bolts.push({ pts: [[e.x + (Math.random() - 0.5) * 60, -20], [e.x, e.y]], life: 0.3, max: 0.3 });
@@ -5469,7 +5469,7 @@
     } else if (t.type === "zap") {
       const hit = [target]; let cur = target;
       while (hit.length < s.chains) {
-        let nx = null, bd = 80;
+        let nx = null, bd = 110;
         for (const e of enemies) { if (e.dead || hit.includes(e) || !onBoard(e)) continue; const dd = Math.hypot(e.x - cur.x, e.y - cur.y); if (dd < bd) { bd = dd; nx = e; } }
         if (!nx) break;
         hit.push(nx); cur = nx;
@@ -5484,10 +5484,16 @@
         flash(e.x, e.y, 16, "rgba(150,195,255,", 0.12);
         dmg *= s.falloff;
       }
+      // jumps with nowhere to go arc back into the first doodle at half power
+      const spare = Math.min(4, s.chains - hit.length);
+      for (let k = 0; k < spare && !target.dead; k++) {
+        damage(target, s.dmg * 0.5, "#3d7bff", t.level, { quiet: k > 0 });
+        pts.push([target.x + (k % 2 ? 14 : -14), target.y - 18], [target.x, target.y]);
+      }
       bolts.push({ pts, life: 0.22, max: 0.22 });
       flash(t.x, t.y - 18, 18, "rgba(170,205,255,", 0.12);
       if (t.level === 3) ring(t.x, t.y - 16, 6, 30, "rgba(140,170,220,", 0.3, 2);
-      if (s.orb && t.shotN % 3 === 0) shots.push({ kind: "orb", x: t.x, y: t.y - 18, target, tx: target.x, ty: target.y, spd: 120, dmg: s.dmg * 0.4, zap: 0, life: 4, lvl: t.level });
+      if (s.orb && t.shotN % 3 === 0) shots.push({ kind: "orb", x: t.x, y: t.y - 18, target, tx: target.x, ty: target.y, spd: 120, dmg: s.dmg * 0.6, zap: 0, life: 4, lvl: t.level });
       if (hit.length >= 6) { earn("chain"); word(target.x, target.y - 34, "ZZAP!", "#3d7bff"); }
       addShake(0.8);
       sfx("zap", t.x);
