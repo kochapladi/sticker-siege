@@ -835,7 +835,8 @@
     crossword: {
       name: "Crossword", style: "crossword", startCoins: 230, win: "cwwin",
       foot: "12 Across: scribbly little pest (6)",
-      blurb: "Two roads that merge halfway.",
+      blurb: "Two roads that merge halfway. The Shredder guards the last wave.",
+      bossMsg: { 5: "a coffee stain is coming!", 10: "the scissors are coming!", 15: "THE SHREDDER is coming!" },
       unlock: { map: "notebook", wave: 5 },
       paths: [
         [[-40,90],[250,90],[250,300],[480,300],[480,130],[700,130],[700,440],[940,440]],
@@ -1388,10 +1389,13 @@
     tape:    { hp: 170, speed: 25, reward: 12, r: 17, taper: true },
     cat:     { hp: 52,  speed: 84, reward: 6,  r: 14, shrink: true },
     sharpie: { hp: 115, speed: 42, reward: 10, r: 15, inkproof: true },
+    shredder: { hp: 1900, speed: 22, reward: 170, r: 32, boss: true, shredder: true },
+    scrap:    { hp: 18,  speed: 74, reward: 1,  r: 9 },
   };
   const PAINTS = ["#e0525b", "#4aa8ff", "#3cbf7a", "#ff9a2e", "#9b6bff", "#ff6fa0"];
   const BOSS_END = { stain: ["SPLAT!", "#8b5a2b", "boss"], scissors: ["SNAPPED!", "#5a6170", "snip"], duster: ["WIPED OUT!", "#5a6170", "duster"],
-    tube: ["SQUEEZED!", "#e0525b", "tube"], queen: ["BUZZ OFF!", "#7a2f2f", "queen"], cloud: ["CLEAR SKIES!", "#3d6f9e", "cloud"] };
+    tube: ["SQUEEZED!", "#e0525b", "tube"], queen: ["BUZZ OFF!", "#7a2f2f", "queen"], cloud: ["CLEAR SKIES!", "#3d6f9e", "cloud"],
+    shredder: ["SHREDDED!", "#5a6170", "shredder"] };
   const INTRO = {
     stain: "Boss: Coffee Stain. Big, slow and very soggy.",
     blot: "New doodle: Ink Blot. It splits into droplets when popped.",
@@ -1420,6 +1424,8 @@
     tape: "New doodle: Tape Roll. Stickers aiming into its sticky trail fire slower.",
     cat: "New doodle: Doodle Cat. Super quick, and it shrinks with every hit.",
     sharpie: "New doodle: Sharpie. Permanent ink: Rainbow paint can't hurt it.",
+    shredder: "Boss: The Shredder. It gobbles up stickers and spits them out crumpled!",
+    scrap: "New doodle: Paper Scrap. Shredded bits that keep on running.",
   };
   const KILL_COLS = {
     stain: ["#8b5a2b", "#c08a55", "#6e401c"], smudge: ["#55575f", "#9a9ca6", "#3d3f46"],
@@ -1438,6 +1444,7 @@
     cloud: ["#8fa3b8", "#dfe7ef", "#4aa8ff"],
     staple: ["#b8c0cc", "#7d8597", "#ffffff"], tape: ["#f3e3ad", "#c49a5c", "#fff8de"], cat: ["#f6f3ea", "#2b3a8c", "#ff8fab"],
     sharpie: ["#2b2d36", "#f4f5f8", "#e0525b"],
+    shredder: ["#9aa3b8", "#ffffff", "#e0525b"], scrap: ["#ffffff", "#9fc3e8", "#e0525b"],
   };
   const hpScale = (w) => 1 + 0.25 * (w - 1) + 0.02 * (w - 1) * (w - 1);
   function buildWave(w) {
@@ -1516,8 +1523,9 @@
     if (w >= 11) add("smudge", w - 9, 0.9);
     if (w === 5) add("stain", 1, 3);
     if (w === 10) add("scissors", 1, 3);
-    if (w === 15 && real === 15) { add("stain", 2, 3); add("scissors", 1, 3); }
-    if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add("stain", n, 3); add("scissors", Math.max(1, n - 1), 3); }
+    const cw = style === "crossword";
+    if (w === 15 && real === 15) { if (cw) { add("scissors", 1, 3); add("shredder", 1, 4); } else { add("stain", 2, 3); add("scissors", 1, 3); } }
+    if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add("stain", n, 3); add("scissors", Math.max(1, n - 1), 3); if (cw && real % 10 === 0) add("shredder", Math.max(1, n - 2), 5); }
     return q;
   }
 
@@ -1551,6 +1559,7 @@
     { id: "tidy",   name: "Tidy desk",      desc: "Clear something off the page",          art: "boat",    lvl: 1 },
     { id: "fleet",  name: "Rubber fleet",   desc: "Have 4 water stickers on the page at once", art: "duck", lvl: 2 },
     { id: "cloud",  name: "Clear skies",    desc: "Defeat the rain cloud",                 art: "duck",    lvl: 3 },
+    { id: "shredder", name: "Paper jam",    desc: "Defeat the Shredder",                   art: "rocket",  lvl: 3 },
     { id: "rnwin",  name: "Rain or shine",  desc: "Win on the rainy day",                  art: "boat",    lvl: 3 },
     { id: "lesson", name: "Top of the class", desc: "Finish the first lesson",             art: "star",    lvl: 1 },
     { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
@@ -3700,6 +3709,32 @@
       c.fillStyle = "rgba(255,255,255,0.25)"; c.fillRect(-18, -5, 26, 2);
       c.restore();
       eyes(c, e, 0, -11, 3.2, true);
+    } else if (e.kind === "shredder") {
+      const mad = e.hp < e.maxHp * 0.5, gulp = Math.max(0, e.chomp || 0) * 2;
+      c.save(); if (mad) c.translate(Math.sin(t * 40) * 1.2, 0);
+      for (let i = 0; i < 7; i++) { const x = -21 + i * 7, L = 10 + ((i * 7 + Math.floor(t * 8)) % 5) * 2; c.fillStyle = i % 2 ? "#ffffff" : "#dbe8f6"; c.save(); c.translate(x, 10); c.rotate(Math.sin(t * 9 + i) * 0.15); c.fillRect(-2.5, 0, 5, L); c.strokeStyle = "rgba(90,97,112,0.4)"; c.lineWidth = 0.8; c.strokeRect(-2.5, 0, 5, L); c.restore(); }
+      for (const x of [-22, -8, 8, 22]) { c.fillStyle = "#2b2d36"; c.beginPath(); c.arc(x, 24, 5, 0, 7); c.fill(); c.fillStyle = "#9aa0ae"; c.beginPath(); c.arc(x, 24, 2, 0, 7); c.fill(); }
+      rrect(c, -31, -26, 62, 40, 7); c.fillStyle = mad ? "#7d6470" : "#6d7488"; c.fill(); c.strokeStyle = "#3d4252"; c.lineWidth = 2; c.stroke();
+      rrect(c, -27, -22, 54, 6, 3); c.fillStyle = "rgba(255,255,255,0.22)"; c.fill();
+      c.fillStyle = "#1d1f2a"; rrect(c, -24, 4 - gulp * 2, 48, 5 + gulp * 4, 2); c.fill();
+      for (const sx of [-1, 1]) {
+        c.save(); c.translate(sx * 11, -8); c.rotate(sx * 0.22);
+        c.fillStyle = "#1d1f2a"; rrect(c, -9, -3.5, 18, 7, 3); c.fill();
+        const glow = 0.75 + Math.sin(t * (mad ? 14 : 5)) * 0.25;
+        c.fillStyle = `rgba(255,${mad ? 40 : 70},${mad ? 40 : 60},${glow.toFixed(3)})`; rrect(c, -7, -1.6, 14, 3.2, 1.6); c.fill();
+        if (fxOn && !bare) { c.globalAlpha = 0.5 * glow; c.drawImage(glowSpr("rgba(255,60,60,"), -14, -10, 28, 20); c.globalAlpha = 1; }
+        c.restore();
+      }
+      c.fillStyle = "#e0525b"; c.beginPath(); c.arc(24, -18, 2.4, 0, 7); c.fill();
+      c.restore();
+    } else if (e.kind === "scrap") {
+      if (e.born > 0) c.translate(0, -Math.sin(e.born * Math.PI) * 14);
+      c.save(); c.rotate(Math.sin(t * 12 + e.seed) * 0.25);
+      c.beginPath(); c.moveTo(-4, -11); c.lineTo(4, -10); c.lineTo(3, -3); c.lineTo(5, 4); c.lineTo(3, 11); c.lineTo(-4, 10); c.lineTo(-3, 2); c.closePath();
+      c.fillStyle = "#ffffff"; c.fill(); c.strokeStyle = "#9aa0ae"; c.lineWidth = 1; c.stroke();
+      c.strokeStyle = "#9fc3e8"; c.lineWidth = 0.8; for (const y of [-6, -1, 4, 9]) { c.beginPath(); c.moveTo(-4, y); c.lineTo(4, y); c.stroke(); }
+      c.restore();
+      eyes(c, e, 0, -3, 2.3);
     } else if (e.kind === "stain") {
       c.beginPath(); c.arc(0, 0, def.r, 0, 7);
       c.fillStyle = "rgba(160,105,55,0.35)"; c.fill();
@@ -4097,7 +4132,8 @@
     }
   }
   function bossDown(e) {
-    cinematic({ kind: "down", title: "BOSS DEFEATED!", sub: bossName(e.kind), col: "#f3b51f", dark: "#c98a12", tcol: "#ffffff", ray: "rgba(255,226,120,", x: e.x, y: e.y, dur: 2.4, mock: bossMock(e.kind, e.seed, e.pts, e) });
+    if (e.kind === "shredder") for (let i = 0; i < 40; i++) fx({ x: e.x, y: e.y, vx: rnd(-260, 260), vy: rnd(-380, -120), life: rnd(1.2, 2), max: 2, size: rnd(5, 8), color: ["#ff8fab", "#ffd23f", "#4fc3b8", "#9b6bff", "#4aa8ff", "#ffffff"][i % 6], shape: "paper", rot: Math.random() * 6, g: 260, ess: true });
+    cinematic({ kind: "down", title: e.kind === "shredder" ? "SHREDDED!" : "BOSS DEFEATED!", sub: bossName(e.kind), col: "#f3b51f", dark: "#c98a12", tcol: "#ffffff", ray: "rgba(255,226,120,", x: e.x, y: e.y, dur: 2.4, mock: bossMock(e.kind, e.seed, e.pts, e) });
     slowMo(0.3, 0.9);
     if (!juicy()) return;
     boom(e.x, e.y, 2.2, "gold");
@@ -5988,6 +6024,35 @@
         if (e.tapeCd <= 0 && !(e.stunT > 0)) { e.tapeCd = 0.2; if (tapes.length < 400) tapes.push({ x: e.x, y: e.y, a: e.a, life: 7, max: 7 }); }
       }
       if (def.inkproof && Math.random() < dt * 1.5 && onBoard(e)) splat(e.x - Math.cos(e.a) * 14, e.y - Math.sin(e.a) * 14, "#2b2d36", 0.18);
+      if (def.shredder && onBoard(e)) {
+        const mad = e.hp < e.maxHp * 0.5;
+        if (mad) {
+          spd *= 1.3;
+          if (!e.mad) { e.mad = true; word(e.x, e.y - 56, "JAMMED!", "#e0525b", true); addShake(5); sfx("snip", e.x); burst(e.x, e.y, 20, ["#ffffff", "#9fc3e8", "#e0525b"], 200, "shard"); }
+          e.scrapCd = (e.scrapCd ?? 0.6) - dt;
+          if (e.scrapCd <= 0) {
+            e.scrapCd = 2.2;
+            for (let i = 0; i < 2; i++) spawn("scrap", { d: Math.max(0, e.d - 24 - i * 16), pi: e.pi, hp: Math.round(ENEMIES.scrap.hp * hpScale(wave) * D().hp), born: 1 });
+            for (let i = 0; i < 6; i++) fx({ x: e.x + rnd(-14, 14), y: e.y + 16, vx: rnd(-90, 90), vy: rnd(-160, -60), life: 0.8, max: 0.8, size: 6, color: i % 2 ? "#ffffff" : "#cfe2f6", shape: "paper", rot: Math.random() * 6, g: 300 });
+          }
+          if (Math.random() < dt * 12) fx({ x: e.x + rnd(-20, 20), y: e.y - 20, vx: rnd(-20, 20), vy: -40, life: 0.5, max: 0.5, size: 4, color: "#9a9ca6", puff: true });
+        }
+        e.chompCd = (e.chompCd ?? 3) - dt;
+        if (e.chompCd <= 0) {
+          let tg = null, bd = 140;
+          for (const t of towers) { const dd = Math.hypot(t.x - e.x, t.y - e.y); if (dd < bd && !t.guard && t.type !== "hero" && !(t.shredT > 0)) { bd = dd; tg = t; } }
+          if (tg) {
+            e.chompCd = 6; e.chomp = 0.5;
+            tg.shredT = 3; tg.stun = Math.max(tg.stun || 0, 3); tg.beams = [];
+            say(tg.x, tg.y - 34, "Shredded!", "#5a6170", 1.2, 17);
+            word(e.x, e.y - 52, "GULP!", "#5a6170");
+            sfx("erase", tg.x); sfx("paper", e.x); addShake(3);
+            for (let i = 0; i < 14; i++) { const k = i / 14; fx({ x: tg.x + (e.x - tg.x) * k + rnd(-8, 8), y: tg.y + (e.y - tg.y) * k + rnd(-8, 8), vx: (e.x - tg.x) * 1.2, vy: (e.y - tg.y) * 1.2, life: 0.45, max: 0.45, size: 6, color: i % 2 ? "#ffffff" : "#cfe2f6", shape: "paper", rot: Math.random() * 6, g: 0 }); }
+            ring(tg.x, tg.y, R * 1.6, 6, "rgba(90,97,112,", 0.5, 4);
+          } else e.chompCd = 0.5;
+        }
+        if (e.chomp > 0) e.chomp -= dt;
+      }
       if (def.rainer && onBoard(e)) {
         e.rainCd = (e.rainCd ?? 4) - dt;
         if (settings.vfx && Math.random() < dt * 25) fx({ x: e.x + (Math.random() - 0.5) * 60, y: e.y + 10, vx: -10, vy: 260, life: 0.25, max: 0.25, size: 3, color: "#4aa8ff", shape: "dot", g: 0 });
@@ -6155,6 +6220,15 @@
       t.sheen = Math.max(0, (t.sheen || 0) - dt * 1.6);
       if (settings.vfx && t.level >= 2 && !t.sheen && Math.random() < dt * 0.12) t.sheen = 1;
       if (t.glue > 0) t.glue -= dt;
+      if (t.shredT > 0) {
+        t.shredT -= dt;
+        if (settings.vfx && Math.random() < dt * 10) fx({ x: t.x + rnd(-R, R), y: t.y - R, vx: rnd(-10, 10), vy: 30, life: 0.7, max: 0.7, size: 5, color: Math.random() < 0.5 ? "#ffffff" : "#cfe2f6", shape: "paper", rot: Math.random() * 6, g: 60 });
+        if (t.shredT <= 0) {
+          t.shredT = 0; t.stun = 0; t.pop = 1;
+          burst(t.x, t.y, 14, ["#ffffff", "#cfe2f6", "#c9ced8"], 170, "shard"); puffs(t.x, t.y, 4, "#e2e5ec");
+          say(t.x, t.y - 34, "Spat out, all crumpled!", "#5a6170", 1.2, 16); sfx("paper", t.x);
+        }
+      }
       if (t.stun > 0) { t.stun -= dt * (t.cheer ? 2 : 1); t.beams = []; continue; }
       if (t.type === "jar") { jarUpdate(t, dt); continue; }
       if (t.type === "heart") {
@@ -6745,7 +6819,13 @@
         ctx.save(); ctx.translate(tw.x + Math.cos(a) * (R + 8), tw.y + Math.sin(a) * (R + 8) * 0.6);
         starPath(ctx, 5, 0.45); ctx.fillStyle = "#ffd23f"; ctx.fill(); ctx.restore();
       }
-      if (tw.stun > 0) {
+      if (tw.shredT > 0) {
+        ctx.save(); ctx.translate(tw.x, tw.y);
+        ctx.fillStyle = "rgba(240,242,246,0.85)"; ctx.beginPath(); ctx.arc(0, 0, R + 2, 0, 7); ctx.fill();
+        for (let i = -3; i <= 3; i++) { ctx.fillStyle = i % 2 ? "#ffffff" : "#dbe8f6"; ctx.save(); ctx.rotate(Math.sin(t * 6 + i) * 0.08); ctx.fillRect(i * 6 - 2.5, -R + ((t * 30 + i * 9) % 10), 5, R * 2 - 6); ctx.restore(); }
+        ctx.strokeStyle = "rgba(90,97,112,0.6)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R + 2, 0, 7); ctx.stroke();
+        ctx.restore();
+      } else if (tw.stun > 0) {
         ctx.save(); ctx.translate(tw.x, tw.y);
         ctx.globalAlpha = Math.min(1, tw.stun * 2) * 0.8;
         ctx.strokeStyle = "#8e94a3"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -8104,6 +8184,14 @@
     cloud(b, C) { const U = M3.unit; [[0, 0.95, 0, 0.8], [0.7, 0.75, 0, 0.6], [-0.7, 0.75, 0, 0.6], [0.35, 1.35, -0.2, 0.55], [-0.3, 1.3, -0.25, 0.5]].forEach(([x, y, z, r], i) => gA(b, U.sph, i ? C[1] : C[0], x, y, z, r)); eyes3(b, 1.05, 0.78, 1); gA(b, U.smile, INK, 0, 0.8, 0.8, 0.18, 0.14, 0.12, 0, 0, Math.PI); },
   };
   Object.assign(DOODLE3, {
+    shredder(b, C) {
+      const U = M3.unit;
+      gA(b, U.box, C[0], 0, 1.0, 0, 1.9, 1.2, 1.3); gA(b, U.box, "#3d4252", 0, 1.68, 0, 1.75, 0.18, 1.15); gA(b, U.box, "#1d1f2a", 0, 0.62, 0.66, 1.5, 0.14, 0.04);
+      for (const s of [-1, 1]) { gA(b, U.box, "#1d1f2a", s * 0.38, 1.22, 0.66, 0.55, 0.22, 0.04, 0, 0, s * 0.22); gA(b, U.box, C[2], s * 0.38, 1.22, 0.68, 0.44, 0.1, 0.04, 0, 0, s * 0.22); }
+      for (const x of [-0.7, 0.7]) for (const z of [-0.45, 0.45]) gA(b, U.cyl, "#2b2d36", x, 0.2, z, 0.2, 0.18, 0.2, 0, 0, Math.PI / 2);
+      for (let i = 0; i < 6; i++) gA(b, U.box, i % 2 ? C[1] : "#dbe8f6", -0.6 + i * 0.24, 0.32, 0.72, 0.16, 0.5 + (i % 3) * 0.12, 0.03, 0.2, 0, 0);
+    },
+    scrap(b, C) { const U = M3.unit; gA(b, U.box, C[0], 0, 0.95, 0, 0.6, 1.7, 0.08, 0, 0, 0.12); for (let i = 0; i < 3; i++) gA(b, U.box, C[1], 0, 0.55 + i * 0.4, 0.05, 0.58, 0.05, 0.02, 0, 0, 0.12); eyes3(b, 1.25, 0.12, 0.75, 0.28); },
     staple(b, C) { const U = M3.unit; gA(b, U.box, C[0], 0, 1.15, 0, 0.34, 0.24, 1.7); for (const s of [-1, 1]) gA(b, U.box, C[0], 0, 0.62, s * 0.74, 0.34, 1.0, 0.24, s * 0.1, 0, 0); gA(b, U.box, C[2], 0.1, 1.28, 0, 0.1, 0.05, 1.5); eyes3(b, 1.45, 0.6, 0.85, 0.32); },
     tape(b, C) { const U = M3.unit; gA(b, U.cyl, C[0], 0, 0.95, 0, 0.95, 0.72, 0.95, 0, 0, Math.PI / 2); gA(b, U.cyl, C[1], 0, 0.95, 0, 0.52, 0.76, 0.52, 0, 0, Math.PI / 2); gA(b, U.cyl, "#5a4a35", 0, 0.95, 0, 0.38, 0.78, 0.38, 0, 0, Math.PI / 2); gA(b, U.box, C[0], 0, 0.03, -0.9, 0.66, 0.05, 1.1); eyes3(b, 1.45, 0.75, 0.85, 0.3); },
     cat(b, C) {
@@ -8317,8 +8405,8 @@
     for (const tw of towers) {
       const kick = tw.kick || 0, pop = tw.pop || 0;
       const lift = pop * 14 + (tw === selected ? 4 : 0);
-      const sq = 1 + Math.sin(kick * 9) * 0.08 * kick;
-      const tint = tw.stun > 0 ? [0.62, 0.64, 0.7] : tw.glue > 0 ? [0.96, 0.98, 0.84] : [1, 1, 1];
+      const sq = (1 + Math.sin(kick * 9) * 0.08 * kick) * (tw.shredT > 0 ? 0.6 : 1);
+      const tint = tw.shredT > 0 ? [0.9, 0.92, 0.96] : tw.stun > 0 ? [0.62, 0.64, 0.7] : tw.glue > 0 ? [0.96, 0.98, 0.84] : [1, 1, 1];
       if (tw.type === "hero") {
         if (tw.aimX !== undefined && Math.hypot(tw.aimX - tw.x, tw.aimY - tw.y) > 4) tw.yaw3 = angLerp(tw.yaw3 ?? 0, yawTo(tw.aimX - tw.x, tw.aimY - tw.y), Math.min(1, dt * 12 || 0.2));
         const K = heroKit(tw.hero, tw.hlvl), hy = tw.yaw3 || 0, hop = Math.abs(Math.sin(t * 3 + tw.x)) * 1.5;
