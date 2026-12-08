@@ -3969,6 +3969,14 @@
         top.forEach(([x, y], j) => { const fr = G.bw * (0.55 + 0.25 * Math.sin(j * 2.3 + pr * 20)); c.fillStyle = "#1d2440"; c.globalAlpha = G.al * 0.5; c.beginPath(); c.arc(x, y, fr + 2, 0, 7); c.fill(); c.globalAlpha = G.al; c.fillStyle = "#ffffff"; c.beginPath(); c.arc(x, y, fr, 0, 7); c.fill(); });
         c.restore(); break;
       }
+      case "streak": { // a speed line flung out of an impact
+        const sp = Math.hypot(p.vx || 0, p.vy || 0, p.vz || 0) || 1, L = p.len * (0.35 + a * 0.65) * Math.min(1, sp / 60 + 0.3);
+        const x1 = p.x - (p.vx || 0) / sp * L, y1 = y - (p.vy || 0) / sp * L + (p.vz || 0) / sp * L, w = p.w * (0.4 + a * 0.6);
+        c.globalAlpha = Math.min(1, a * 2); c.lineCap = "round"; c.beginPath(); c.moveTo(p.x, y); c.lineTo(x1, y1);
+        c.lineWidth = w + 2.4; c.strokeStyle = "rgba(29,36,64,0.45)"; c.stroke();
+        c.lineWidth = w; c.strokeStyle = p.color; c.stroke();
+        c.lineWidth = Math.max(0.8, w * 0.4); c.strokeStyle = "#ffffff"; c.stroke(); break;
+      }
       case "zz": {
         c.globalAlpha = a; c.beginPath(); p.pts.forEach(([x, yy], i) => i ? c.lineTo(x, yy) : c.moveTo(x, yy));
         c.lineWidth = 4; c.strokeStyle = "rgba(120,170,255,0.45)"; c.stroke(); c.lineWidth = 1.6; c.strokeStyle = "#fff"; c.stroke(); break;
@@ -3994,9 +4002,53 @@
   function hitJuice(e, color, dmg) {
     if (!juicy() || (e.hfx !== undefined && clock - e.hfx < 0.1)) return;
     e.hfx = clock;
-    const def = ENEMIES[e.kind], k = Math.min(1.6, 0.75 + dmg / e.maxHp * 3), a = Math.random() * 6.28, z = def.r * 0.8;
-    fx({ k: "hit", x: e.x + Math.cos(a) * def.r * 0.45, y: e.y + Math.sin(a) * def.r * 0.35, z, b: z, s: 9 * k, color: HIT_COL[color] || "#ffe14d", rot: Math.random() * 6, life: 0.16, max: 0.16 });
+    const def = ENEMIES[e.kind], k = Math.min(1.6, 0.75 + dmg / e.maxHp * 3), a = Math.random() * 6.28, d3 = use3D(), r = def.r * (e.sz || 1), z = r * (d3 ? 1.35 : 0.8);
+    fx({ k: "hit", x: e.x + Math.cos(a) * r * 0.45, y: e.y + Math.sin(a) * r * 0.35 + (d3 ? r * 1.4 : 0), z, b: z, s: 9 * k, color: HIT_COL[color] || "#ffe14d", rot: Math.random() * 6, life: 0.16, max: 0.16 });
   }
+  // ---------- impacts: every kind of shot lands with its own splash: a pop of light, speed lines, a ring on the paper and its own bits ----------
+  const IMPACT = { star: ["#ffd23f", "rgba(255,200,60,"], ice: ["#9fdcff", "rgba(140,200,255,"], pencil: ["#f2c14e", "rgba(230,170,70,"], hbolt: ["#ff7ad9", "rgba(255,120,220,"],
+    squirt: ["#4aa8ff", "rgba(90,170,230,"], harpoon: ["#e9edf5", "rgba(170,180,200,"], thorn: ["#5fbf5a", "rgba(95,191,90,"], glueshot: ["#ffffff", "rgba(200,205,215,"],
+    pstar: ["#ff8fab", "rgba(255,143,171,"], tumble: ["#c9a679", "rgba(185,150,110,"], wave: ["#9fdcff", "rgba(120,190,240,"] };
+  function impactFx(kind, x, y, a, k = 1, e = null, crit = false) {
+    if (!juicy() || !IMPACT[kind]) return false;
+    const [col, rgba] = IMPACT[kind], er = e ? ENEMIES[e.kind].r * (e.sz || 1) : 0, d3 = use3D(), z = e ? er * (d3 ? 1.35 : 0.8) : 10;
+    // on the side the shot came from (in 3D: the side facing the camera), never hidden inside the doodle
+    if (e) { if (d3) { x -= Math.cos(a) * er * 0.5; y += er * 1.5; } else { x -= Math.cos(a) * er * 0.75; y -= Math.sin(a) * er * 0.75; } }
+    if (crit) k *= 1.5;
+    fx({ k: "glow", x, y, z, b: z, r0: 6 * k, r1: 24 * k, color: rgba, life: 0.15, max: 0.15, add: true });
+    fx({ k: "wave", x, y: y + 5, r0: 4, r1: 22 * k, color: rgba, wd: 3 + k, flat: 0.62, life: 0.24, max: 0.24 });
+    for (let i = 0, ns = fxN(Math.round(4 * k)); i < ns; i++) {
+      const aa = a + rnd(-0.85, 0.85) + (i % 3 === 2 ? Math.PI : 0), v = rnd(170, 300) * Math.min(1.5, k);
+      fx({ k: "streak", x, y, z, b: z, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v * 0.8, vz: rnd(-30, 110), drag: 9, len: rnd(8, 13) * Math.min(1.5, k), w: rnd(2, 3.2), color: col, life: 0.2, max: 0.2 });
+    }
+    const bits = (n, f) => {
+      for (let i = 0, m = fxN(n); i < m; i++) {
+        const aa = a + rnd(-1.2, 1.2), v = rnd(50, 140) * Math.min(1.4, k);
+        const p = Object.assign({ x, y, z, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v * 0.7, vz: rnd(70, 190), rot: rnd(0, 6), ph: rnd(0, 6) }, f(i));
+        p.max = p.life; fx(p);
+      }
+    };
+    const shard = (cols, s, life = 0.8) => (i) => ({ k: "shred", s: rnd(s * 0.7, s) * Math.min(1.3, k), color: cols[i % cols.length], gz: 720, bounce: 0.35, drag: 1.2, spin: rnd(-16, 16), life: rnd(life * 0.75, life) });
+    switch (kind) {
+      case "star": bits(3, (i) => ({ k: "twk", b: z, s: rnd(4, 7) * k, color: i % 2 ? "#fff3b0" : "#ffb03b", gz: 320, drag: 2, life: rnd(0.3, 0.45) })); break;
+      case "ice": bits(4, shard(["#ffffff", "#bfe6ff", "#8fd0f5"], 4)); bits(2, () => ({ k: "flake", b: z, s: rnd(4, 6), spin: rnd(-5, 5), gz: 160, drag: 2, life: 0.6 })); break;
+      case "pencil": bits(3, shard(["#4a4f5e", "#e8c07a", "#d9a066"], 3.6, 0.7)); break;
+      case "hbolt": bits(4, (i) => ({ k: "twk", b: z, s: rnd(4, 6.5) * k, color: RAINBOW[(i * 2) % 6], gz: 260, drag: 2, life: rnd(0.3, 0.45) })); break;
+      case "squirt": case "wave": bits(6, (i) => ({ k: "drop", b: z, s: rnd(2.5, 4), color: i % 3 ? "#4aa8ff" : "#ffffff", vz: rnd(120, 220), gz: 620, life: rnd(0.4, 0.55) })); break;
+      case "glueshot": bits(4, () => ({ k: "drop", b: z, s: rnd(3, 4.5), color: "#f2f3f7", vz: rnd(90, 160), gz: 620, life: 0.5 })); break;
+      case "harpoon": bits(4, () => ({ k: "ember", b: z, s: rnd(1.6, 2.6), color: "rgba(255,240,200,", vz: rnd(40, 140), gz: 420, drag: 1.5, life: rnd(0.3, 0.5) })); break;
+      case "thorn": bits(3, shard(["#5fbf5a", "#2f6b39", "#a8e09a"], 4, 0.9)); break;
+      case "tumble": bits(3, shard(["#b89a74", "#8b6a4a", "#d9c2a0"], 4)); break;
+      case "pstar": bits(2, (i) => ({ k: "twk", b: z, s: rnd(4, 6), color: i % 2 ? "#ffffff" : "#ff8fab", gz: 260, drag: 2, life: 0.35 })); break;
+    }
+    if (crit) {
+      fx({ k: "rays", x, y, z, b: z, r: 44, color: "rgba(255,120,90,", grow: true, al: 0.75, rot: rnd(0, 6), spin: 1.5, life: 0.32, max: 0.32, ess: true });
+      fx({ k: "wave", x, y: y + 5, r0: 6, r1: 46, color: "rgba(224,82,91,", wd: 5, flat: 0.62, life: 0.3, max: 0.3, ess: true });
+      addShake(1.5);
+    }
+    return true;
+  }
+  const hitK = (e, dmg) => !e ? 1 : Math.min(1.5, 0.85 + dmg / Math.max(1, e.maxHp) * 2.5);
   // a pop in layers: white blink, ring, paper scraps in the doodle's colours that spin and fall with shadows, a puff of smoke
   function popJuice(e, cols, boss) {
     const def = ENEMIES[e.kind], r = def.r, z = e.kind === "cloud" ? r + 14 : r * 0.8, big = boss ? 2.4 : 1;
@@ -6276,14 +6328,18 @@
         if (d <= step + 4) {
           s.done = true;
           const ice = s.kind === "ice";
-          if (s.target && !s.target.dead) {
-            const crit = s.crit && Math.random() < s.crit;
-            damage(s.target, s.dmg * (crit ? 3 : 1), ice ? "#2f8fd6" : crit ? "#e0525b" : "#c98a00", s.lvl, { dodge: !s.homing, pierce: s.pierce });
+          let crit = false;
+          const tg = s.target && !s.target.dead ? s.target : null;
+          if (tg) {
+            crit = s.crit && Math.random() < s.crit;
+            damage(tg, s.dmg * (crit ? 3 : 1), ice ? "#2f8fd6" : crit ? "#e0525b" : "#c98a00", s.lvl, { dodge: !s.homing, pierce: s.pierce });
             if (crit) word(s.tx, s.ty - 26, "CRIT!", "#e0525b");
           }
           if (s.nova) novaBoom(s.tx, s.ty, s.dmg * 3, s.lvl);
-          burst(s.tx, s.ty, 5, ice ? ["#9fdcff", "#ffffff"] : ["#ffd23f", "#ffb03b"], 120, ice ? "shard" : "spark");
-          flash(s.tx, s.ty, 14, "rgba(255,220,90,", 0.1);
+          if (!impactFx(s.kind, s.tx, s.ty, Math.atan2(dy, dx), hitK(tg, s.dmg), tg, crit)) {
+            burst(s.tx, s.ty, 5, ice ? ["#9fdcff", "#ffffff"] : ["#ffd23f", "#ffb03b"], 120, ice ? "shard" : "spark");
+            flash(s.tx, s.ty, 14, "rgba(255,220,90,", 0.1);
+          }
           if (s.bounce > 0) {
             let nx = null, bd = 95;
             for (const e of enemies) { if (e.dead || e === s.target) continue; const dd = Math.hypot(e.x - s.tx, e.y - s.ty); if (dd < bd) { bd = dd; nx = e; } }
@@ -6352,6 +6408,7 @@
           if (e.dead || s.hit.has(e)) continue;
           if (Math.hypot(e.x - s.x, e.y - s.y) <= 15 + ENEMIES[e.kind].r * 0.6) {
             s.hit.add(e);
+            impactFx("pstar", e.x, e.y, Math.atan2(e.y - s.y, e.x - s.x), 0.9, e);
             damage(e, s.dmg, "#e0527e", 1, { hero: true, pierce: s.pierce });
             sparksToward(s.x, s.y, Math.atan2(e.y - s.y, e.x - s.x), 3, ["#ffffff", s.col, "#ffd23f"], 140);
             if (juicy()) fx({ x: e.x, y: e.y - 6, vx: rnd(-60, 60), vy: rnd(-90, -40), life: 0.6, max: 0.6, size: 5, color: Math.random() < 0.5 ? s.col : "#ffffff", shape: "shard", g: 220, rot: Math.random() * 6 });
@@ -6381,15 +6438,17 @@
         if (s.kind === "hbolt" && !juicy()) fx({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.3, max: 0.3, size: 4, color: RAINBOW[Math.floor(Math.random() * 6)], shape: "dot", g: 0 });
         if (d <= step + 4) {
           s.done = true;
-          if (s.target && !s.target.dead) damage(s.target, s.dmg, s.kind === "hbolt" ? "#b45ccc" : "#b07a00", 1, { hero: true, dodge: true });
+          const tg = s.target && !s.target.dead ? s.target : null;
+          if (tg) damage(tg, s.dmg, s.kind === "hbolt" ? "#b45ccc" : "#b07a00", 1, { hero: true, dodge: true });
+          const imp = impactFx(s.kind, s.tx, s.ty, s.a, hitK(tg, s.dmg), tg);
           if (s.kind === "hbolt") {
-            burst(s.tx, s.ty, 6, RAINBOW, 140, "spark");
+            if (!imp) burst(s.tx, s.ty, 6, RAINBOW, 140, "spark");
             flash(s.tx, s.ty, 16 + s.splash * 0.5, "rgba(255,170,230,", 0.12);
             if (s.splash) {
               for (const e of enemies) if (e !== s.target && !e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) damage(e, s.dmg * 0.5, "#b45ccc", 1, { hero: true });
               ring(s.tx, s.ty, 4, s.splash, "rgba(214,120,255,", 0.25, 3);
             }
-          } else burst(s.tx, s.ty, 5, ["#f2c14e", "#d9a066", "#ff9ec4"], 120, "shard");
+          } else if (!imp) burst(s.tx, s.ty, 5, ["#f2c14e", "#d9a066", "#ff9ec4"], 120, "shard");
         } else { s.x += dx / d * step; s.y += dy / d * step; }
       } else if (s.kind === "wish" || s.kind === "meteor" || s.kind === "comet") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
@@ -6428,6 +6487,7 @@
         if (s.kind === "cannon" && Math.random() < 0.4) fx({ x: s.x, y: s.y, vx: 0, vy: -10, life: 0.4, max: 0.4, size: 3, color: "#cfd3dc", puff: true });
         if (s.p >= 1) {
           s.done = true;
+          if (s.kind !== "cannon") impactFx(s.kind, s.tx, s.ty, Math.atan2(s.ty - s.sy, s.tx - s.sx), 0.9);
           if (s.kind === "thorn") { spikes.push({ ...s.pile, x: s.tx, y: s.ty, seed: Math.random() * 6 }); burst(s.tx, s.ty, 4, ["#5fbf5a", "#2f6b39"], 80, "shard"); }
           else if (s.kind === "cannon") cannonHit(s);
           else { burst(s.tx, s.ty, 8, ["#ffffff", "#e2e5ec"], 110); if (s.tower && towers.includes(s.tower)) say(s.tower.x, s.tower.y - 32, "Glued!", "#7d8597", 1); }
@@ -6438,7 +6498,9 @@
         if (!juicy() && Math.random() < 0.7) fx({ x: s.x, y: s.y, vx: (Math.random() - 0.5) * 20, vy: 10, life: 0.25, max: 0.25, size: 3, color: "#9fdcff", shape: "dot", g: 120 });
         if (d <= step + 5) {
           s.done = true;
-          if (s.target && !s.target.dead) { damage(s.target, s.dmg, "#2f8fd6", s.lvl); soak(s.target, s); }
+          const tg = s.target && !s.target.dead ? s.target : null;
+          if (tg) { damage(tg, s.dmg, "#2f8fd6", s.lvl); soak(tg, s); }
+          impactFx("squirt", s.tx, s.ty, Math.atan2(dy, dx), s.splash ? 1.3 : 1, tg);
           if (s.splash) for (const e of enemies) if (!e.dead && e !== s.target && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) { damage(e, s.dmg * 0.6, "#2f8fd6", s.lvl, { quiet: true }); soak(e, s); }
           burst(s.tx, s.ty, s.splash ? 9 : 5, ["#9fdcff", "#ffffff", "#4aa8ff"], s.splash ? 150 : 110, "dot");
           if (s.splash) ring(s.tx, s.ty, 4, s.splash, "rgba(90,170,230,", 0.25, 3);
@@ -6446,7 +6508,7 @@
       } else if (s.kind === "harpoon") {
         s.x += Math.cos(s.a) * s.spd * dt; s.y += Math.sin(s.a) * s.spd * dt; s.life -= dt;
         for (const e of enemies) if (!e.dead && !s.hit.has(e) && Math.hypot(e.x - s.x, e.y - s.y) < ENEMIES[e.kind].r + 7) {
-          s.hit.add(e); damage(e, s.dmg, "#5a6170", s.lvl, { pierce: true });
+          s.hit.add(e); impactFx("harpoon", e.x, e.y, s.a, 1, e); damage(e, s.dmg, "#5a6170", s.lvl, { pierce: true });
           if (s.anchor && !e.dead && !ENEMIES[e.kind].boss) { e.d = Math.max(0, e.d - 45); burst(e.x, e.y, 4, ["#8f98a8", "#ffffff"], 90, "shard"); }
           if (s.hit.size >= 4) { s.done = true; break; }
         }
@@ -6457,7 +6519,7 @@
         const q = posAt(Math.max(0, s.d), s.pi); s.x = q.x; s.y = q.y; s.a = q.a;
         if (wave && Math.random() < dt * 30) fx({ x: s.x + (Math.random() - 0.5) * 20, y: s.y + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 60, vy: -60, life: 0.4, max: 0.4, size: 4, color: Math.random() < 0.5 ? "#9fdcff" : "#ffffff", shape: "dot" });
         for (const e of enemies) if (!e.dead && !s.hit.has(e) && (wave || !ENEMIES[e.kind].fly) && Math.hypot(e.x - s.x, e.y - s.y) < ENEMIES[e.kind].r + 16) {
-          s.hit.add(e); damage(e, s.dmg, "#8b6a4a", s.lvl, { pierce: true });
+          s.hit.add(e); impactFx(s.kind, e.x, e.y, s.a + Math.PI, 1.1, e); damage(e, s.dmg, "#8b6a4a", s.lvl, { pierce: true });
           if (!e.dead && !ENEMIES[e.kind].boss) e.d = Math.max(0, e.d - (wave ? 45 : 30));
           burst(e.x, e.y, 5, wave ? ["#9fdcff", "#ffffff"] : ["#b89a74", "#8b6a4a"], 120, wave ? "dot" : "shard");
         }
@@ -7324,6 +7386,11 @@
       case "flake": return pushPoint(n, p.x, h, p.y, p.s * 2.3, [1, 1, 1], Math.min(1, a * 2), p.rot || 0, SHAPES.flake);
       case "drop": return pushPoint(n, p.x, h, p.y, p.s * 2.3, parseCol(p.color), Math.min(1, a * 2.5), 0, SHAPES.drop);
       case "rays": { const r = p.r * (p.grow ? 0.5 + pr * 0.7 : 1); spriteOf("rays", raysTex(p.color).tex, p.x, p.y, h, r * 2, -((p.rot || 0) + (reduced ? 0 : pr * (p.spin ?? 1))), Math.min(1, a * 2.5, pr * 6) * (p.al || 0.6)); return n; }
+      case "streak": {
+        const sp = Math.hypot(p.vx || 0, p.vy || 0, p.vz || 0) || 1, L = p.len * (0.35 + a * 0.65) * Math.min(1, sp / 60 + 0.3), al = Math.min(1, a * 2);
+        const pts = [[p.x, h, p.y], [p.x - (p.vx || 0) / sp * L, h - (p.vz || 0) / sp * L, p.y - (p.vy || 0) / sp * L]];
+        ribbon(pts, p.w * 1.6, parseCol(p.color), al); ribbon(pts, p.w * 0.6, [1, 1, 1], al); return n;
+      }
       case "zz": { const pts = p.pts.map(([x, y]) => [x, h, y]); ribbon(pts, 4, [0.55, 0.7, 1], 0.45 * a); ribbon(pts, 1.6, [1, 1, 1], a); return n; }
       case "tsu": {
         const G = tsuGeo(p, pr, a); if (!G) return n;
