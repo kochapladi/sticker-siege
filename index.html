@@ -242,6 +242,7 @@
   .sticker.active { border-color: var(--gold); border-style: solid; background: #fffaf0; }
   .sticker.poor { opacity: 0.5; }
   .sticker { position: relative; }
+  .sticker .tag.legend { position: absolute; top: 2px; right: 2px; font-family: var(--display); font-size: 9px; line-height: 13px; color: #5a3d00; background: linear-gradient(90deg, #ffe27a, #f3b13a); border-radius: 5px; padding: 0 4px; letter-spacing: 0.4px; }
   .sticker .tag.water { position: absolute; top: 2px; right: 2px; font-family: var(--display); font-size: 9px; line-height: 13px; color: #fff; background: #2f8fd6; border-radius: 5px; padding: 0 4px; letter-spacing: 0.4px; }
   .sticker.poor .cost { background: #fde2e4; color: var(--danger); }
 
@@ -322,6 +323,10 @@
   .up-buy.poor { background: #a9b0bf; }
   .up-note { font-size: 13px; color: var(--muted); line-height: 1.25; }
   .up-note.done { color: #2f8a4c; font-weight: 600; }
+  .up-path.mega { border: 2px solid #9b6bff; background: linear-gradient(135deg, #fff6fd, #f0f6ff 50%, #fffbe8); }
+  .up-path.mega .pn span:first-child { color: #6a3fd0; font-weight: 700; letter-spacing: 0.4px; }
+  .up-buy.mega { background: linear-gradient(90deg, #7b5cff, #e0527e); }
+  .up-buy.mega.poor { opacity: 0.6; }
   .up-sell.armed, .info-actions .btn.sell.armed { background: var(--danger); color: #fff; }
   .up-sell { font: inherit; font-size: 15px; border: 1.5px solid var(--danger); color: var(--danger); background: #fff; border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: pointer; margin-top: auto; }
   .up-buy:focus-visible, .up-sell:focus-visible, .up-close:focus-visible, .ub-cell:focus-visible, .ub-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -1034,12 +1039,23 @@
                perks: ["Water jets", "Duck family", "Rubber armada"] },
     boat:    { name: "Paper Boat", cost: 130, range: 140, rate: 1.5, dmg: 16, splash: 32, water: true, desc: "Water sticker: only floats on water. Lobs paper cannonballs that splash, and can trade for glitter.",
                perks: ["Cannonballs", "Trade ship", "Paper kraken"] },
+    hourglass: { name: "Hourglass", cost: 140, range: 100, rate: 3, dmg: 0, legend: true, desc: "Legendary. Turns over every 3 seconds and rewinds doodles in range back down the road, even highlighters. Each doodle can only be rewound a few times. Bosses barely budge.",
+               perks: ["Rewinds doodles", "Sand zone", "Time gift"] },
+    magnet:  { name: "Magnet", cost: 125, range: 115, rate: 0.9, dmg: 15, legend: true, desc: "Legendary. Zaps doodles. Metal doodles (paperclips, staples, scissors, the shredder) take triple damage, lose armor and get pulled back. Picks up glitter piles in range by itself.",
+               perks: ["Metal zaps", "Iron filings", "Glitter collector"] },
+    inkpen:  { name: "Fountain Pen", cost: 150, range: 100, rate: 4, dmg: 0, legend: true, desc: "Legendary. Draws ink walls across the road. Doodles stop and chew through them, and the wet ink bites them. Paper planes and ghosts float over, bosses smash through and take damage.",
+               perks: ["Ink walls", "Calligraphy", "Blot magic"] },
+    mirror:  { name: "Pocket Mirror", cost: 160, range: 110, rate: 0, dmg: 0, legend: true, desc: "Legendary. Doesn't attack on its own. When a sticker in range shoots, it flashes back a copy of the shot at 50% damage. Snowflake pulses and Magnifier beams can't be copied.",
+               perks: ["Echo shots", "Glare", "Kaleidoscope"] },
   };
-  const ORDER = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat"];
+  const ORDER = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat", "hourglass", "magnet", "inkpen", "mirror"];
   // Stickers you start with; the rest are unlocked in the lobby with stamps once their goal is reached.
   const START_ST = ["star", "rainbow", "snow", "rocket"];
   const bestWave = () => Math.max(0, ...Object.values(prog.best).map((v) => v || 0));
   const pagesWon = () => Object.values(prog.medals).filter((m) => m && Object.keys(m).length).length;
+  const hardWins = () => Object.values(prog.medals).filter((m) => m && (m.hard || m.master)).length;
+  const wonPage = (id) => !!(prog.medals[id] && Object.keys(prog.medals[id]).length);
+  const endlBest = () => Math.max(0, ...Object.values(prog.endl || {}).map((v) => v || 0));
   const ST_UNLOCK = {
     zap:    { cost: 40 },
     duck:   { cost: 60 },
@@ -1049,6 +1065,11 @@
     jar:    { cost: 170, goal: "Win any page",              ok: () => pagesWon() >= 1,  at: () => `${Math.min(1, pagesWon())} of 1` },
     cactus: { cost: 210, goal: "Win 2 different pages",     ok: () => pagesWon() >= 2,  at: () => `${Math.min(2, pagesWon())} of 2` },
     boat:   { cost: 250, goal: "Win 3 different pages",     ok: () => pagesWon() >= 3,  at: () => `${Math.min(3, pagesWon())} of 3` },
+    // legendary stickers: hard goals
+    hourglass: { cost: 300, goal: "Win any page on Hard", ok: () => hardWins() >= 1, at: () => `${Math.min(1, hardWins())} of 1` },
+    magnet:    { cost: 350, goal: "Win the Blueprint page", ok: () => wonPage("blueprint"), at: () => "0 of 1" },
+    inkpen:    { cost: 400, goal: "Reach wave 30 in endless mode", ok: () => endlBest() >= 30, at: () => `${Math.min(30, endlBest())} of 30` },
+    mirror:    { cost: 500, goal: "Win all 9 pages", ok: () => pagesWon() >= Object.keys(MAPS).length, at: () => `${Math.min(Object.keys(MAPS).length, pagesWon())} of ${Object.keys(MAPS).length}` },
   };
   const hasSt = (t) => START_ST.includes(t) || !!prog.stk[t];
   const stGoalOk = (t) => !ST_UNLOCK[t] || !ST_UNLOCK[t].ok || ST_UNLOCK[t].ok();
@@ -1301,6 +1322,86 @@
         ["Anchor Line", "+20 range. Harpoons drag doodles back down the road", { anchor: true, range: 20 }],
         ["Paper Kraken", "Every 7 seconds paper tentacles grab up to 6 doodles in range", { kraken: true }] ] },
     ],
+    hourglass: [
+      { name: "Rewind", ups: [
+        ["Longer Sand", "Rewinds 60 instead of 40", { back: 20 }],
+        ["Fine Sand", "Each doodle can be rewound 4 times", { rwCap: 1 }],
+        ["Deja Vu", "Rewound doodles take 25% more damage for 3 seconds", { deja: true }],
+        ["Backflip", "Rewinds 120, each doodle up to 5 times", { back: 60, rwCap: 1 }],
+        ["Back to Start", "Every 30 seconds, sends the doodle furthest along in range all the way back to the start (not bosses)", { toStart: true }] ] },
+      { name: "Slow Motion", ups: [
+        ["Sand Zone", "Doodles in range move 20% slower", { zone: 0.8 }],
+        ["Thick Sand", "Doodles in range move 35% slower", { zone: 0.65 }],
+        ["Time Bubble", "Each turn freezes doodles in range for 1 second (not bosses)", { sandStop: 1 }],
+        ["Molasses", "Sand slows them 40%, and now slows bosses and highlighters too", { zone: 0.6, molasses: true }],
+        ["Frozen Moment", "Doodles in the sand lose 3% of their health every second (bosses less)", { decay: 0.03 }] ] },
+      { name: "Time Gift", ups: [
+        ["Spare Seconds", "Stickers in range attack 8% faster", { gift: 1 / 1.08 }],
+        ["Spare Minutes", "Stickers in range attack 15% faster", { gift: 1 / 1.15 }],
+        ["Second Chance", "Once a wave, a doodle that slips off the page is pulled back instead of costing a life (not bosses)", { chances: 1 }],
+        ["Overtime", "Stickers in range attack 25% faster", { gift: 1 / 1.25 }],
+        ["Borrowed Time", "Second Chance works 3 times a wave. Stickers in range +15% damage", { chances: 3, giftDmg: 1.15 }] ] },
+    ],
+    magnet: [
+      { name: "Strong Pull", ups: [
+        ["Strong Pull", "Pulls metal doodles back further", { pull: 12 }],
+        ["Demagnetize", "Metal doodles it hits lose their armor for 3 seconds", { demag: true }],
+        ["Scrap Heap", "Metal doodles it pops burst into scrap that flies at 2 doodles nearby", { scrap: 2 }],
+        ["Electromagnet", "Every 4 seconds stuns all metal doodles in range for 1 second. Pulls further", { emag: true, pull: 10 }],
+        ["Junkyard", "Scrap flies at 5 doodles and hits much harder. Metal takes 4x damage", { scrap: 3, junk: true, metalX: 1 }] ] },
+      { name: "Iron Filings", ups: [
+        ["Twin Poles", "Zaps two doodles at once", { shots: 2 }],
+        ["Faster Field", "Zaps 20% faster, +4 damage", { rate: 0.8, dmg: 4 }],
+        ["Iron Filings", "Zapped doodles count as metal for 5 seconds", { filings: 5 }],
+        ["Filing Cloud", "Zaps three doodles, filings last 8 seconds, +6 damage", { shots: 3, filings: 8, dmg: 6 }],
+        ["Magnetic Storm", "Every doodle in range counts as metal. +10 damage", { magStorm: true, dmg: 10 }] ] },
+      { name: "Collector", ups: [
+        ["Sticky Fingers", "+15% glitter from every pile it picks up", { pickBonus: 0.15 }],
+        ["Gold Magnet", "Picks up glitter piles anywhere on the page", { pageWide: true }],
+        ["Interest", "After each wave, +3% of your glitter (up to 60)", { interest: 0.03, intCap: 60 }],
+        ["Lucky Pull", "Pulls in a golden paperclip worth 40 glitter every wave", { goldClip: 40 }],
+        ["Treasure Magnet", "Bosses give double glitter. Interest 6% (up to 150), golden paperclip worth 100", { treasure: true, interest: 0.06, intCap: 150, goldClip: 100 }] ] },
+    ],
+    inkpen: [
+      { name: "Thick Ink", ups: [
+        ["Thick Ink", "Walls are 50% tougher", { wallMul: 1.5 }],
+        ["Barbed Ink", "Doodles chewing a wall take 16 damage a second", { barb: 16 }],
+        ["Double Line", "Up to 3 walls at once", { walls: 1 }],
+        ["Iron Gall", "Walls twice as tough. Bosses must stop at a wall for 1 second", { wallMul: 2, iron: true }],
+        ["Great Wall", "Walls 3x tougher, and barbs hurt 4x as much", { wallMul: 3, barbMul: 4 }] ] },
+      { name: "Calligraphy", ups: [
+        ["Ink Flick", "Flicks ink drops at doodles: 14 damage", { flick: true, dmg: 14 }],
+        ["Fine Nib", "+25 range, +8 damage", { range: 25, dmg: 8 }],
+        ["Ink Blots", "Ink drops splash onto doodles nearby", { blot: 34 }],
+        ["Signature", "Every 5th drop signs a long ink line along the road that hits every doodle on it", { sign: 5, dmg: 10 }],
+        ["Masterpiece", "Signs every 3rd drop. Inked doodles take 30% more damage from everything", { sign: 3, master: true, dmg: 16 }] ] },
+      { name: "Blot Magic", ups: [
+        ["Ink Puddle", "Doodles near a wall wade through ink and move 35% slower", { puddle: true }],
+        ["Wet Ink", "Doodles that touch a wall are inked: correction pens can't heal them", { wet: true }],
+        ["Ink Trap", "Walls explode when they break: 60 damage nearby", { trap: 60 }],
+        ["Quick Quill", "Draws walls twice as fast", { rate: 0.5 }],
+        ["Ink Flood", "Breaking walls stun doodles nearby for 1.5 seconds and hit for 150", { flood: true, trap: 90 }] ] },
+    ],
+    mirror: [
+      { name: "Reflection", ups: [
+        ["Polished Glass", "Echoes deal 60% damage", { echo: 0.6 }],
+        ["Silver Backing", "Echoes deal 75% damage", { echo: 0.75 }],
+        ["Ricochet", "Each echo also bounces a half-power echo at another doodle", { rico: true }],
+        ["Twin Mirror", "Two echoes for every shot it copies", { copies: 2 }],
+        ["Perfect Copy", "Echoes deal 100% damage", { echo: 1 }] ] },
+      { name: "Glare", ups: [
+        ["Glint", "Flashes a beam of light at a doodle every 1.2 seconds: 12 damage", { glare: true, dmg: 12 }],
+        ["Bright Glint", "+14 damage, +20 range", { dmg: 14, range: 20 }],
+        ["Sun Glint", "The beam blinds doodles for half a second (not bosses)", { blind: 0.5 }],
+        ["Spotlight", "Every sticker can see chalk ghosts in its range. +24 damage", { spot: true, dmg: 24 }],
+        ["Disco Ball", "Spinning beams hit every doodle in range with each flash. +30 damage", { disco: true, dmg: 30 }] ] },
+      { name: "Kaleidoscope", ups: [
+        ["Wide Angle", "Stickers in range get +10% range", { kRange: 1.1 }],
+        ["Bright Side", "Stickers in range deal 15% more damage", { kDmg: 1.15 }],
+        ["Prism", "Doodles in range lose their armor", { prism: true }],
+        ["Hall of Mirrors", "Stickers in range attack 15% faster", { kHaste: 1 / 1.15 }],
+        ["Kaleidoscope", "Every wave, each sticker in range also rolls a random bonus: +25% damage, +20% range or 20% faster", { kaleido: true }] ] },
+    ],
   };
   const BASE_EXTRA = {
     star: { shots: 1, bounce: 0 }, rainbow: { blobs: 1 }, snow: { slow: 0.55, freezeEvery: 0, freezeDur: 0.9 },
@@ -1311,13 +1412,29 @@
     bubble: { trap: 1.6, bubbles: 1, popR: 0, drift: 0 },
     duck: { shots: 1, splash: 0, chill: 0, knock: 0 },
     boat: { balls: 1, waveGlitter: 0 },
+    hourglass: { back: 40, rwCap: 3, zone: 1, chances: 0, gift: 1, giftDmg: 1 },
+    magnet: { pull: 14, metalX: 3, shots: 1, pickBonus: 0, interest: 0 },
+    inkpen: { walls: 2, wallHp: 90, wallMul: 1, barb: 6, barbMul: 1, trap: 0 },
+    mirror: { echo: 0.5, copies: 1, grate: 1.2, kRange: 1, kDmg: 1, kHaste: 1 },
   };
   // Late power: tier 4 and tier 5 upgrades add a little raw damage on top, more for stickers that fall behind late.
   const LATE_DMG = { star: [1.1, 1.15], snow: [1.1, 1.2], rocket: [1.05, 1.1], zap: [1.1, 1.15], sun: [1.1, 1.2], cactus: [1.05, 1.1],
     bubble: [1.1, 1.2], duck: [1.1, 1.15], boat: [1.05, 1.15] };
   for (const ty in LATE_DMG) PATHS[ty].forEach((p) => [3, 4].forEach((k) => { p.ups[k][1] += `. +${Math.round((LATE_DMG[ty][k - 3] - 1) * 100)}% damage`; }));
-  const ADD_KEYS = new Set(["dmg", "range", "splash", "chains", "blast", "waveGlitter", "lifeWave", "piles", "spikes", "popR"]);
-  const MUL_KEYS = new Set(["dmgMul", "rate", "heat", "bombletMul", "valueMul"]);
+  const ADD_KEYS = new Set(["dmg", "range", "splash", "chains", "blast", "waveGlitter", "lifeWave", "piles", "spikes", "popR", "back", "rwCap", "pull", "metalX", "scrap", "walls", "trap"]);
+  const MUL_KEYS = new Set(["dmgMul", "rate", "heat", "bombletMul", "valueMul", "wallMul"]);
+  // ---------- MEGA: a sixth level above tier 5 for the legendary stickers, unlocked in the Mega lab ----------
+  const MEGA = {
+    hourglass: { name: "Time Out", desc: "Once a wave, press Time Out: every doodle on the page stops for 4 seconds while your stickers keep going. Doodles can be rewound 2 more times, sand zone +30 range.",
+      fn: (s) => { s.rwCap += 2; s.range += 30; s.timeOut = true; } },
+    magnet: { name: "Supermagnet", desc: "Every 12 seconds pulls the doodles in range into one clump and holds them for 1.5 seconds. Metal anywhere on the page takes 50% more damage. +20 damage",
+      fn: (s) => { s.superMag = true; s.dmg += 20; } },
+    inkpen: { name: "Living Ink", desc: "Up to 4 walls, broken walls grow back after 3 seconds, and the ink bites chewing doodles for 40 damage a second",
+      fn: (s) => { s.walls = Math.max(4, s.walls + 1); s.living = true; s.bite = 40; } },
+    mirror: { name: "Mirror World", desc: "A glass copy of the strongest sticker in range appears on the mirrored spot of the page and fights at 60% power",
+      fn: (s) => { s.twin = true; s.echo = Math.max(s.echo, 0.75); } },
+  };
+  const megaCost = (type) => round5(TYPES[type].cost * 18);
   function getStats(t) {
     const b = TYPES[t.type];
     const s = { range: b.range, rate: b.rate, dmg: b.dmg, splash: b.splash || 0, dmgMul: 1, ...(BASE_EXTRA[t.type] || {}) };
@@ -1334,6 +1451,7 @@
     });
     const top = t.paths ? Math.max(...t.paths) : 0, late = LATE_DMG[t.type];
     if (late && top >= 4) s.dmg *= late[top >= 5 ? 1 : 0];
+    if (t.mega && MEGA[t.type]) MEGA[t.type].fn(s);
     if (lucky.length && onLucky(t)) { s.dmg *= 1.2; s.range *= 1.15; s.lucky = true; }
     s.dmg *= s.dmgMul * (1 + RB.dmg);
     s.range *= 1 + RB.range;
@@ -1848,7 +1966,7 @@
   const masterOpen = () => Object.values(prog.medals).some((m) => m && (m.hard || m.master));
 
   // ---------- Research (bought with stamps in the lobby) ----------
-  const RES_CATS = ["Pocket money", "Defence", "Study"];
+  const RES_CATS = ["Pocket money", "Defence", "Study", "Mega lab"];
   const RESEARCH = [
     { id: "case",   cat: 0, art: "jar",     max: 5, name: "Fat pencil case", per: "+30 starting glitter per level", eff: (l) => `+${30 * l} starting glitter` },
     { id: "bulk",   cat: 0, art: "heart",   max: 5, name: "Bulk buying",     per: "Stickers and upgrades 2% cheaper per level", eff: (l) => `${2 * l}% cheaper stickers and upgrades` },
@@ -1861,7 +1979,14 @@
     { id: "study",  cat: 2, art: "rainbow", max: 4, name: "Study group",     per: "Sticker XP +15% per level", eff: (l) => `+${15 * l}% sticker XP` },
     { id: "coach",  cat: 2, art: "hero",    max: 4, name: "Hero coaching",   per: "Hero XP +20% per level", eff: (l) => `+${20 * l}% hero XP` },
     { id: "water",  cat: 2, art: "duck",    max: 3, name: "Waterproof ink",  per: "Water stickers 5% cheaper per level", eff: (l) => `Water stickers ${5 * l}% cheaper` },
+    { id: "mega_hourglass", cat: 3, art: "hourglass", max: 1, cost: [600], need: "hourglass", name: "Mega Hourglass", per: "MEGA Time Out: a sixth level above tier 5", eff: () => "MEGA Time Out unlocked" },
+    { id: "mega_magnet",    cat: 3, art: "magnet",    max: 1, cost: [600], need: "magnet",    name: "Mega Magnet",    per: "MEGA Supermagnet: a sixth level above tier 5", eff: () => "MEGA Supermagnet unlocked" },
+    { id: "mega_inkpen",    cat: 3, art: "inkpen",    max: 1, cost: [600], need: "inkpen",    name: "Mega Fountain Pen", per: "MEGA Living Ink: a sixth level above tier 5", eff: () => "MEGA Living Ink unlocked" },
+    { id: "mega_mirror",    cat: 3, art: "mirror",    max: 1, cost: [600], need: "mirror",    name: "Mega Pocket Mirror", per: "MEGA Mirror World: a sixth level above tier 5", eff: () => "MEGA Mirror World unlocked" },
   ];
+  const resCost = (q, L) => q.cost ? q.cost[L] : RES_COST[L];
+  // a Mega research needs the sticker on your sheet and one of its paths unlocked up to tier 5
+  const resGate = (q) => !q.need || (hasSt(q.need) && [0, 1, 2].some((pi) => unlockedTier(q.need, pi) >= 5));
   const RES_COST = [15, 35, 60, 100, 150];
   const resLv = (id) => prog.res[id] || 0;
   let RB = {};
@@ -1905,7 +2030,7 @@
 
   // ---------- Game state ----------
   let coins, lives, wave, waveActive, queue, waveTime, spawnN, autoT, lostThisWave;
-  let drops = [], waveSpan = 30, jarTotal = 0, spikes = [], walls = [], lootT = 0, pokes = 0, rockAsk = null, rockAskT = 0;
+  let drops = [], waveSpan = 30, jarTotal = 0, spikes = [], walls = [], lootT = 0, pokes = 0, rockAsk = null, rockAskT = 0, timeOutT = 0;
   let towers = [], enemies = [], shots = [], parts = [], texts = [], decals = [], bolts = [], zones = [], newborn = [], tapes = [], growth = [], tapeChk = 0, lastTgt = null;
   let seen = {}, xpHinted = false;
   let skyT = 0, timers = [], clock = 0, stormT = 0, stormTick = 0, stormDmg = 0, frenzyT = 0, quizFlash = 0;
@@ -1923,7 +2048,7 @@
     coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
     spawnN = 0; autoT = 0; lostThisWave = false;
     towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; tapes = []; growth = []; seen = {}; drops = []; jarTotal = 0;
-    spikes = []; walls = []; lootT = 0; pokes = 0;
+    spikes = []; walls = []; lootT = 0; pokes = 0; timeOutT = 0;
     rewardedWave = 0; timers = []; clock = 0; skyT = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
     shake = 0; vignette = 0; hitstop = 0;
     over = false; won = false; placing = null; selected = null;
@@ -2713,6 +2838,21 @@
         c.moveTo(-14, 4); c.lineTo(0, -22); c.lineTo(14, 4); c.closePath();
         if (level >= 2) { c.moveTo(0, -22); c.lineTo(0, -28); c.lineTo(12, -25); c.lineTo(0, -22); }
         break;
+      case "hourglass":
+        c.beginPath(); rrp(c, -17, -27, 34, 8, 3); rrp(c, -17, 19, 34, 8, 3);
+        c.moveTo(-13, -19); c.quadraticCurveTo(-13, -5, -3, 0); c.quadraticCurveTo(-13, 5, -13, 19); c.lineTo(13, 19); c.quadraticCurveTo(13, 5, 3, 0); c.quadraticCurveTo(13, -5, 13, -19); c.closePath();
+        if (level >= 2) { rrp(c, -19, -21, 4, 42, 2); rrp(c, 15, -21, 4, 42, 2); }
+        break;
+      case "magnet":
+        c.beginPath(); c.moveTo(-21, -2); c.arc(0, -2, 21, Math.PI, 0); c.lineTo(21, 22); c.lineTo(9, 22); c.lineTo(9, -2); c.arc(0, -2, 9, 0, Math.PI, true); c.lineTo(-9, 22); c.lineTo(-21, 22); c.closePath();
+        break;
+      case "inkpen":
+        c.save(); c.rotate(0.62); c.beginPath(); rrp(c, -7, -27, 14, 32, 6); c.moveTo(-7, 3); c.lineTo(7, 3); c.lineTo(0, 25); c.closePath(); c.restore();
+        c.moveTo(-6, 22); c.arc(-11, 22, 5, 0, Math.PI * 2);
+        break;
+      case "mirror":
+        c.beginPath(); c.arc(0, -3, 21, 0, Math.PI * 2); c.moveTo(4, 17); c.lineTo(4, 27); c.lineTo(-4, 27); c.lineTo(-4, 17); c.closePath();
+        break;
       case "rocket":
         c.beginPath(); c.ellipse(0, -2, R * 0.48, R * 0.95, 0, 0, Math.PI * 2);
         c.moveTo(-R * 0.4, 4); c.lineTo(-R * 0.85, R * 0.8); c.lineTo(-R * 0.15, R * 0.62); c.closePath();
@@ -2838,6 +2978,14 @@
       duckArt(c, level);
     } else if (type === "boat") {
       boatArt(c, level);
+    } else if (type === "hourglass") {
+      legendArt.hourglass(c, level);
+    } else if (type === "magnet") {
+      legendArt.magnet(c, level);
+    } else if (type === "inkpen") {
+      legendArt.inkpen(c, level);
+    } else if (type === "mirror") {
+      legendArt.mirror(c, level);
     } else if (type === "heart") {
       if (level === 3) {
         for (const sx of [-1, 1]) {
@@ -2856,6 +3004,73 @@
       if (level >= 2) { c.fillStyle = "#fff"; c.save(); c.translate(9, -10); c.rotate(0.3); heartPath(c, 3.2); c.fill(); c.restore(); }
     }
   }
+  // ---------- legendary sticker art ----------
+  const cface = (c, x, y, k = 1, col = "#2b2133") => {
+    c.fillStyle = col; c.beginPath(); c.arc(x - 4.5 * k, y, 2 * k, 0, 7); c.arc(x + 4.5 * k, y, 2 * k, 0, 7); c.fill();
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(x - 4 * k, y - 0.7 * k, 0.7 * k, 0, 7); c.arc(x + 5 * k, y - 0.7 * k, 0.7 * k, 0, 7); c.fill();
+    c.strokeStyle = col; c.lineWidth = 1.4 * k; c.lineCap = "round"; c.beginPath(); c.arc(x, y + 2.5 * k, 3 * k, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.fillStyle = "rgba(255,120,120,0.45)"; c.beginPath(); c.arc(x - 8 * k, y + 3 * k, 2 * k, 0, 7); c.arc(x + 8 * k, y + 3 * k, 2 * k, 0, 7); c.fill();
+  };
+  const legendArt = {
+    hourglass(c, level) {
+      const gold = level === 3, wood = gold ? "#e9b949" : "#b0763f", woodD = gold ? "#a87400" : "#7a4a22";
+      if (level >= 2) for (const x of [-19, 15]) { c.fillStyle = wood; rrect(c, x, -21, 4, 42, 2); c.fill(); c.strokeStyle = woodD; c.lineWidth = 0.8; c.stroke(); }
+      const ph = (performance.now() / 3000) % 1;
+      c.save(); c.beginPath(); c.moveTo(-13, -19); c.quadraticCurveTo(-13, -5, -3, 0); c.quadraticCurveTo(-13, 5, -13, 19); c.lineTo(13, 19); c.quadraticCurveTo(13, 5, 3, 0); c.quadraticCurveTo(13, -5, 13, -19); c.closePath();
+      c.fillStyle = "rgba(214,238,255,0.85)"; c.fill(); c.clip();
+      const top = 6 + ph * 10;
+      c.fillStyle = "#f4c95d"; c.beginPath(); c.moveTo(-13, -19 + top); c.lineTo(13, -19 + top); c.lineTo(0, 0); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(-14, 19); c.quadraticCurveTo(0, 19 - 6 - ph * 8, 14, 19); c.closePath(); c.fill();
+      c.fillStyle = "#e0a93c"; c.fillRect(-0.8, -1, 1.6, 18);
+      c.fillStyle = "rgba(255,255,255,0.6)"; c.fillRect(-10, -16, 2.2, 9); c.fillRect(-10, 6, 2.2, 7);
+      c.restore();
+      c.strokeStyle = "#9fb7cc"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-13, -19); c.quadraticCurveTo(-13, -5, -3, 0); c.quadraticCurveTo(-13, 5, -13, 19); c.moveTo(13, -19); c.quadraticCurveTo(13, -5, 3, 0); c.quadraticCurveTo(13, 5, 13, 19); c.stroke();
+      for (const y of [-27, 19]) { c.fillStyle = wood; rrect(c, -17, y, 34, 8, 3); c.fill(); c.strokeStyle = woodD; c.lineWidth = 1; c.stroke(); c.fillStyle = "rgba(255,255,255,0.3)"; c.fillRect(-14, y + 1.5, 28, 1.5); }
+      cface(c, 0, -9, 0.75);
+      if (gold) { c.fillStyle = "#fff3b0"; for (const [x, y] of [[-17, -23], [17, 23]]) { c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill(); } }
+    },
+    magnet(c, level) {
+      const gold = level === 3;
+      const g = c.createLinearGradient(0, -24, 0, 22); g.addColorStop(0, "#ff6b6b"); g.addColorStop(1, "#c8323d");
+      c.beginPath(); c.moveTo(-21, -2); c.arc(0, -2, 21, Math.PI, 0); c.lineTo(21, 12); c.lineTo(9, 12); c.lineTo(9, -2); c.arc(0, -2, 9, 0, Math.PI, true); c.lineTo(-9, 12); c.lineTo(-21, 12); c.closePath();
+      c.fillStyle = g; c.fill(); c.strokeStyle = "#8f1f2a"; c.lineWidth = 1.1; c.stroke();
+      for (const x of [-21, 9]) { c.fillStyle = gold ? "#f3cf55" : "#d6dbe4"; c.fillRect(x, 12, 12, 10); c.strokeStyle = gold ? "#a87400" : "#8f98a8"; c.strokeRect(x, 12, 12, 10); c.fillStyle = "rgba(255,255,255,0.6)"; c.fillRect(x + 2, 13.5, 2.2, 7); }
+      c.fillStyle = "rgba(255,255,255,0.35)"; c.beginPath(); c.arc(0, -2, 17, Math.PI * 1.1, Math.PI * 1.45); c.lineTo(-11, -9); c.closePath(); c.fill();
+      cface(c, 0, -15, 0.7, "#3b0f16");
+      if (level >= 2) { c.strokeStyle = gold ? "#f3cf55" : "#4aa8ff"; c.lineWidth = 1.6; c.lineCap = "round";
+        for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 15, 25); c.lineTo(sx * 13, 29); c.lineTo(sx * 17, 30); c.lineTo(sx * 15, 34); c.stroke(); } }
+    },
+    inkpen(c, level) {
+      const gold = level === 3;
+      c.fillStyle = "#24357f"; c.beginPath(); c.arc(-11, 22, 5, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,0.5)"; c.beginPath(); c.arc(-12.5, 20.5, 1.3, 0, 7); c.fill();
+      c.save(); c.rotate(0.62);
+      c.fillStyle = gold ? "#f3cf55" : "#cfd5e2"; c.beginPath(); c.moveTo(-7, 3); c.lineTo(7, 3); c.lineTo(0, 25); c.closePath(); c.fill();
+      c.strokeStyle = gold ? "#a87400" : "#7d8597"; c.lineWidth = 1; c.stroke(); c.beginPath(); c.moveTo(0, 9); c.lineTo(0, 23); c.stroke();
+      c.fillStyle = "#24357f"; c.beginPath(); c.arc(0, 9, 1.6, 0, 7); c.fill();
+      const g = c.createLinearGradient(-7, 0, 7, 0); g.addColorStop(0, "#3a4fb0"); g.addColorStop(1, "#1b2766");
+      c.fillStyle = g; rrect(c, -7, -27, 14, 31, 6); c.fill();
+      c.fillStyle = gold ? "#f3cf55" : "#e8b400"; c.fillRect(-7, -4, 14, 3); c.fillRect(-7, -22, 14, 2);
+      c.fillRect(4, -25, 2, 15);
+      c.fillStyle = "rgba(255,255,255,0.3)"; c.fillRect(-5, -23, 2, 18);
+      c.restore();
+      c.save(); c.rotate(0.62); c.translate(0, -14); c.rotate(-0.62); cface(c, 0, 0, 0.6, "#fff"); c.restore();
+      if (level >= 2) { c.fillStyle = "#24357f"; for (const [x, y, r] of [[13, 24, 2.4], [18, 20, 1.5]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } }
+    },
+    mirror(c, level) {
+      const gold = level === 3, rim = gold ? "#f3cf55" : "#ff8fb4", rimD = gold ? "#a87400" : "#d4587f";
+      c.fillStyle = rim; c.fillRect(-4, 17, 8, 10); c.strokeStyle = rimD; c.lineWidth = 1; c.strokeRect(-4, 17, 8, 10);
+      c.fillStyle = rim; c.beginPath(); c.arc(0, -3, 21, 0, 7); c.fill(); c.strokeStyle = rimD; c.stroke();
+      const g = c.createLinearGradient(-14, -18, 14, 12); g.addColorStop(0, "#f2fbff"); g.addColorStop(0.5, "#bfe6ff"); g.addColorStop(1, "#8fc8f0");
+      c.fillStyle = g; c.beginPath(); c.arc(0, -3, 16, 0, 7); c.fill();
+      const sh = ((performance.now() / 2200) % 1) * 40 - 20;
+      c.save(); c.beginPath(); c.arc(0, -3, 16, 0, 7); c.clip(); c.rotate(0.7);
+      c.fillStyle = "rgba(255,255,255,0.75)"; c.fillRect(sh - 3, -30, 6, 60); c.fillStyle = "rgba(255,255,255,0.45)"; c.fillRect(sh + 6, -30, 2.5, 60);
+      c.restore();
+      cface(c, 0, 1, 0.7, "#2b3d63");
+      if (level >= 2) { c.fillStyle = gold ? "#fff3b0" : "#ffffff"; for (const [x, y] of [[-13, -19], [16, -16], [14, 12]]) { c.save(); c.translate(x, y); starPath(c, 3.4, 0.4); c.fill(); c.restore(); } }
+      if (gold) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.fillStyle = RAINBOW[i]; c.beginPath(); c.arc(Math.cos(a) * 18.5, -3 + Math.sin(a) * 18.5, 1.8, 0, 7); c.fill(); } }
+    },
+  };
   function rrp(c, x, y, w, h, r) {
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
     c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
@@ -3045,6 +3260,10 @@
     bubble:  [["#2f8fd6", "bubbles", "crown"], ["#9b6bff", "band", "wings"], ["#2f9e5a", "goggles", "jet"]],
     duck:    [["#2f8fd6", "goggles", "jet"], ["#e8b400", "bow", "crown"], ["#ff6fa0", "band", "bubbles"]],
     boat:    [["#e0525b", "band", "flames"], ["#e8b400", "coins", "crown"], ["#2f8fd6", "monocle", "hat"]],
+    hourglass: [["#c98a3a", "band", "wings"], ["#d9a441", "scarf", "orbit"], ["#8f7bff", "monocle", "halo"]],
+    magnet:  [["#e0525b", "sparks", "crown"], ["#7d8597", "goggles", "orbit"], ["#e8b400", "coins", "wings"]],
+    inkpen:  [["#24357f", "band", "crown"], ["#2f8fd6", "monocle", "wings"], ["#9b6bff", "drops", "halo"]],
+    mirror:  [["#5ec8f2", "shades", "halo"], ["#e8b400", "sunrays", "crown"], ["#ff6fa0", "bow", "orbit"]],
   };
   const ACC_SLOT = { spikes: "rim", flames: "top", band: "top", jet: "low", monocle: "eye", antenna: "top", drops: "low", crown: "top", wings: "side",
     shades: "eye", halo: "top", icicles: "low", orbit: "orbit", scarf: "low", sparks: "orbit", goggles: "eye", sunrays: "rim", bow: "top", coins: "low",
@@ -3055,7 +3274,8 @@
     goggles: "goggles", sunrays: "sun rays", bow: "bow", coins: "coin stack", flower: "flower", roots: "roots", leaves: "leaves", bubbles: "bubbles", hat: "captain's hat" };
   // where things sit on each sticker: top of the head, eye line, bottom edge
   const DECO_POS = { star: [-25, 2, 20], rainbow: [-16, 2, 15], snow: [-23, 0, 22], rocket: [-25, -4, 22], zap: [-24, 0, 22], sun: [-23, -3, 22],
-    heart: [-18, 0, 20], jar: [-24, 4, 23], cactus: [-25, 0, 23], bubble: [-24, -4, 22], duck: [-20, -4, 20], boat: [-18, 2, 18] };
+    heart: [-18, 0, 20], jar: [-24, 4, 23], cactus: [-25, 0, 23], bubble: [-24, -4, 22], duck: [-20, -4, 20], boat: [-18, 2, 18],
+    hourglass: [-27, -9, 25], magnet: [-24, -15, 22], inkpen: [-24, -8, 24], mirror: [-24, 1, 26] };
   const hexA = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},`; };
   function upgLook(t) {
     const kit = UPG_LOOK[t.type], p = t.paths;
@@ -5115,12 +5335,12 @@
     if (pads.length && !aqua) {
       const pd = padAt(x, y, 6);
       if (!pd) return "On the blueprint, stickers only fit on the build pads";
-      if (towers.some((t) => Math.hypot(t.x - pd.x, t.y - pd.y) < 6)) return "That build pad is taken";
+      if (towers.some((t) => !t.ghost && Math.hypot(t.x - pd.x, t.y - pd.y) < 6)) return "That build pad is taken";
     }
     if (aqua && !inLake(x, y, -12)) return lakes.length ? "Water stickers only float on water" : "There's no water on this page";
     if (!aqua && inLake(x, y, 4)) return "Only water stickers can go on the water";
     for (const o of rocks) if (Math.hypot(o.x - x, o.y - y) < o.r + R - 8) return o.clear ? `The ${ROCKS[o.kind]} is in the way. Tap it to clear it` : `The ${ROCKS[o.kind]} is in the way`;
-    for (const t of towers) if (Math.hypot(t.x - x, t.y - y) < R * 2 - 4) return "Stickers can't overlap";
+    for (const t of towers) if (!t.ghost && Math.hypot(t.x - x, t.y - y) < R * 2 - 4) return "Stickers can't overlap";
     return null;
   }
   // on maps with build pads, land stickers snap onto the nearest pad
@@ -5243,6 +5463,7 @@
     queue = buildWave(wave);
     waveSpan = Math.max(10, (queue.length ? queue[queue.length - 1].t : 0) + 8);
     for (const t of towers) if (t.type === "jar") t.made = 0;
+    for (const t of towers) { t.used = 0; t.toUsed = false; }
     waveTime = 0; waveActive = true; autoT = 0; lostThisWave = false;
     sfx("wave");
     const bossMsg = (MAPS[mapId].bossMsg || { 5: "a coffee stain is coming!", 10: "the scissors are coming!", 15: "stains and scissors!" })[wave];
@@ -5270,6 +5491,9 @@
     }
     if (e.brittleT > 0) dmg *= 2;
     if (e.weakT > 0) dmg *= 1.5;
+    if (e.dejaT > 0) dmg *= 1.25;
+    if (inkMaster && e.inkT > 0) dmg *= 1.3;
+    if (megaMetal && isMetal(e)) dmg *= 1.5;
     if (def0.brolly && opts.lob) {
       dmg *= 0.25;
       if (!opts.quiet && Math.random() < 0.3) say(e.x, e.y - 30, "plink!", "#3d6f9e", 0.6, 15);
@@ -5321,7 +5545,7 @@
     else if (!opts.quiet) sfx("hit", e.x);
     if (e.hp <= 0) {
       e.dead = true;
-      const rw = e.reward * (lootT > 0 ? 2 : 1);
+      const rw = e.reward * (lootT > 0 ? 2 : 1) * (def0.boss && treasureOn() ? 2 : 1);
       coins += rw;
       say(e.x, e.y - 26, `+${rw}`, lootT > 0 ? "#e0a800" : "#8a5d00", 0.9, 18);
       const boss = !!def0.boss;
@@ -5367,7 +5591,7 @@
   const canSee = (t, e) => {
     if (e.tun) return false;
     const spy = !!(t.st && t.st.spy);
-    if (e.hidden && !spy && Math.hypot(e.x - t.x, e.y - t.y) > 70) return false;
+    if (e.hidden && !spy && !(e.revealT > 0) && Math.hypot(e.x - t.x, e.y - t.y) > 70) return false;
     return spy || !LOS.has(t.type) || !rocks.length || !sightBlocked(t.x, t.y, e.x, e.y);
   };
   function inRange(t, s) {
@@ -6060,6 +6284,21 @@
   }
   function drawWalls(c, t) {
     for (const w of walls) {
+      if (w.ink) {
+        const k = Math.max(0.2, w.hp / w.maxHp);
+        c.save(); c.translate(w.x, w.y); c.rotate(w.a + Math.PI / 2);
+        if (w.puddle) { c.fillStyle = "rgba(36,53,127,0.16)"; c.beginPath(); c.ellipse(0, 0, ROAD / 2 + 10, 40, 0, 0, 7); c.fill(); }
+        c.fillStyle = "rgba(36,53,127,0.2)"; c.beginPath(); c.ellipse(0, 0, ROAD / 2 + 12, 12, 0, 0, 7); c.fill();
+        c.lineCap = "round"; c.lineJoin = "round";
+        c.beginPath(); for (let x = -ROAD / 2 - 6; x <= ROAD / 2 + 6; x += 4) { const y = Math.sin(x * 0.35 + t * 2) * 2; x === -ROAD / 2 - 6 ? c.moveTo(x, y) : c.lineTo(x, y); }
+        c.strokeStyle = "#24357f"; c.lineWidth = 3 + 6 * k; c.stroke();
+        c.strokeStyle = "rgba(130,150,235,0.75)"; c.lineWidth = 1.4; c.stroke();
+        if (w.barb) { c.fillStyle = "#24357f"; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * 9 - 2.5, 0); c.lineTo(i * 9, -7 - 3 * k); c.lineTo(i * 9 + 2.5, 0); c.fill(); } }
+        c.fillStyle = "#24357f"; for (const [dx, dy] of [[-ROAD / 2 - 6, 5], [ROAD / 2 + 4, 6]]) { c.beginPath(); c.arc(dx, dy, 2.6, 0, 7); c.fill(); }
+        c.restore();
+        if (k < 0.999) { c.fillStyle = "rgba(255,255,255,0.85)"; c.fillRect(w.x - 13, w.y - 22, 26, 4); c.fillStyle = "#3a4fb0"; c.fillRect(w.x - 12, w.y - 21, 24 * k, 2); }
+        continue;
+      }
       c.save(); c.translate(w.x, w.y); c.rotate(w.a + Math.PI / 2); c.globalAlpha = Math.min(1, w.life / 0.5);
       c.fillStyle = "rgba(95,227,240,0.25)"; c.fillRect(-ROAD / 2 - 6, -8, ROAD + 12, 16);
       c.strokeStyle = "#5fe3f0"; c.lineWidth = 3; c.beginPath(); c.moveTo(-ROAD / 2 - 6, 0); c.lineTo(ROAD / 2 + 6, 0); c.stroke();
@@ -6111,10 +6350,374 @@
       fx({ x: x0, y: y0, vx: Math.cos(a + sp) * v, vy: Math.sin(a + sp) * v, life: L / v, max: L / v, size: 4 + Math.random() * 3, color: i % 3 ? "#7cc4f0" : "#ffffff", shape: "dot", g: 0 });
     }
   }
+  // ---------- Legendary stickers ----------
+  const METAL = new Set(["clip", "staple", "scissors", "shredder"]);
+  const isMetal = (e) => METAL.has(e.kind) || e.metalT > 0 || !!e.magField;
+  let megaMetal = false, inkMaster = false, mirrorList = [];
+  const treasureOn = () => towers.some((o) => o.type === "magnet" && !o.ghost && o.st && o.st.treasure);
+  const liveIn = (t, r) => enemies.filter((e) => !e.dead && onBoard(e) && Math.hypot(e.x - t.x, e.y - t.y) <= r + ENEMIES[e.kind].r * 0.5);
+  const farthest = (list) => list.reduce((a, b) => (b.d > a.d ? b : a));
+  const NO_TWIN = new Set(["jar", "heart", "hero", "mirror"]);
+  function legendPre(dt) {
+    mirrorList = towers.filter((o) => o.type === "mirror" && !o.ghost && o.st);
+    if (towers.some((o) => o.ghost && (!towers.includes(o.owner) || !o.owner.mega))) towers = towers.filter((o) => !o.ghost || (towers.includes(o.owner) && o.owner.mega));
+    megaMetal = towers.some((o) => o.type === "magnet" && o.mega && !o.ghost);
+    inkMaster = towers.some((o) => o.type === "inkpen" && o.st && o.st.master);
+    if (timeOutT > 0) {
+      timeOutT -= dt;
+      if (settings.vfx && enemies.length && Math.random() < dt * 25) { const e = enemies[Math.floor(Math.random() * enemies.length)]; fx({ x: e.x + rnd(-12, 12), y: e.y - 10, vx: 0, vy: 40, life: 0.6, max: 0.6, size: 3, color: "#f4c95d", shape: "dot", g: 0 }); }
+    }
+    const fields = towers.filter((o) => o.st && !(o.stun > 0) && ((o.type === "magnet" && o.st.magStorm) || (o.type === "mirror" && (o.st.prism || o.st.spot)) || (o.type === "hourglass" && (o.st.zone < 1 || o.st.decay))));
+    for (const e of enemies) {
+      e.magField = false; e.sandK = 1;
+      if (e.metalT > 0) e.metalT -= dt;
+      if (e.dejaT > 0) e.dejaT -= dt;
+      if (e.inkT > 0) e.inkT -= dt;
+      if (e.revealT > 0) e.revealT -= dt;
+      if (!fields.length || e.dead || !onBoard(e)) continue;
+      const def = ENEMIES[e.kind];
+      for (const o of fields) {
+        const s = o.st;
+        if (Math.hypot(e.x - o.x, e.y - o.y) > s.range * (o.rangeMul || 1) + def.r * 0.5) continue;
+        if (o.type === "magnet") e.magField = true;
+        else if (o.type === "mirror") { if (s.prism) e.armorOffT = Math.max(e.armorOffT || 0, 0.15); if (s.spot) e.revealT = 0.15; }
+        else {
+          if (s.zone < 1 && ((!def.boss && !def.noSlow) || s.molasses)) e.sandK = Math.min(e.sandK, def.boss ? (1 + s.zone) / 2 : s.zone);
+          if (s.decay) {
+            e.decAcc = (e.decAcc || 0) + e.maxHp * s.decay * (def.boss ? 0.2 : 1) * dt;
+            if (e.decAcc >= Math.max(3, e.maxHp * 0.01)) { const v = e.decAcc; e.decAcc = 0; damage(e, v, "#c98a3a", 1, { quiet: true, pierce: true }); }
+          }
+        }
+      }
+    }
+    // magnets pull glitter piles in by themselves
+    for (const t of towers) if (t.type === "magnet" && !t.ghost && t.st && !(t.stun > 0)) {
+      const r = t.st.pageWide ? 1e9 : t.st.range * (t.rangeMul || 1);
+      for (const d of drops) if (!d.done && d.t >= d.fly && Math.hypot(d.x - t.x, d.y - t.y) <= r) {
+        const v = d.v;
+        if (settings.vfx) bolts.push({ laser: true, col: "mag", pts: [[t.x, t.y - 12], [d.x, d.y]], life: 0.15, max: 0.15, w: 0.4 });
+        collectDrop(d, "magnet");
+        if (t.st.pickBonus) coins += Math.max(1, Math.round(v * t.st.pickBonus));
+      }
+    }
+  }
+  function legendTick(t, s, dt) {
+    if (t.flip > 0) t.flip = Math.max(0, t.flip - dt * 2.2);
+    const r = s.range * (t.rangeMul || 1);
+    if (t.type === "hourglass" && s.toStart && waveActive && !t.ghost) {
+      t.btsT = (t.btsT ?? 8) - dt;
+      if (t.btsT <= 0) {
+        const c = liveIn(t, r).filter((e) => !ENEMIES[e.kind].boss);
+        if (!c.length) t.btsT = 0.5;
+        else {
+          const e = farthest(c); t.btsT = 30;
+          ring(e.x, e.y, 4, 44, "rgba(224,169,60,", 0.5, 4); burst(e.x, e.y, 12, ["#f4c95d", "#fff3b0", "#c98a3a"], 160);
+          e.d = 0; e.rw = 99;
+          word(t.x, t.y - 48, "BACK TO START!", "#c98a3a", true); sfx("levelup", t.x);
+        }
+      }
+    } else if (t.type === "magnet") {
+      if (s.emag) {
+        t.emT = (t.emT ?? 4) - dt;
+        if (t.emT <= 0) {
+          t.emT = 4; let n = 0;
+          for (const e of liveIn(t, r)) if (isMetal(e) && !ENEMIES[e.kind].boss && applyStun(e, 1, "zap")) n++;
+          if (n) { ring(t.x, t.y, R, r, "rgba(255,90,90,", 0.4, 4); word(t.x, t.y - 40, "CLAMP!", "#e0525b"); sfx("zap", t.x); }
+        }
+      }
+      if (s.superMag && waveActive) {
+        t.smT = (t.smT ?? 6) - dt;
+        if (t.smT <= 0) {
+          const inR = liveIn(t, r);
+          if (inR.length < 2) t.smT = 0.5;
+          else {
+            t.smT = 12;
+            const core = inR.reduce((a, b) => (Math.hypot(b.x - t.x, b.y - t.y) < Math.hypot(a.x - t.x, a.y - t.y) ? b : a));
+            for (const e of inR) {
+              if (ENEMIES[e.kind].boss) { e.slowM = Math.min(e.slowT > 0 ? e.slowM : 1, 0.4); e.slowT = 2; continue; }
+              if (e.pi === core.pi && Math.abs(e.d - core.d) < 260) e.d = core.d + rnd(-10, 10);
+              applyStun(e, 1.5, "mag");
+            }
+            ring(t.x, t.y, r, R, "rgba(255,90,90,", 0.6, 6); ring(t.x, t.y, r * 0.7, R, "rgba(255,90,90,", 0.5, 4);
+            word(t.x, t.y - 52, "SUPERMAGNET!", "#e0525b", true); addShake(4); sfx("stomp", t.x);
+          }
+        }
+      }
+    } else if (t.type === "inkpen" && s.flick) {
+      t.inkCd = (t.inkCd ?? 0.5) - dt / (t.haste || 1) * (t.glue > 0 ? 0.5 : 1);
+      if (t.inkCd <= 0) {
+        const tg = inRange(t, { range: r });
+        if (!tg) t.inkCd = 0.15;
+        else {
+          t.inkCd = 0.85; t.inkN = (t.inkN || 0) + 1; t.kick = 0.6; t.aimX = tg.x; t.aimY = tg.y;
+          const dm = s.dmg * (t.dmgMul || 1);
+          if (s.sign && t.inkN % s.sign === 0) signLine(t, tg, dm * 2);
+          else shots.push({ kind: "ink", x: t.x + 6, y: t.y - 14, target: tg, tx: tg.x, ty: tg.y, spd: 470, dmg: dm, rot: 0, lvl: t.level, blot: s.blot || 0 });
+        }
+      }
+    } else if (t.type === "mirror") {
+      if (s.glare) {
+        t.gCd = (t.gCd ?? 0.6) - dt / (t.haste || 1) * (t.glue > 0 ? 0.5 : 1);
+        if (t.gCd <= 0) {
+          const near = liveIn(t, r).filter((e) => canSee(t, e));
+          if (!near.length) t.gCd = 0.15;
+          else {
+            t.gCd = s.grate;
+            const list = s.disco ? near : [farthest(near)];
+            for (const e of list) {
+              bolts.push({ laser: true, col: "glare", pts: [[t.x, t.y - 10], [e.x, e.y]], life: 0.14, max: 0.14, w: 0.6 });
+              damage(e, s.dmg * (t.dmgMul || 1), "#e8b400", t.level);
+              if (s.blind && !ENEMIES[e.kind].boss && !e.dead && !(e.stunT > 0)) applyStun(e, s.blind, "glare");
+            }
+            if (s.disco) ring(t.x, t.y, R, r, "rgba(255,230,120,", 0.3, 3);
+            t.kick = 0.5; t.aimX = list[0].x; t.aimY = list[0].y;
+            sfx("star", t.x);
+          }
+        }
+      }
+      if (s.twin) mirrorTwin(t, r, dt);
+    }
+  }
+  // MEGA Mirror World: a glass copy of the strongest sticker in range on the mirrored spot of the page
+  function mirrorTwin(t, r, dt) {
+    t.twT = (t.twT ?? 0) - dt;
+    if (t.twT > 0) return;
+    t.twT = 1;
+    let src = null;
+    for (const o of towers) if (!o.ghost && o !== t && !NO_TWIN.has(o.type) && Math.hypot(o.x - t.x, o.y - t.y) <= r + R && (!src || o.spent > src.spent)) src = o;
+    const tw = towers.find((o) => o.ghost && o.owner === t);
+    const key = src ? src.type + src.paths.join("") + (src.mega ? "m" : "") : "";
+    if (tw && tw.src === src && tw.twKey === key) return;
+    if (tw) { towers = towers.filter((o) => o !== tw); burst(tw.x, tw.y, 10, ["#bfe6ff", "#ffffff"], 140, "shard"); }
+    if (!src) return;
+    const g = { type: src.type, x: W - src.x, y: src.y, level: src.level, rot: -(src.rot || 0), spent: 0, paths: src.paths.slice(), mega: src.mega, ghost: true, owner: t, src, twKey: key,
+      cd: 0.6, pop: 1, kick: 0, sheen: 1, stun: 0, abCd: [0, 0] };
+    g.st = getStats(g);
+    towers.push(g);
+    ring(g.x, g.y, R, R * 3, "rgba(150,210,250,", 0.6, 5); burst(g.x, g.y, 14, ["#bfe6ff", "#ffffff", "#9fdcff"], 160, "shard");
+    word(g.x, g.y - 44, "MIRROR WORLD!", "#2f8fd6");
+  }
+  function rewind(e, s) {
+    if ((e.rw || 0) >= s.rwCap) return false;
+    e.rw = (e.rw || 0) + 1;
+    e.d = Math.max(0, e.d - s.back * (ENEMIES[e.kind].boss ? 0.25 : 1));
+    if (s.deja) e.dejaT = 3;
+    burst(e.x, e.y, 4, ["#f4c95d", "#e0a93c", "#fff3b0"], 90, "dot");
+    return true;
+  }
+  function glassFire(t, s) {
+    const inR = liveIn(t, s.range);
+    if (!inR.length) return false;
+    let n = 0;
+    for (const e of inR) {
+      if (rewind(e, s)) n++;
+      if (s.sandStop && !ENEMIES[e.kind].boss && !e.dead) applyStun(e, s.sandStop, "sand");
+    }
+    t.flip = 1;
+    ring(t.x, t.y, R, s.range, "rgba(224,169,60,", 0.5, 4);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; fx({ x: t.x + Math.cos(a) * R, y: t.y + Math.sin(a) * R, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.45, max: 0.45, size: 3.5, color: "#f4c95d", shape: "dot", g: 0 }); }
+    if (n) { if (Math.random() < 0.4) word(t.x, t.y - 40, "REWIND!", "#c98a3a"); sfx("tink", t.x); }
+    return true;
+  }
+  function secondChance(e) {
+    const h = towers.find((o) => o.type === "hourglass" && !o.ghost && o.st && o.st.chances > (o.used || 0) && !(o.stun > 0));
+    if (!h) return false;
+    h.used = (h.used || 0) + 1;
+    e.d = paths[e.pi].total * 0.45; e.rw = 99;
+    const q = posAt(e.d, e.pi); e.x = q.x; e.y = q.y;
+    word(e.x, e.y - 34, "SECOND CHANCE!", "#c98a3a", true); ring(h.x, h.y, R, R * 3, "rgba(224,169,60,", 0.5, 5); sfx("levelup", h.x);
+    return true;
+  }
+  function useTimeOut(t) {
+    if (!t || !t.mega || t.type !== "hourglass" || t.toUsed || !waveActive || !towers.includes(t)) { sfx("nope"); return; }
+    t.toUsed = true; timeOutT = 4; t.flip = 1;
+    word(W / 2, H / 2 - 40, "TIME OUT!", "#c98a3a", true); flash(W / 2, H / 2, Math.max(W, H), "rgba(244,201,93,", 0.4); addShake(5); sfx("freeze");
+    panelKey = "";
+  }
+  function magHit(t, s, e) {
+    const metal = isMetal(e), boss = ENEMIES[e.kind].boss;
+    bolts.push({ laser: true, col: "mag", pts: [[t.x, t.y - 12], [e.x, e.y]], life: 0.16, max: 0.16, w: metal ? 0.8 : 0.5 });
+    damage(e, s.dmg * (metal ? s.metalX : 1), "#e0525b", t.level, { pierce: metal });
+    if (s.filings && !e.dead) e.metalT = Math.max(e.metalT || 0, s.filings);
+    if (!metal) return;
+    if (e.dead) { if (s.scrap) scrapBurst(t, s, e); return; }
+    e.d = Math.max(0, e.d - s.pull * (boss ? 0.3 : 1));
+    if (s.demag) e.armorOffT = Math.max(e.armorOffT || 0, 3);
+    sparksToward(e.x, e.y, Math.atan2(t.y - e.y, t.x - e.x), 2, ["#ff6b6b", "#ffffff"], 140);
+  }
+  function scrapBurst(t, s, e) {
+    const near = enemies.filter((o) => !o.dead && o !== e && onBoard(o) && Math.hypot(o.x - e.x, o.y - e.y) < 110)
+      .sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y)).slice(0, s.scrap);
+    for (const o of near) shots.push({ kind: "scrap", x: e.x, y: e.y, target: o, tx: o.x, ty: o.y, spd: 420, dmg: s.dmg * (s.junk ? 3 : 1.5), rot: Math.random() * 6, lvl: t.level });
+    burst(e.x, e.y, 8, ["#8f98a8", "#c9ced8", "#5a6170"], 160, "shard");
+    if (near.length && Math.random() < 0.5) word(e.x, e.y - 30, "SCRAP!", "#5a6170");
+  }
+  function magnetFire(t, s) {
+    const tgs = [...new Set(pickTargets(t, s, s.shots))];
+    if (!tgs.length) return false;
+    for (const e of tgs) magHit(t, s, e);
+    flash(t.x, t.y - 12, 14, "rgba(255,120,120,", 0.1);
+    sfx("zap", t.x);
+    return true;
+  }
+  const wallHpOf = (s) => Math.round(s.wallHp * s.wallMul * (1 + 0.15 * Math.max(0, wave - 1)) * endK(wave));
+  function inkWall(t, s, pi, d) {
+    const q = posAt(d, pi), hp = wallHpOf(s), mul = t.dmgMul || 1;
+    walls.push({ ink: true, pi, d, x: q.x, y: q.y, a: q.a, life: 45, max: 45, hp, maxHp: hp, owner: t,
+      barb: (s.barb * s.barbMul + (s.bite || 0)) * mul, iron: !!s.iron, trap: s.trap * mul, flood: !!s.flood, wet: !!s.wet, puddle: !!s.puddle, living: !!s.living, hold: 0 });
+    splat(q.x, q.y, "#24357f", 0.6); burst(q.x, q.y, 8, ["#24357f", "#3a4fb0", "#ffffff"], 120, "dot");
+  }
+  function penFire(t, s) {
+    if (!waveActive) return false;
+    let mine = 0; for (const w of walls) if (w.ink && w.owner === t && w.life > 0) mine++;
+    if (mine >= s.walls) return false;
+    const spots = roadSpots(t, s.range).filter((p) => !walls.some((w) => w.pi === p.pi && w.life > 0 && Math.abs(w.d - p.d) < 40));
+    if (!spots.length) return false;
+    // just ahead of the nearest doodle, or else as far down the road as it can reach
+    let best = null, bg = 1e9;
+    for (const p of spots) for (const e of enemies) if (!e.dead && e.pi === p.pi && !ENEMIES[e.kind].fly) { const gap = p.d - e.d; if (gap >= 30 && gap < bg) { bg = gap; best = p; } }
+    if (!best) best = spots.reduce((a, b) => (b.d > a.d ? b : a));
+    inkWall(t, s, best.pi, best.d);
+    t.aimX = best.x; t.aimY = best.y;
+    sfx("paper", t.x);
+    return true;
+  }
+  // a doodle reaching an ink wall: flyers float over, bosses smash through, everyone else chews
+  function inkBlock(e, def, w, dt) {
+    if (def.fly || e.hopT > 0) return false;
+    if (def.boss) {
+      if (w.iron && w.hold < 1) { w.hold += dt; return true; }
+      damage(e, Math.min(w.hp, e.maxHp * 0.08), "#24357f", 1, { pierce: true });
+      breakWall(w, true);
+      return false;
+    }
+    w.hp -= dt * 30 * (def.eraser ? 3 : 1);
+    if (w.barb) { e.barbAcc = (e.barbAcc || 0) + w.barb * dt; if (e.barbAcc >= 4) { const v = e.barbAcc; e.barbAcc = 0; damage(e, v, "#24357f", 1, { quiet: true }); } }
+    if (w.wet || inkMaster) e.inkT = 4;
+    if (w.hp <= 0) { breakWall(w); return false; }
+    return true;
+  }
+  function breakWall(w, smash) {
+    if (w.life <= 0) return;
+    w.life = 0;
+    burst(w.x, w.y, 14, ["#24357f", "#3a4fb0", "#ffffff"], 170, "shard"); splat(w.x, w.y, "#24357f", 0.9);
+    if (smash) word(w.x, w.y - 30, "SPLAT!", "#24357f");
+    if (w.trap) {
+      for (const e of enemies) if (!e.dead && onBoard(e) && Math.hypot(e.x - w.x, e.y - w.y) < 70) damage(e, w.trap, "#24357f", 2, { quiet: true });
+      ring(w.x, w.y, 6, 70, "rgba(36,53,127,", 0.4, 5); addShake(2);
+    }
+    if (w.flood) {
+      for (const e of enemies) if (!e.dead && !ENEMIES[e.kind].boss && onBoard(e) && Math.hypot(e.x - w.x, e.y - w.y) < 85) applyStun(e, 1.5, "ink");
+      word(w.x, w.y - 44, "INK FLOOD!", "#24357f");
+    }
+    if (w.living) {
+      const o = w.owner;
+      timers.push({ at: clock + 3, fn: () => {
+        if (!towers.includes(o) || !waveActive || !o.st) return;
+        let n = 0; for (const q of walls) if (q.ink && q.owner === o && q.life > 0) n++;
+        if (n < o.st.walls) { inkWall(o, o.st, w.pi, w.d); word(w.x, w.y - 26, "regrows!", "#24357f"); }
+      } });
+    }
+  }
+  function signLine(t, tg, dm) {
+    const pts = [];
+    for (let k = -64; k <= 64; k += 8) { const q = posAt(Math.max(0, tg.d + k), tg.pi); pts.push([q.x, q.y]); }
+    for (const e of enemies) if (!e.dead && e.pi === tg.pi && onBoard(e) && Math.abs(e.d - tg.d) <= 66) { damage(e, dm, "#24357f", t.level); e.inkT = 4; }
+    bolts.push({ ink: true, pts, life: 0.7, max: 0.7 });
+    word(tg.x, tg.y - 36, "SIGNED!", "#24357f"); sfx("paper", t.x);
+  }
+  // Pocket Mirror echoes: copies the shots of stickers in range
+  const ECHO_KINDS = new Set(["star", "ice", "rainbow", "rocket", "squirt", "cannon", "thorn", "bubble", "harpoon", "orb", "ink", "scrap"]);
+  function mirrorEcho(src, n0, b0) {
+    if (src.type === "mirror" || src.type === "hero" || src.ghost || !src.st) return;
+    const made = [];
+    for (let i = n0; i < shots.length; i++) if (ECHO_KINDS.has(shots[i].kind) && !shots[i].echo) made.push(shots[i]);
+    const zapped = src.type === "zap" && bolts.length > b0;
+    if (!made.length && !zapped) return;
+    let cand = null; // the echo flies at what the sticker shot at, then at other doodles in its range
+    for (const m of mirrorList) {
+      if (m.stun > 0 || Math.hypot(m.x - src.x, m.y - src.y) > m.st.range * (m.rangeMul || 1) + R) continue;
+      if (!m.echoAt) m.echoAt = new Map();
+      if ((m.echoAt.get(src) ?? -1) > clock) continue;
+      m.echoAt.set(src, clock + 0.9);
+      const ms = m.st;
+      if (!cand) {
+        const rr = src.st.range * (src.rangeMul || 1) + 40, first = made.length && made[0].target && !made[0].target.dead ? made[0].target : null;
+        const pool = enemies.filter((e) => !e.dead && e !== first && onBoard(e) && canSee(src, e) && Math.hypot(e.x - src.x, e.y - src.y) <= rr).sort((a, b) => b.d - a.d);
+        cand = first ? [first, ...pool] : pool;
+      }
+      if (!cand.length) return;
+      for (let k = 0; k < ms.copies; k++) {
+        echoShot(m, made, src, cand[k % cand.length], ms.echo);
+        if (ms.rico && cand.length > 1) echoShot(m, made, src, cand[(k + 1) % cand.length], ms.echo * 0.5);
+      }
+      m.kick = 1; m.aimX = cand[0].x; m.aimY = cand[0].y;
+      flash(m.x, m.y - 6, 18, "rgba(200,235,255,", 0.12);
+      if (settings.vfx) bolts.push({ laser: true, col: "glare", pts: [[src.x, src.y - 10], [m.x, m.y - 10]], life: 0.12, max: 0.12, w: 0.35 });
+    }
+  }
+  function echoShot(m, made, src, tg, k) {
+    if (!made.length) {
+      bolts.push({ pts: [[m.x, m.y - 14], [tg.x, tg.y]], life: 0.2, max: 0.2 });
+      damage(tg, (src.st.dmg || 0) * (src.dmgMul || 1) * k, "#3d7bff", m.level);
+      return;
+    }
+    const s0 = made[0], c = { ...s0, echo: true, x: m.x, y: m.y - 10 };
+    if ("sx" in s0) { c.sx = m.x; c.sy = m.y - 10; c.p = 0; c.hist = []; }
+    if ("target" in s0) c.target = tg;
+    if ("tx" in s0) { c.tx = tg.x; c.ty = tg.y; }
+    if ("a" in s0) c.a = Math.atan2(tg.y - m.y, tg.x - m.x);
+    if (c.dmg) c.dmg *= k;
+    if (c.bub) c.bub = { ...c.bub, dmg: c.bub.dmg * k };
+    if (c.pile) c.pile = { ...c.pile, dmg: c.pile.dmg * k, owner: m };
+    if (c.hit instanceof Set) c.hit = new Set();
+    if (s0.kind === "harpoon") c.life = 0.7;
+    c.pc = "#9fdcff"; c.pt = 3;
+    shots.push(c);
+  }
+  // ---------- MEGA in the upgrade panel ----------
+  const megaTaken = (t) => towers.some((o) => o !== t && !o.ghost && o.type === t.type && o.mega);
+  function megaBox(t) {
+    const M = MEGA[t.type], box = mk("div", "up-path mega");
+    const top = mk("div", "pn"); top.append(mk("span", "", `MEGA · ${M.name}`)); box.append(top);
+    if (t.mega) {
+      box.append(mk("div", "up-note done", M.desc + "."));
+      if (t.type === "hourglass") {
+        const b = mk("button", "up-buy mega" + (t.toUsed || !waveActive ? " poor" : "")); b.type = "button";
+        b.append(mk("b", "", t.toUsed ? "Time Out used this wave" : waveActive ? "Time Out!" : "Time Out (during a wave)"), mk("span", "", "Stops every doodle on the page for 4 seconds"));
+        b.addEventListener("click", () => { ensureAudio(); useTimeOut(t); });
+        box.append(b);
+      }
+    } else if (!t.paths.includes(5)) box.append(mk("div", "up-note", `Reach tier 5 on any path to go MEGA. ${M.desc}.`));
+    else if (!resLv("mega_" + t.type)) box.append(mk("div", "up-note", `Research Mega ${TYPES[t.type].name} in the lobby (Research, Mega lab) to unlock this. ${M.desc}.`));
+    else if (megaTaken(t)) box.append(mk("div", "up-note", `Only one MEGA ${TYPES[t.type].name} per page.`));
+    else {
+      const cost = megaCost(t.type), bb = mk("button", "up-buy mega" + (coins < cost ? " poor" : "")); bb.type = "button";
+      bb.append(mk("b", "", `GO MEGA: ${M.name} · ${cost}`), mk("span", "", M.desc));
+      bb.setAttribute("aria-label", `Go MEGA, ${M.name}, for ${cost} glitter: ${M.desc}`);
+      bb.addEventListener("click", () => { ensureAudio(); buyMega(t); });
+      box.append(bb);
+    }
+    return box;
+  }
+  function buyMega(t) {
+    if (!t || t.mega || !MEGA[t.type] || !towers.includes(t) || !t.paths.includes(5) || !resLv("mega_" + t.type) || megaTaken(t)) { sfx("nope"); return; }
+    const cost = megaCost(t.type);
+    if (coins < cost) { say(t.x, t.y - 30, `Need ${cost - coins} more glitter`, "#e0525b"); sfx("nope"); return; }
+    coins -= cost; t.spent += cost; t.mega = true; t.pop = 1; t.sheen = 1; t.spT = undefined;
+    fx({ pillar: true, x: t.x, y: t.y, life: 1.2, max: 1.2 });
+    burst(t.x, t.y, 24, RAINBOW, 200); ring(t.x, t.y, R, R * 4, "rgba(155,107,255,", 0.7, 6);
+    word(t.x, t.y - 70, `MEGA ${MEGA[t.type].name.toUpperCase()}!`, "#7b5cff", true); addShake(6); sfx("levelup");
+    panelKey = ""; updateInfo(true);
+  }
   function fire(t) {
     const s = { ...t.st };
     s.dmg *= t.dmgMul || 1;
     s.range *= t.rangeMul || 1;
+    if (t.type === "hourglass") return glassFire(t, s);
+    if (t.type === "magnet") return magnetFire(t, s);
+    if (t.type === "inkpen") return penFire(t, s);
+    if (t.type === "mirror") return false;
     if (t.type === "snow") {
       const inR = enemies.filter((e) => !e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= s.range + 6);
       if (!inR.length) return false;
@@ -6398,7 +7001,7 @@
       }
     }
     const gained = {};
-    for (const t of towers) if (t.type !== "hero") gained[t.type] = (gained[t.type] || 0) + Math.round(stickerXP() * (1 + RB.xp));
+    for (const t of towers) if (t.type !== "hero" && !t.ghost) gained[t.type] = (gained[t.type] || 0) + Math.round(stickerXP() * (1 + RB.xp));
     for (const ty in gained) {
       prog.txp[ty] = (prog.txp[ty] || 0) + gained[ty];
       const before = masteryOf(ty);
@@ -6408,9 +7011,13 @@
     }
     saveProg();
     const shown = new Set();
-    for (const t of towers) if (t.type !== "hero" && !shown.has(t.type)) { shown.add(t.type); say(t.x, t.y + 34, `+${gained[t.type]} XP`, "#7a3fc0", 1.4, 15); }
+    for (const t of towers) if (t.type !== "hero" && !t.ghost && !shown.has(t.type)) { shown.add(t.type); say(t.x, t.y + 34, `+${gained[t.type]} XP`, "#7a3fc0", 1.4, 15); }
     let lifeSaved = false;
-    for (const t of towers) if ((t.type === "heart" || t.type === "boat") && t.st) {
+    for (const t of towers) if (t.type === "magnet" && !t.ghost && t.st) {
+      if (t.st.goldClip) { coins += t.st.goldClip; say(t.x, t.y - 34, `+${t.st.goldClip} golden paperclip`, "#8a5d00", 1.6, 17); burst(t.x, t.y, 10, ["#f3cf55", "#fff3b0"], 140, "spark"); }
+      if (t.st.interest) { const g = Math.min(t.st.intCap, Math.floor(coins * t.st.interest)); if (g > 0) { coins += g; say(t.x, t.y - 54, `+${g} interest`, "#2f8a4c", 1.6, 17); } }
+    }
+    for (const t of towers) if ((t.type === "heart" || t.type === "boat") && t.st && !t.ghost) {
       if (t.st.waveGlitter) { coins += t.st.waveGlitter; say(t.x, t.y - 34, `+${t.st.waveGlitter} glitter`, "#8a5d00", 1.5, 18); }
       if (t.st.lifeWave && !lifeSaved) { lifeSaved = true; lives += t.st.lifeWave; say(t.x, t.y - 54, `+${t.st.lifeWave} life`, "#e0525b", 1.5, 18); }
     }
@@ -6425,6 +7032,7 @@
 
   function update(dt) {
     for (const t of towers) if (t.type !== "hero") t.st = getStats(t);
+    legendPre(dt);
     if (waveActive) {
       waveTime += dt;
       while (queue.length && queue[0].t <= waveTime) { const q = queue.shift(); spawn(q.kind, { hpK: q.hpK }); }
@@ -6457,6 +7065,7 @@
     }
 
     const statics = towers.filter((z) => z.type === "zap" && z.st && z.st.staticField && !(z.stun > 0));
+    const puddleW = walls.filter((w) => w.ink && w.puddle && w.life > 0);
     for (const e of enemies) e.boost = 1;
     for (const h of enemies) if (h.kind === "highlighter") for (const o of enemies) if (o !== h && Math.hypot(o.x - h.x, o.y - h.y) < 60) o.boost = 1.3;
     for (const e of enemies) {
@@ -6470,6 +7079,9 @@
       if (e.born > 0) e.born = Math.max(0, e.born - dt * 2.5);
       let spd = def.speed * D().spd * endSpd(wave) * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
       if (statics.length && statics.some((z) => Math.hypot(z.x - e.x, z.y - e.y) <= z.st.range)) spd *= 0.8;
+      spd *= e.sandK || 1;
+      if (puddleW.length && !def.boss && !def.fly && puddleW.some((w) => w.pi === e.pi && Math.abs(w.d - e.d) < 55)) spd *= 0.65;
+      if (timeOutT > 0) spd = 0;
       if (e.weakT > 0) e.weakT -= dt;
       if (e.armorOffT > 0) e.armorOffT -= dt;
       if (e.brittleT > 0) e.brittleT -= dt;
@@ -6640,7 +7252,7 @@
         e.abil -= dt;
         if (e.abil <= 0) {
           e.abil = 2.6; let n = 0;
-          for (const o of enemies) if (o !== e && !o.dead && o.hp < o.maxHp && Math.hypot(o.x - e.x, o.y - e.y) < 85) { const h = Math.max(1, Math.round(o.maxHp * 0.15)); o.hp = Math.min(o.maxHp, o.hp + h); o.shield = Math.max(o.shield || 0, Math.round(o.maxHp * 0.12)); n++; healFx(o, h); }
+          for (const o of enemies) if (o !== e && !o.dead && o.hp < o.maxHp && !(o.inkT > 0) && Math.hypot(o.x - e.x, o.y - e.y) < 85) { const h = Math.max(1, Math.round(o.maxHp * 0.15)); o.hp = Math.min(o.maxHp, o.hp + h); o.shield = Math.max(o.shield || 0, Math.round(o.maxHp * 0.12)); n++; healFx(o, h); }
           ring(e.x, e.y, 6, 85, "rgba(60,191,122,", 0.5, 4);
           flash(e.x, e.y, 26, "rgba(200,255,220,", 0.2);
           if (n) sfx("heal");
@@ -6649,6 +7261,7 @@
       const d0 = e.d;
       e.d += spd * dt * (e.tun ? 1.4 : 1);
       for (const w of walls) if (w.pi === e.pi && w.life > 0 && d0 <= w.d + 0.5 && e.d > w.d) {
+        if (w.ink) { if (inkBlock(e, def, w, dt)) e.d = w.d; continue; }
         if (def.boss) { w.life = 0; burst(w.x, w.y, 14, ["#5fe3f0", "#ffffff"], 180, "shard"); word(w.x, w.y - 30, "CRASH!", "#1fa7b8"); }
         else e.d = w.d;
       }
@@ -6672,7 +7285,8 @@
           } else e.abil = 0.4;
         }
       }
-      if (e.d >= paths[e.pi].total && !e.dead) {
+      if (e.d >= paths[e.pi].total && !e.dead && !def.boss && secondChance(e)) { /* pulled back by an hourglass */ }
+      else if (e.d >= paths[e.pi].total && !e.dead) {
         e.dead = true;
         lives = Math.max(0, lives - (def.boss ? 5 : 1));
         lostThisWave = true;
@@ -6710,6 +7324,15 @@
         for (const t of towers) if (t !== h && TYPES[t.type] && TYPES[t.type].water && Math.hypot(t.x - h.x, t.y - h.y) <= h.st.range) { t.dmgMul = Math.max(t.dmgMul, 1.25); t.buffed = true; }
       } else if (h.type === "snow" && h.st.chillAura) {
         for (const t of towers) if (t !== h && Math.hypot(t.x - h.x, t.y - h.y) <= h.st.range) { t.haste = Math.min(t.haste, 1 / 1.15); t.buffed = true; }
+      } else if (h.type === "hourglass" && (h.st.gift < 1 || h.st.giftDmg > 1)) {
+        for (const t of towers) if (t !== h && t.type !== "jar" && t.type !== "heart" && Math.hypot(t.x - h.x, t.y - h.y) <= h.st.range) { t.haste = Math.min(t.haste, h.st.gift); t.dmgMul = Math.max(t.dmgMul, h.st.giftDmg); t.buffed = true; }
+      } else if (h.type === "mirror" && !h.ghost) {
+        const ms = h.st;
+        if (ms.kRange > 1 || ms.kDmg > 1 || ms.kHaste < 1 || ms.kaleido) for (const t of towers) if (t !== h && t.type !== "mirror" && t.type !== "jar" && t.type !== "heart" && Math.hypot(t.x - h.x, t.y - h.y) <= ms.range) {
+          let kr = ms.kRange, kd = ms.kDmg, kh = ms.kHaste;
+          if (ms.kaleido) { if (t.kalW !== wave) { t.kalW = wave; t.kalK = Math.floor(Math.random() * 3); } if (t.kalK === 0) kd *= 1.25; else if (t.kalK === 1) kr *= 1.2; else kh /= 1.2; }
+          t.rangeMul = Math.max(t.rangeMul, kr); t.dmgMul = Math.max(t.dmgMul, kd); t.haste = Math.min(t.haste, kh); t.buffed = true;
+        }
       }
     }
     const hero = heroTower();
@@ -6721,6 +7344,7 @@
       }
       if (waveActive) gainXP(dt * 4);
     }
+    for (const t of towers) if (t.ghost) t.dmgMul *= 0.6;
     clock += dt;
     for (const tm of timers) if (!tm.done && tm.at <= clock) { tm.done = true; tm.fn(); }
     timers = timers.filter((tm) => !tm.done);
@@ -6743,6 +7367,7 @@
     let tagT = null, tagN = shots.length, tagB = bolts.length;
     const tagShots = () => {
       if (!tagT) return;
+      if (mirrorList.length) mirrorEcho(tagT, tagN, tagB);
       const ns0 = shots[tagN];
       if (ns0) { const tg = ns0.e || ns0.target; tagT.aimX = tg && tg.x !== undefined ? tg.x : ns0.tx ?? ns0.x + Math.cos(ns0.a || 0) * 40; tagT.aimY = tg && tg.y !== undefined ? tg.y : ns0.ty ?? ns0.y + Math.sin(ns0.a || 0) * 40; }
       else if (bolts.length > tagB && bolts[tagB].pts && bolts[tagB].pts.length > 1) { tagT.aimX = bolts[tagB].pts[1][0]; tagT.aimY = bolts[tagB].pts[1][1]; }
@@ -6791,6 +7416,7 @@
       }
       if (t.type === "hero") { heroUpdate(t, dt); continue; }
       towerSpecials(t, t.st, dt);
+      if (t.st && TYPES[t.type].legend) legendTick(t, t.st, dt);
       if (t.type === "sun") { sunUpdate(t, dt); continue; }
       t.cd -= dt / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1) * (armada && TYPES[t.type].water ? 1.25 : 1);
       if (t.cd <= 0) {
@@ -7026,6 +7652,21 @@
           burst(s.tx, s.ty, s.splash ? 9 : 5, ["#9fdcff", "#ffffff", "#4aa8ff"], s.splash ? 150 : 110, "dot");
           if (s.splash) ring(s.tx, s.ty, 4, s.splash, "rgba(90,170,230,", 0.25, 3);
         } else { s.x += dx / d * step; s.y += dy / d * step; }
+      } else if (s.kind === "ink" || s.kind === "scrap") {
+        if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
+        const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), step = s.spd * dt;
+        s.rot += dt * 14;
+        if (d <= step + 5) {
+          s.done = true;
+          const ink = s.kind === "ink", col = ink ? "#24357f" : "#5a6170";
+          const tg = s.target && !s.target.dead ? s.target : null;
+          if (tg) { damage(tg, s.dmg, col, s.lvl); if (ink) tg.inkT = 4; }
+          if (ink && s.blot) {
+            for (const e of enemies) if (!e.dead && e !== tg && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.blot) { damage(e, s.dmg * 0.5, col, s.lvl, { quiet: true }); e.inkT = 4; }
+            splat(s.tx, s.ty, "#24357f", 0.5); ring(s.tx, s.ty, 4, s.blot, "rgba(36,53,127,", 0.25, 3);
+          }
+          burst(s.tx, s.ty, 6, ink ? ["#24357f", "#3a4fb0", "#ffffff"] : ["#8f98a8", "#c9ced8", "#ffffff"], 130, ink ? "dot" : "shard");
+        } else { s.x += dx / d * step; s.y += dy / d * step; }
       } else if (s.kind === "harpoon") {
         s.x += Math.cos(s.a) * s.spd * dt; s.y += Math.sin(s.a) * s.spd * dt; s.life -= dt;
         for (const e of enemies) if (!e.dead && !s.hit.has(e) && Math.hypot(e.x - s.x, e.y - s.y) < ENEMIES[e.kind].r + 7) {
@@ -7146,14 +7787,35 @@
       }
     }
   }
+  const LASER_COL = { pink: ["rgba(255,80,140,0.3)", "#ff5d8f", [1, 0.31, 0.55], [1, 0.36, 0.56]], mag: ["rgba(255,80,80,0.3)", "#ff5a5a", [1, 0.3, 0.3], [1, 0.36, 0.36]],
+    glare: ["rgba(255,230,120,0.35)", "#ffd23f", [1, 0.85, 0.35], [1, 0.82, 0.25]] };
+  function legendAura(c, tw, t) {
+    c.save(); c.translate(tw.x, tw.y);
+    if (tw.ghost) {
+      c.setLineDash([5, 5]); c.lineDashOffset = -t * 20; c.strokeStyle = "rgba(95,180,240,0.8)"; c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, R + 6, 0, 7); c.stroke();
+    } else {
+      c.rotate(t * 1.2); c.lineWidth = 4;
+      for (let i = 0; i < 6; i++) { c.strokeStyle = RAINBOW[i]; c.beginPath(); c.arc(0, 0, R + 9, i / 6 * Math.PI * 2, (i + 0.8) / 6 * Math.PI * 2); c.stroke(); }
+      c.globalAlpha = 0.25 + 0.15 * Math.sin(t * 5); c.fillStyle = "#c8b4ff"; c.beginPath(); c.arc(0, 0, R + 16, 0, 7); c.fill();
+    }
+    c.restore();
+  }
   function drawBolts() {
     for (const b of bolts) {
+      if (b.ink) {
+        ctx.globalAlpha = Math.max(0, b.life / b.max); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.strokeStyle = "#24357f"; ctx.lineWidth = 8; ctx.beginPath(); b.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+        ctx.strokeStyle = "rgba(120,140,230,0.7)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.globalAlpha = 1;
+        continue;
+      }
       if (b.laser) {
-        const [x0, y0] = b.pts[0], [x1, y1] = b.pts[1], w = b.w || 1;
+        const [x0, y0] = b.pts[0], [x1, y1] = b.pts[1], w = b.w || 1, lc = LASER_COL[b.col] || LASER_COL.pink;
         ctx.lineCap = "round"; ctx.globalAlpha = Math.max(0, b.life / b.max);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-        if (settings.vfx) { ctx.strokeStyle = "rgba(255,80,140,0.3)"; ctx.lineWidth = 14 * w; ctx.stroke(); }
-        ctx.strokeStyle = "#ff5d8f"; ctx.lineWidth = 4 * w; ctx.stroke();
+        if (settings.vfx) { ctx.strokeStyle = lc[0]; ctx.lineWidth = 14 * w; ctx.stroke(); }
+        ctx.strokeStyle = lc[1]; ctx.lineWidth = 4 * w; ctx.stroke();
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6 * w; ctx.stroke();
         ctx.globalAlpha = 1;
         continue;
@@ -7327,6 +7989,19 @@
         c.fillStyle = "#4aa8ff"; c.beginPath(); c.moveTo(7, 0); c.quadraticCurveTo(0, -5, -4, 0); c.quadraticCurveTo(0, 5, 7, 0); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(1, -1.2, 1.2, 0, 7); c.fill();
         c.restore();
+      } else if (s.kind === "ink") {
+        const a = Math.atan2(s.ty - s.y, s.tx - s.x);
+        c.save(); c.translate(s.x, s.y); c.rotate(a);
+        c.fillStyle = "rgba(36,53,127,0.35)"; c.beginPath(); c.ellipse(-8, 0, 10, 2.6, 0, 0, 7); c.fill();
+        c.fillStyle = "#24357f"; c.beginPath(); c.moveTo(7, 0); c.quadraticCurveTo(0, -5.5, -5, 0); c.quadraticCurveTo(0, 5.5, 7, 0); c.fill();
+        c.fillStyle = "rgba(255,255,255,0.8)"; c.beginPath(); c.arc(1, -1.4, 1.2, 0, 7); c.fill();
+        c.restore();
+      } else if (s.kind === "scrap") {
+        c.save(); c.translate(s.x, s.y); c.rotate(s.rot || 0);
+        c.fillStyle = "#a4adbf"; c.strokeStyle = "#5a6170"; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(-6, -3); c.lineTo(5, -5); c.lineTo(7, 2); c.lineTo(-2, 5); c.closePath(); c.fill(); c.stroke();
+        c.strokeStyle = "#e9ecf3"; c.beginPath(); c.moveTo(-3, -2); c.lineTo(4, -3); c.stroke();
+        c.restore();
       } else if (s.kind === "harpoon") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.a || 0);
         c.strokeStyle = "#8b6a4a"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-16, 0); c.lineTo(8, 0); c.stroke();
@@ -7399,8 +8074,10 @@
           ctx.save(); ctx.translate(tw.x, tw.y - mp.lift); ctx.scale(Math.abs(mp.sx) < 0.05 ? 0.05 : mp.sx, 1 - mp.sq); ctx.translate(-tw.x, -tw.y);
         }
         if (UL) drawDeco(ctx, tv, "back", tw.x, tw.y, s, rot, t, UL);
-        drawSticker(ctx, tw.type, tw.x, tw.y, s, tv.level, rot, lift, 1, tw.sheen || 0);
+        if (tw.mega || tw.ghost) legendAura(ctx, tw, t);
+        drawSticker(ctx, tw.type, tw.x, tw.y, s, tv.level, rot + (tw.flip > 0 ? Math.sin((1 - tw.flip) * Math.PI) * 0.7 : 0), lift, tw.ghost ? 0.55 : 1, tw.sheen || 0, tw.mega ? "holo" : undefined);
         if (UL) drawDeco(ctx, tv, "front", tw.x, tw.y, s, rot, t, UL);
+        if (tw.mega) pill(ctx, tw.x, tw.y + R + 12, "MEGA", "#7b5cff");
         if (mp) ctx.restore();
       }
       if (tw.glue > 0) {
@@ -7774,6 +8451,7 @@
   function pickTower3(px, py) {
     let best = null, bd = Infinity;
     for (const t of towers) {
+      if (t.ghost) continue;
       const m = standeeMid(t.x, t.y, t.type === "hero" ? R * 1.1 : R);
       const s = toScreen3(m.x, m.y, m.h), lim = (R + 8) * ppu3(m.x, m.y, m.h);
       const d = Math.hypot(s.x - px, s.y - py);
@@ -8543,6 +9221,137 @@
         },
       ],
     },
+    hourglass: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WOOD, 0, 1.6, 0, 14, 3.2); tor(B, col, 0, 1.6, 0, 14, 0.9, Math.PI / 2);
+        tor(B, WOOD, 0, 29, 0, 11.5, 1.8, Math.PI / 2); tor(B, col, 0, 30.4, 0, 11.5, 0.6, Math.PI / 2); cy(B, WOOD, 0, 29, 0, 3, 2.4);
+        for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5; cy(B, WOOD, Math.sin(a) * 11, 15.3, Math.cos(a) * 11, 1.1, 25); }
+        sp(B, GLS, 0, 8.5, 0, 9, 7.5, 9); sp(B, GLS, 0, 21.5, 0, 9, 7.5, 9); cy(B, GLS, 0, 15, 0, 2.2, 3);
+        sp(B, YEL, 0, 5.8, 0, 7.6, 3.6, 7.6); sp(B, YEL, 0, 19.2, 0, 6.2, 3, 6.2); cy(B, "#e0a93c", 0, 11, 0, 0.5, 8);
+        face3(B, 22.5, 8.6, 0.5);
+        return null;
+      },
+      mods: [
+        (W, t, c, g) => { // Rewind: arrow ring, clock face, second glass, golden gears
+          for (let i = 0; i < Math.min(3, t + 1); i++) { const a = i / 3 * Math.PI * 2; cn(W.B, c, Math.sin(a) * 16, 4, Math.cos(a) * 16, 1.6, 4, Math.PI / 2, a + Math.PI / 2, 0); }
+          if (t >= 2) tor(W.B, c, 0, 4, 0, 16, 0.6, Math.PI / 2);
+          if (t >= 3) { cy(W.B, WHT, 0, 33, 0, 6, 1.4); tor(W.B, c, 0, 33.8, 0, 6, 0.6, Math.PI / 2); bx(W.B, DRK, 0, 34.8, 1.8, 0.6, 0.4, 4); bx(W.B, DRK, 1.4, 34.8, 0, 3, 0.4, 0.6); }
+          if (t >= 4) { cy(W.B, WOOD, 17, 1, 6, 4, 2); sp(W.B, GLS, 17, 5, 6, 3, 2.6, 3); sp(W.B, GLS, 17, 9.4, 6, 3, 2.6, 3); cy(W.B, WOOD, 17, 12.4, 6, 4, 1.6); }
+          if (t >= 5) { for (const [x, z, r] of [[-16, -6, 5], [-19, 3, 3.4]]) { cy(W.B, GOLD, x, 2, z, r, 1.6); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; bx(W.B, GOLD, x + Math.sin(a) * r, 2, z + Math.cos(a) * r, 1.4, 1.6, 1.4, 0, a, 0); } } W.glow.push([0, 0, 15, 0, 34, [1, 0.85, 0.4], 0.5]); }
+        },
+        (W, t, c, g) => { // Slow Motion: sand dunes, sand drifts, a sand cloud
+          for (let i = 0; i < Math.min(4, t + 1); i++) { const a = i * 1.7 + 0.4; sp(W.B, i % 2 ? YEL : "#e9c46a", Math.sin(a) * 17, 0.8, Math.cos(a) * 17, 4.4, 2, 3.6); }
+          if (t >= 3) for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; sp(W.B, "#f4d98a", Math.sin(a) * 9, 34 + (i % 2) * 2, Math.cos(a) * 9, 3.4, 2.6, 3.4); }
+          if (t >= 4) tor(W.B, c, 0, 15, 0, 12.5, 0.7, Math.PI / 2 + 0.3);
+          if (t >= 5) { cloud(W.B, "#fff1c7", 0, 38, 0, 1.1); W.glow.push([0, 0, 38, 0, 40, [1, 0.88, 0.5], 0.55]); }
+        },
+        (W, t, c, g) => { // Time Gift: ribbon, gift boxes, pocket watch, golden bow
+          tor(W.B, c, 0, 15, 0, 9.4, 0.7, Math.PI / 2);
+          if (t >= 2) crate(W.B, c, -16, 0, 6, 5);
+          if (t >= 3) { cy(W.B, GOLD, 15, 6, -8, 5, 1.4, Math.PI / 2); cy(W.B, WHT, 15, 6, -7.2, 4, 0.4, Math.PI / 2); tor(W.B, GOLD, 15, 12, -8, 1.4, 0.4); }
+          if (t >= 4) { crate(W.B, "#9b6bff", 15, 0, 8, 6); for (const s of [-1, 1]) sp(W.B, GOLD, 15 + s * 2, 7.6, 8, 2, 1.2, 1.4); }
+          if (t >= 5) { for (const s of [-1, 1]) sp(W.B, GOLD, s * 4, 33, 0, 4, 2.2, 1.6, 0, 0, s * 0.3); sp(W.B, GOLD, 0, 33, 0, 1.6); W.glow.push([0, 0, 33, 0, 30, [1, 0.85, 0.4], 0.5]); }
+        },
+      ],
+    },
+    magnet: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WHT, 0, 4, 0, 13, 8); tor(B, col, 0, 8, 0, 13, 1.2, Math.PI / 2); cy(B, "#e9ecf3", 0, 0.8, 0, 15, 1.6);
+        const T = W.T;
+        cy(T, DRK, 0, 1, 0, 6, 2);
+        tor(T, RED, 0, 14, 0, 9, 3.4, 0, 0, 0, Math.PI);
+        for (const sx of [-1, 1]) { cy(T, RED, sx * 9, 9, 0, 3.4, 10); cy(T, MET, sx * 9, 2.6, 0, 3.5, 3.6); }
+        face3(T, 20, 3.2, 0.5);
+        return 8;
+      },
+      mods: [
+        (W, t, c, g) => { // Strong Pull: coils, power cells, tesla spikes, junk pile
+          for (const sx of [-1, 1]) for (let k = 0; k < Math.min(3, t + 1); k++) tor(W.T, c, sx * 9, 6 + k * 2.2, 0, 3.8, 0.5, Math.PI / 2);
+          if (t >= 2) for (const sx of [-1, 1]) { cy(W.B, MET, sx * 15, 6, 6, 2.2, 8); cy(W.B, c, sx * 15, 10.6, 6, 1.2, 1.4); }
+          if (t >= 4) { for (const sx of [-1, 1]) { cn(W.T, g ? GOLD : MET, sx * 9, 26, 0, 1.4, 6); } W.glow.push([1, 0, 26, 0, 24, [1, 0.4, 0.4], 0.45]); }
+          if (t >= 5) { for (let i = 0; i < 6; i++) { const a = i * 1.1; bx(W.B, i % 2 ? MET : DRK, Math.sin(a) * 15, 2, Math.cos(a) * 15 - 6, 4, 2.4, 3, 0, a, 0.3); } tor(W.B, GOLD, 0, 1, 0, 18, 0.8, Math.PI / 2); }
+        },
+        (W, t, c, g) => { // Iron Filings: orbiting filings, second horseshoe, storm ring
+          for (let i = 0; i < t * 2 + 2; i++) { const a = i / (t * 2 + 2) * Math.PI * 2; oc(W.B, DRK, Math.sin(a) * 17, 12 + Math.sin(a * 3) * 3, Math.cos(a) * 17, 0.9, 2.2); }
+          if (t >= 4) { tor(W.B, c, 0, 16, -8, 6, 2, 0, 0, Math.PI, Math.PI); for (const sx of [-1, 1]) cy(W.B, MET, sx * 6, 18.5, -8, 2.1, 2.6); }
+          if (t >= 5) { tor(W.B, g ? GOLD : c, 0, 14, 0, 19, 0.7, Math.PI / 2 + 0.25); W.glow.push([0, 0, 14, 0, 44, [0.6, 0.65, 1], 0.45]); }
+        },
+        (W, t, c, g) => { // Collector: coin stacks, golden paperclip, treasure chest
+          for (let i = 0; i < Math.min(5, t + 1); i++) cy(W.B, GOLD, 14, 9 + i * 1.2, 6, 3, 1, 0, 0, 0);
+          if (t >= 2) for (let i = 0; i < 3; i++) cy(W.B, GOLD, -14, 9 + i * 1.2, 6, 2.6, 1);
+          if (t >= 4) { tor(W.B, GOLD, -14, 15, -6, 3, 0.6, 0, 0.3, 0); tor(W.B, GOLD, -14, 14, -6, 2, 0.6, 0, 0.3, 0); }
+          if (t >= 5) { bx(W.B, WOOD, 0, 3, -15, 12, 6, 7); bx(W.B, GOLD, 0, 6.3, -15, 12.4, 1, 7.4); sp(W.B, GOLD, 0, 7, -15, 4, 2, 2.6); W.glow.push([0, 0, 8, -15, 26, [1, 0.85, 0.35], 0.55]); }
+        },
+      ],
+    },
+    inkpen: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, "#24357f", 0, 5, 0, 12, 10, 0, 0, 0, 9); cy(B, DRK, 0, 11, 0, 5.5, 2.4); tor(B, col, 0, 10, 0, 9.4, 0.9, Math.PI / 2);
+        cy(B, "#cfe0ff", 0, 6, 9.6, 3, 4, Math.PI / 2 - 0.25);
+        const T = W.T;
+        cy(T, "#24357f", 0, 12, 0, 2.8, 22); cy(T, "#1b2766", 0, 25, 0, 2.6, 4); sp(T, "#1b2766", 0, 27, 0, 2.6, 1.4, 2.6);
+        tor(T, GOLD, 0, 14, 0, 2.9, 0.6, Math.PI / 2); tor(T, GOLD, 0, 22, 0, 2.9, 0.5, Math.PI / 2); bx(T, GOLD, 0, 22, 3.2, 0.7, 8, 0.9);
+        face3(T, 17, 2.7, 0.42, { cheek: false });
+        return 7;
+      },
+      mods: [
+        (W, t, c, g) => { // Thick Ink: brick walls, barbed ink, great wall
+          for (let i = 0; i < Math.min(3, t); i++) bx(W.B, c, -15 + i * 0.4, 2 + i * 3, 6, 6, 2.6, 3);
+          if (t >= 2) for (let i = 0; i < 4; i++) cn(W.B, "#24357f", -15 + (i - 1.5) * 2.2, 10, 6, 0.8, 3);
+          if (t >= 4) bx(W.B, c, 15, 5, -4, 4, 10, 12);
+          if (t >= 5) { gA(W.B, extr("gwall", [[-12, 0], [12, 0], [12, 10], [7, 10], [7, 7], [2, 7], [2, 10], [-2, 10], [-2, 7], [-7, 7], [-7, 10], [-12, 10]], 3, 0.6), GOLD, 0, 0, -16, 1); W.glow.push([0, 0, 6, -16, 30, [1, 0.85, 0.4], 0.5]); }
+        },
+        (W, t, c, g) => { // Calligraphy: quill feather, ink drops, scroll, golden nib
+          gA(W.T, extr("quill", [[0, 0], [3, 6], [2.5, 14], [0, 18], [-1.5, 12], [-1, 5]], 0.8, 0.3), t >= 5 ? GOLD : c, 3.4, 20, -1, 1, 1, 1, 0, 0, -0.3);
+          if (t >= 2) for (let i = 0; i < t; i++) sp(W.B, "#24357f", 16 - i * 2.2, 1, 8 + i * 1.6, 1.6, 1, 1.6);
+          if (t >= 3) { cy(W.B, "#f3e3ad", -14, 3, 8, 2.4, 12, 0, 0, Math.PI / 2); bx(W.B, "#fbf6e4", -8, 0.6, 8, 10, 0.4, 7); }
+          if (t >= 5) { cn(W.T, GOLD, 0, -1, 0, 2.6, 5, Math.PI); W.glow.push([1, 0, 30, 0, 24, [1, 0.85, 0.4], 0.5]); }
+        },
+        (W, t, c, g) => { // Blot Magic: ink puddles, second inkwell, ink cloud
+          for (let i = 0; i < Math.min(4, t + 1); i++) { const a = i * 1.6 + 1; sp(W.B, "#24357f", Math.sin(a) * 15, 0.4, Math.cos(a) * 15, 4 - i * 0.4, 0.5, 3.4 - i * 0.3); }
+          if (t >= 3) { cy(W.B, c, 15, 3, -7, 4.4, 6); cy(W.B, DRK, 15, 6.8, -7, 2, 1.6); }
+          if (t >= 5) { cloud(W.B, "#3a4fb0", 0, 36, -4, 1); W.glow.push([0, 0, 36, -4, 36, [0.5, 0.55, 1], 0.5]); }
+        },
+      ],
+    },
+    mirror: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WHT, 0, 3, 0, 12, 6); tor(B, col, 0, 6, 0, 12, 1, Math.PI / 2); cy(B, "#ff8fb4", 0, 9, 0, 1.6, 6);
+        const T = W.T;
+        gPush(T, 0, 12, 0, -0.75);
+        cy(T, "#ff8fb4", 0, 0, 0, 11, 2.6, Math.PI / 2); cy(T, "#cfefff", 0, 0, 1.4, 9.4, 0.6, Math.PI / 2);
+        bx(T, WHT, -3, 3, 1.8, 1.6, 9, 0.3, 0, 0, 0.6); bx(T, WHT, 1, 2, 1.8, 0.8, 7, 0.3, 0, 0, 0.6);
+        face3(T, -2, 2.2, 0.42, { cheek: false });
+        gPop(T);
+        return 2;
+      },
+      mods: [
+        (W, t, c, g) => { // Reflection: little mirrors, twin mirror, silver frame
+          for (let i = 0; i < Math.min(3, t + 1); i++) { const a = i / 3 * Math.PI * 2 + 0.6; cy(W.B, GLS, Math.sin(a) * 15, 4, Math.cos(a) * 15, 2.6, 0.6, Math.PI / 2, a, 0); }
+          gPush(W.T, 0, 12, 0, -0.75);
+          if (t >= 4) { cy(W.T, c, 0, 0, -2.6, 11.5, 1.2, Math.PI / 2); cy(W.T, "#cfefff", 0, 0, -3.4, 9.4, 0.5, Math.PI / 2); }
+          if (t >= 5) tor(W.T, GOLD, 0, 0, 0.6, 11.2, 0.8);
+          gPop(W.T);
+          if (t >= 5) W.glow.push([1, 0, 12, 2, 34, [0.75, 0.9, 1], 0.55]);
+        },
+        (W, t, c, g) => { // Glare: sun rays, spotlight, disco ball
+          gPush(W.T, 0, 12, 0, -0.75);
+          for (let i = 0; i < t * 2; i++) { const a = i / (t * 2) * Math.PI * 2; cn(W.T, c, Math.sin(a) * 13.5, Math.cos(a) * 13.5, 0, 1, 3, 0, 0, -a); }
+          gPop(W.T);
+          if (t >= 4) { cy(W.B, DRK, 14, 3, 6, 2.6, 6); cy(W.B, YEL, 14, 6.3, 7.6, 2, 0.5, Math.PI / 2 - 0.5); }
+          if (t >= 5) { sp(W.B, "#dfe6f2", 0, 34, 0, 5); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; bx(W.B, i % 2 ? WHT : "#9fdcff", Math.sin(a) * 5, 34 + (i % 3 - 1) * 2.4, Math.cos(a) * 5, 1.6, 1.6, 0.4, 0, a, 0); } cy(W.B, DRK, 0, 39.5, 0, 0.3, 3); W.glow.push([0, 0, 34, 0, 34, [1, 0.9, 0.5], 0.55]); }
+        },
+        (W, t, c, g) => { // Kaleidoscope: prism gems, kaleidoscope tube
+          for (let i = 0; i < t + 1; i++) { const a = i / (t + 1) * Math.PI * 2; oc(W.B, RAINBOW[i % 6], Math.sin(a) * 16, 3, Math.cos(a) * 16, 1.6, 2.6); }
+          if (t >= 3) gA(W.B, prismG(), "#bfe6ff", -14, 6, -6, 3, 8, 3, 0, 0, 0);
+          if (t >= 5) { cy(W.B, c, 14, 6, -6, 2.6, 12, 0.3, 0, Math.PI / 2); for (let i = 0; i < 6; i++) tor(W.B, RAINBOW[i], 14 - 5 + i * 2, 6 + (i - 2.5) * 0.6, -6, 2.8, 0.4, 0, Math.PI / 2, 0); W.glow.push([0, 0, 6, -6, 30, [1, 0.6, 0.9], 0.5]); }
+        },
+      ],
+    },
   };
   // cached kit per type and upgrade combo: {base, top, ht, glow}
   function towerKit(type, UL) {
@@ -9071,8 +9880,10 @@
         const tfl = Math.max(0, (tw.sheen || 0) - 0.5) * 0.45 + (mp && mp.old === false && tw.morph && tw.morph.t < tw.morph.dur * 0.55 ? 0.35 : 0);
         const byaw = (mp ? mp.spin : 0) + (K.top ? 0 : Math.sin(t * 0.8 + tw.x) * 0.25);
         const wob = wet ? Math.sin(t * 1.8 + tw.y) * 0.06 : 0;
-        model("tower3", K.base, { x: tw.x, y: tw.y, h: hh, yaw: byaw, rz: wob, s: S, sx: sxx, sy: syy, tint, flash: tfl, w: 1.25 });
-        if (K.top) model("turret3", K.top, { x: tw.x - Math.sin(yaw) * bk, y: tw.y - Math.cos(yaw) * bk, h: hh + K.ht * syy * S, yaw, rz: wob, s: S, sx: sxx, sy: syy, tint, flash: tfl, w: 1.2 });
+        const gop = tw.ghost ? 0.5 : 1, gtint = tw.ghost ? [0.75, 0.9, 1.05] : tint, frz = tw.flip > 0 ? Math.sin((1 - tw.flip) * Math.PI) * 0.5 : 0;
+        model("tower3", K.base, { x: tw.x, y: tw.y, h: hh, yaw: byaw, rz: wob + frz, s: S, sx: sxx, sy: syy, tint: gtint, flash: tfl, w: 1.25, op: gop });
+        if (K.top) model("turret3", K.top, { x: tw.x - Math.sin(yaw) * bk, y: tw.y - Math.cos(yaw) * bk, h: hh + K.ht * syy * S, yaw, rz: wob, s: S, sx: sxx, sy: syy, tint: gtint, flash: tfl, w: 1.2, op: gop });
+        if (tw.mega && settings.vfx) { pushGlow(tw.x, 10, tw.y, R * 4 + Math.sin(t * 6) * 8, parseCol(RAINBOW[Math.floor(t * 4) % 6]), 0.45); pushGlow(tw.x, 40, tw.y, R * 1.6, [0.8, 0.7, 1], 0.5); }
         if (settings.vfx) for (const gl of K.glow) {
           const a = gl[0] ? yaw : byaw, ca = Math.cos(a), sa = Math.sin(a);
           pushGlow(tw.x + (gl[1] * ca + gl[3] * sa) * S, hh + ((gl[0] ? K.ht : 0) + gl[2] * syy) * S, tw.y + (-gl[1] * sa + gl[3] * ca) * S, gl[4] * S * (0.9 + Math.sin(t * 5 + gl[2]) * 0.1), gl[5], gl[6]);
@@ -9141,6 +9952,12 @@
     }
 
     for (const w of walls) {
+      if (w.ink) {
+        const k = Math.max(0.2, w.hp / w.maxHp);
+        const b = pool("inkwall", () => new G3.T.Mesh(G3.boxG, new G3.T.MeshBasicMaterial({ color: 0x24357f, transparent: true, opacity: 0.85 })));
+        b.position.set(w.x, 4 + 6 * k, w.y); b.rotation.set(0, -w.a, 0); b.scale.set(7, 8 + 12 * k, ROAD + 10); b.renderOrder = 4;
+        continue;
+      }
       const b = pool("wall", () => new G3.T.Mesh(G3.boxG, new G3.T.MeshBasicMaterial({ color: 0x5fe3f0, transparent: true, opacity: 0.4, depthWrite: false })));
       b.position.set(w.x, 18, w.y); b.rotation.set(0, -w.a, 0); b.scale.set(6, 36, ROAD + 12);
       b.material.opacity = 0.42 * Math.min(1, w.life / 0.5); b.renderOrder = 5;
@@ -9199,11 +10016,12 @@
     }
     // lightning (and Gizmo's lasers)
     for (const b of bolts) {
+      if (b.ink) { ribbon(b.pts.map(([x, y]) => [x, 5, y]), 8, [0.14, 0.21, 0.5], Math.max(0, b.life / b.max)); continue; }
       if (b.laser) {
-        const a = Math.max(0, b.life / b.max), w = b.w || 1, [x0, y0] = b.pts[0], [x1, y1] = b.pts[1];
+        const a = Math.max(0, b.life / b.max), w = b.w || 1, [x0, y0] = b.pts[0], [x1, y1] = b.pts[1], lc = LASER_COL[b.col] || LASER_COL.pink;
         const lp = [[x0, 30, y0], [x1, 16, y1]];
-        if (settings.vfx) ribbon(lp, 14 * w, [1, 0.31, 0.55], 0.3 * a);
-        ribbon(lp, 4 * w, [1, 0.36, 0.56], a);
+        if (settings.vfx) ribbon(lp, 14 * w, lc[2], 0.3 * a);
+        ribbon(lp, 4 * w, lc[3], a);
         ribbon(lp, 1.6 * w, [1, 1, 1], a);
         continue;
       }
@@ -9319,6 +10137,10 @@
       ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(s.x - w / 2 - 1, s.y - 1, w + 2, hh + 2);
       ctx.fillStyle = e.shiny ? "#e0a800" : def.boss ? "#a0522d" : "#e0525b"; ctx.fillRect(s.x - w / 2, s.y, w * Math.max(0, e.hp / e.maxHp), hh);
     }
+    for (const tw of towers) if (tw.mega) {
+      const s = toScreen3(tw.x, tw.y + R * 1.05, 0), k = ppu3(tw.x, tw.y, 0);
+      ctx.save(); ctx.translate(s.x, s.y); ctx.scale(k, k); pill(ctx, 0, 0, "MEGA", "#7b5cff"); ctx.restore();
+    }
     const hero = heroTower();
     if (hero) {
       const m = standeeMid(hero.x, hero.y, R * 2.3);
@@ -9392,6 +10214,7 @@
     const cost = document.createElement("span"); cost.className = "cost"; cost.textContent = TYPES[type].cost;
     b.append(cv, nm, cost);
     if (TYPES[type].water) { const tg = document.createElement("span"); tg.className = "tag water"; tg.textContent = "WATER"; b.append(tg); }
+    if (TYPES[type].legend) { const tg = document.createElement("span"); tg.className = "tag legend"; tg.textContent = "LEGEND"; b.append(tg); }
     sheet.appendChild(b);
     buttons[type] = b;
     b.addEventListener("pointerdown", (e) => {
@@ -9633,7 +10456,7 @@
       hit = pickTower3(p.sx, p.sy);
     } else {
       if (collectAt(p.x, p.y, 30)) return;
-      for (const t of towers) if (Math.hypot(t.x - p.x, t.y - p.y) < R + 6) hit = t;
+      for (const t of towers) if (!t.ghost && Math.hypot(t.x - p.x, t.y - p.y) < R + 6) hit = t;
     }
     if (!hit) {
       const o = rocks.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.r + 6 || Math.hypot(q.x - p.x, q.y - q.r * 0.5 - p.y) < q.r);
@@ -9702,8 +10525,12 @@
       : ty === "heart" ? `nearby stickers fire ${Math.round((1 / st.haste - 1) * 100)}% faster${st.dmgBuff > 1 ? `, hit ${Math.round((st.dmgBuff - 1) * 100)}% harder` : ""}${st.waveGlitter ? ` · +${st.waveGlitter} glitter every wave` : ""}${st.lifeWave ? " · +1 life every wave" : ""}`
       : ty === "sun" ? `${Math.round(st.dmg)}–${Math.round(st.dmg * (1 + st.maxHeat))} damage per second`
       : ty === "zap" ? `${Math.round(st.dmg)} damage, chains to ${st.chains}`
+      : ty === "hourglass" ? `rewinds ${Math.round(st.back)}, up to ${st.rwCap} times a doodle${st.zone < 1 ? ` · sand slows to ${Math.round(st.zone * 100)}%` : ""}${st.gift < 1 ? ` · stickers nearby ${Math.round((1 / st.gift - 1) * 100)}% faster` : ""}${st.chances ? ` · ${st.chances} second ${st.chances === 1 ? "chance" : "chances"} a wave` : ""}`
+      : ty === "magnet" ? `${Math.round(st.dmg)} damage, ${st.metalX}x on metal${st.shots > 1 ? ` · ${st.shots} targets` : ""} · picks up glitter ${st.pageWide ? "anywhere" : "in range"}`
+      : ty === "inkpen" ? `up to ${st.walls} ink walls of ${wallHpOf(st)} health${st.flick ? ` · ${Math.round(st.dmg)} damage ink drops` : ""}`
+      : ty === "mirror" ? `echoes shots at ${Math.round(st.echo * 100)}%${st.copies > 1 ? " x2" : ""}${st.glare ? ` · ${Math.round(st.dmg)} damage glint` : ""}`
       : `${Math.round(st.dmg)} damage`;
-    return `${main} · range ${Math.round(st.range)}${st.rate ? ` · every ${st.rate.toFixed(2)}s` : ""}${st.lucky ? " · lucky square: +20% damage, +15% range" : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
+    return `${main} · range ${Math.round(st.range)}${st.rate ? ` · every ${st.rate.toFixed(2)}s` : ""}${t.mega ? ` · MEGA ${MEGA[ty].name}` : ""}${st.lucky ? " · lucky square: +20% damage, +15% range" : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
   }
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const upanel = $("upanel");
@@ -9725,7 +10552,8 @@
     if (!t) { if (!upanel.hidden) upanel.hidden = true; panelKey = ""; return; }
     const side = t.x > W / 2 ? "left" : "right";
     const states = [0, 1, 2].map((pi) => pathState(t, pi));
-    const key = [side, Math.floor(t.bank || 0), t.paths.join(""), states.map((st) => st.kind + (st.cost ? (coins >= st.cost) : "")).join(","), t.stun > 0, !!t.buffed, sellArmed(t)].join("|");
+    const key = [side, Math.floor(t.bank || 0), t.paths.join(""), states.map((st) => st.kind + (st.cost ? (coins >= st.cost) : "")).join(","), t.stun > 0, !!t.buffed, sellArmed(t),
+      MEGA[t.type] ? [!!t.mega, !!t.toUsed, waveActive, coins >= megaCost(t.type)].join("") : ""].join("|");
     if (key === panelKey) return;
     panelKey = key;
     upanel.hidden = false;
@@ -9735,7 +10563,7 @@
     const cv = previewCanvas(t.type, t.paths, 168);
     const close = mk("button", "up-close", "Close"); close.type = "button";
     close.addEventListener("click", () => { selected = null; updateInfo(true); });
-    head.append(cv, mk("b", "", `${TYPES[t.type].name} ${t.paths.join("-")}`), close);
+    head.append(cv, mk("b", "", `${TYPES[t.type].name} ${t.paths.join("-")}${t.mega ? " MEGA" : ""}`), close);
     upanel.append(head, mk("div", "up-stats", statLine(t)));
     PATHS[t.type].forEach((P, pi) => {
       const st = states[pi];
@@ -9763,6 +10591,7 @@
       } else box.append(mk("div", "up-note done", `Complete: ${P.ups[4][0]}`));
       upanel.append(box);
     });
+    if (MEGA[t.type]) upanel.append(megaBox(t));
     if (t.type === "jar" && (t.st || getStats(t)).bank) {
       const cb = mk("button", "up-buy" + (t.bank >= 1 ? "" : " poor"));
       cb.type = "button";
@@ -10064,8 +10893,8 @@
   function buyResearch(id) {
     const R0 = RESEARCH.find((q) => q.id === id), L = resLv(id);
     if (!R0 || L >= R0.max) return;
-    const cost = RES_COST[L];
-    if (prog.stamps < cost) { sfx("nope"); return; }
+    const cost = resCost(R0, L);
+    if (prog.stamps < cost || !resGate(R0)) { sfx("nope"); return; }
     prog.stamps -= cost; prog.res[id] = L + 1; saveProg(); calcRB();
     sfx("upgrade"); earn("lab");
     renderLobby();
@@ -10090,9 +10919,12 @@
         node.append(cv, mk("b", "", q.name), mk("span", "", L ? `Now: ${q.eff(L)}` : q.per), pips);
         const btn = mk("button", "res-buy"); btn.type = "button";
         if (L >= q.max) { btn.textContent = "Fully researched"; btn.disabled = true; }
-        else {
-          const cost = RES_COST[L];
-          btn.textContent = `Research level ${L + 1} · ${cost} stamps`;
+        else if (!resGate(q)) {
+          btn.textContent = `Needs the ${TYPES[q.need].name} with a tier 5 path unlocked`; btn.disabled = true;
+          btn.setAttribute("aria-label", `${q.name}: locked. First get the ${TYPES[q.need].name} sticker and unlock one of its tier 5 upgrades with XP.`);
+        } else {
+          const cost = resCost(q, L);
+          btn.textContent = q.cost ? `Research · ${cost} stamps` : `Research level ${L + 1} · ${cost} stamps`;
           btn.disabled = prog.stamps < cost;
           btn.setAttribute("aria-label", `${q.name}: research level ${L + 1} for ${cost} stamps. ${q.per}`);
           btn.addEventListener("click", () => buyResearch(q.id));
@@ -11140,7 +11972,7 @@
   }
   window.claude?.hot?.snapshot?.(() => ({
     started, over, mapId, portrait, coins, lives, wave, waveActive, cleared: [...cleared], diff, endless, tutStep: tut.on ? tut.step : -1,
-    towers: towers.map(({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank }) => ({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank })),
+    towers: towers.filter((t) => !t.ghost).map(({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank, mega }) => ({ type, x, y, level, rot, spent, hero, hlvl, xp, paths, bank, mega })),
   }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
