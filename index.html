@@ -243,6 +243,9 @@
   .sticker.poor { opacity: 0.5; }
   .sticker { position: relative; }
   .sticker .tag.legend { position: absolute; top: 2px; right: 2px; font-family: var(--display); font-size: 9px; line-height: 13px; color: #5a3d00; background: linear-gradient(90deg, #ffe27a, #f3b13a); border-radius: 5px; padding: 0 4px; letter-spacing: 0.4px; }
+  .sticker.full { opacity: 0.5; filter: grayscale(0.6); }
+  .sticker.full::after { content: "FULL"; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) rotate(-12deg); font-family: var(--display); font-size: 13px; color: #fff; background: #e0525b; border-radius: 6px; padding: 1px 6px; pointer-events: none; }
+  .sticker .tag.support { position: absolute; top: 2px; right: 2px; font-family: var(--display); font-size: 9px; line-height: 13px; color: #fff; background: #2f9e5a; border-radius: 5px; padding: 0 4px; letter-spacing: 0.4px; }
   .sticker .tag.water { position: absolute; top: 2px; right: 2px; font-family: var(--display); font-size: 9px; line-height: 13px; color: #fff; background: #2f8fd6; border-radius: 5px; padding: 0 4px; letter-spacing: 0.4px; }
   .sticker.poor .cost { background: #fde2e4; color: var(--danger); }
 
@@ -309,6 +312,9 @@
   .ability.ready { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,183,41,0.35); }
   .ability.ready .as { color: #2f8a4c; }
   .ability:disabled { opacity: 0.6; cursor: default; }
+  .ability.hop { grid-column: 1 / -1; min-height: 44px; }
+  .ability.hop .hopi { grid-row: span 2; width: 40px; text-align: center; font-size: 24px; color: #7b5cff; }
+  .ability.hop.on { border-color: #7b5cff; box-shadow: 0 0 0 3px rgba(123,92,255,0.35); }
   @media (prefers-reduced-motion: no-preference) { .ability.ready { animation: glowpulse 1.4s ease-in-out infinite; } }
   @keyframes glowpulse { 50% { box-shadow: 0 0 0 7px rgba(245,183,41,0.12); } }
   .heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
@@ -653,6 +659,7 @@
       <span class="chip lives">Lives <b id="lives">20</b></span>
       <span class="chip glitter">Glitter <b id="coins">120</b></span>
       <span class="chip">Wave <b id="wave">0/15</b></span>
+      <span class="chip space" title="Space on the page: every sticker takes 1 to 3">Space <b id="space">0/16</b></span>
       <button class="btn" id="speedBtn" type="button">Speed 1×</button>
       <button class="btn" id="menuBtn" type="button">Menu</button>
     </div>
@@ -700,7 +707,7 @@
         <button class="btn" id="autoBtn" type="button" aria-pressed="false">Auto-start: off</button>
         <button class="btn dice-btn" id="diceBtn" type="button" hidden>Lucky dice</button>
       </div>
-      <p class="keys"><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> pick sticker · <kbd>H</kbd> hero · <kbd>Q</kbd> <kbd>E</kbd> hero powers · <kbd>Space</kbd> next wave · <kbd>A</kbd> auto-start · <kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> upgrade paths · <kbd>Backspace</kbd> peel off · <kbd>M</kbd> menu · <kbd>Esc</kbd> cancel</p>
+      <p class="keys"><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> pick sticker · <kbd>H</kbd> hero · <kbd>Q</kbd> <kbd>E</kbd> hero powers · <kbd>J</kbd> Roo hop · <kbd>Space</kbd> next wave · <kbd>A</kbd> auto-start · <kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> upgrade paths · <kbd>Backspace</kbd> peel off · <kbd>M</kbd> menu · <kbd>Esc</kbd> cancel</p>
     </div>
   </div>
   </div>
@@ -1120,8 +1127,12 @@
                perks: ["Ink walls", "Calligraphy", "Blot magic"] },
     mirror:  { name: "Pocket Mirror", cost: 160, range: 110, rate: 0, dmg: 0, legend: true, desc: "Legendary. Doesn't attack on its own. When a sticker in range shoots, it flashes back a copy of the shot at 50% damage. Snowflake pulses and Magnifier beams can't be copied.",
                perks: ["Echo shots", "Glare", "Kaleidoscope"] },
+    patch:   { name: "Patch", cost: 90, range: 95, rate: 4, dmg: 0, support: true, desc: "Support. Doesn't attack. Every few seconds it fixes a sticker nearby that got smudged, glued, soaked, wiped or snipped.",
+               perks: ["Fixes stickers", "Laminator", "First aid"] },
+    clover:  { name: "Lucky Clover", cost: 100, range: 100, rate: 0, dmg: 0, support: true, desc: "Support. Doesn't attack. Stickers nearby sometimes land a lucky hit for double damage. Only one per page.",
+               perks: ["Lucky hits", "Lucky pennies", "Loaded dice"] },
   };
-  const ORDER = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat", "hourglass", "magnet", "inkpen", "mirror"];
+  const ORDER = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat", "hourglass", "magnet", "inkpen", "mirror", "patch", "clover"];
   // Stickers you start with; the rest are unlocked in the lobby with stamps once their goal is reached.
   const START_ST = ["star", "rainbow", "snow", "rocket"];
   const bestWave = () => Math.max(0, ...Object.values(prog.best).map((v) => v || 0));
@@ -1142,6 +1153,8 @@
     hourglass: { cost: 300, goal: "Win any page on Hard", ok: () => hardWins() >= 1, at: () => `${Math.min(1, hardWins())} of 1` },
     magnet:    { cost: 350, goal: "Win the Blueprint page", ok: () => wonPage("blueprint"), at: () => "0 of 1" },
     inkpen:    { cost: 400, goal: "Reach wave 30 in endless mode", ok: () => endlBest() >= 30, at: () => `${Math.min(30, endlBest())} of 30` },
+    patch:     { cost: 200, goal: "Win the Rainy day page", ok: () => wonPage("rainy"), at: () => "0 of 1" },
+    clover:    { cost: 250, goal: "Roll a jackpot six on the lucky dice", ok: () => !!prog.badges.jackpot, at: () => "0 of 1" },
     mirror:    { cost: 500, goal: "Win all 9 pages", ok: () => pagesWon() >= Object.keys(MAPS).length, at: () => `${Math.min(Object.keys(MAPS).length, pagesWon())} of ${Object.keys(MAPS).length}` },
   };
   const hasSt = (t) => START_ST.includes(t) || !!prog.stk[t];
@@ -1475,6 +1488,46 @@
         ["Hall of Mirrors", "Stickers in range attack 15% faster", { kHaste: 1 / 1.15 }],
         ["Kaleidoscope", "Every wave, each sticker in range also rolls a random bonus: +25% damage, +20% range or 20% faster", { kaleido: true }] ] },
     ],
+    patch: [
+      { name: "Quick Fix", ups: [
+        ["Fast Hands", "Fixes every 3 seconds", { rate: 0.75 }],
+        ["Two at Once", "Fixes 2 stickers at a time", { fixN: 2 }],
+        ["Speedy Fix", "Fixes every 2 seconds", { rate: 0.67 }],
+        ["Paramedic", "Fixes 3 stickers at a time, every 1.5 seconds", { fixN: 3, rate: 0.75 }],
+        ["Emergency Room", "Stickers nearby are fixed right after they get hit", { instant: true }] ] },
+      { name: "Laminator", ups: [
+        ["Clear Film", "Stickers nearby get a film that blocks the next hit. It comes back after 12 seconds", { lam: 12 }],
+        ["Thick Film", "The film comes back after 9 seconds", { lam: 9 }],
+        ["Wide Roll", "+25 range", { range: 25 }],
+        ["Quick Seal", "The film comes back after 6 seconds", { lam: 6 }],
+        ["Hard Shell", "Stickers nearby can't be gobbled up by the Shredder", { shell: true }] ] },
+      { name: "First Aid", ups: [
+        ["Lollipop", "+3 glitter for every sticker it fixes", { fixG: 3 }],
+        ["First Aid Kit", "+20 range", { range: 20 }],
+        ["Get Well Soon", "Fixed stickers fire 50% faster for 4 seconds", { fixHaste: true }],
+        ["Plaster Pack", "+1 life after every wave where no doodle got through (only one counts)", { lifeClean: 1 }],
+        ["Field Hospital", "Once a game, when doodles get through, you get 5 lives back", { hospital: true }] ] },
+    ],
+    clover: [
+      { name: "Four Leaves", ups: [
+        ["Lucky Streak", "15% chance of a lucky hit", { critC: 0.15 }],
+        ["Clover Patch", "+25 range", { range: 25 }],
+        ["Four-Leaf", "20% chance of a lucky hit", { critC: 0.2 }],
+        ["Big Luck", "Lucky hits do triple damage", { critX: 3 }],
+        ["Jackpot Hit", "2% of hits are a jackpot for 10x damage", { jackpot: 0.02 }] ] },
+      { name: "Lucky Penny", ups: [
+        ["Lucky Penny", "Doodles popped nearby sometimes drop a lucky coin (+5 glitter)", { penny: 5 }],
+        ["Pocket Change", "Lucky coins drop more often", { pennyC: 0.45 }],
+        ["Silver Coin", "Lucky coins are worth 10 glitter", { penny: 10 }],
+        ["Wishing Well", "+20 glitter every wave", { waveGlitter: 20 }],
+        ["Golden Horseshoe", "Shiny doodles popped nearby pay triple", { horseshoe: true }] ] },
+      { name: "Loaded Dice", ups: [
+        ["Lucky Roll", "Once a game, a lucky dice roll of 1 or 2 is rolled again. Pages without dice: +3% wave bonus", { reroll: 1 }],
+        ["Weighted Dice", "Rolling a 3 gives the whole bet back. Pages without dice: +6% wave bonus", { three: true }],
+        ["Second Chance", "Rolls again twice a game. Pages without dice: +9% wave bonus", { reroll: 2 }],
+        ["Hot Streak", "Rolling a 5 pays triple. Pages without dice: +12% wave bonus", { five: true }],
+        ["House Edge", "Dare waves pay 50% more glitter. Pages without dice: +15% wave bonus", { house: true }] ] },
+    ],
   };
   const BASE_EXTRA = {
     star: { shots: 1, bounce: 0 }, rainbow: { blobs: 1 }, snow: { slow: 0.55, freezeEvery: 0, freezeDur: 0.9 },
@@ -1489,6 +1542,8 @@
     magnet: { pull: 14, metalX: 3, shots: 1, pickBonus: 0, interest: 0 },
     inkpen: { walls: 2, wallHp: 90, wallMul: 1, barb: 6, barbMul: 1, trap: 0 },
     mirror: { echo: 0.5, copies: 1, grate: 1.2, kRange: 1, kDmg: 1, kHaste: 1 },
+    patch: { fixN: 1, lam: 0, fixG: 0, lifeClean: 0 },
+    clover: { critC: 0.1, critX: 2, jackpot: 0, penny: 0, pennyC: 0.25, waveGlitter: 0, reroll: 0 },
   };
   // Late power: tier 4 and tier 5 upgrades add a little raw damage on top, more for stickers that fall behind late.
   const LATE_DMG = { star: [1.1, 1.15], snow: [1.1, 1.2], rocket: [1.05, 1.1], zap: [1.1, 1.15], sun: [1.1, 1.2], cactus: [1.05, 1.1],
@@ -1593,9 +1648,14 @@
                   { name: "Power Bank", lvl: 7, cd: 50, desc: "charges a nearby sticker so its special power is ready at once (or it fires much faster)" }],
       levels: { 2: "Longer range", 3: "Learned Overload", 4: "Charges faster, with lightning stripes", 5: "Fires faster", 6: "Sharper spikes",
                 7: "Learned Power Bank", 8: "Bigger battery and an antenna", 9: "Fires even faster", 10: "Golden Bolt: spikes zap a second doodle" } },
+    roo: { name: "Coach Roo", role: "Kangaroo coach who cheers on nearby stickers and can hop to a new spot", cost: 115,
+      abilities: [{ name: "Sub In", lvl: 3, cd: 40, desc: "pick up any sticker and put it down on a new spot, for free" },
+                  { name: "Pep Talk", lvl: 7, cd: 55, desc: "every sticker shakes off smudges, glue and knockouts, and lands lucky hits for 6 seconds" }],
+      levels: { 2: "Bigger cheering circle", 3: "Learned Sub In", 4: "Can hop twice a wave", 5: "Nearby stickers hit 10% harder", 6: "Throws faster and harder",
+                7: "Learned Pep Talk", 8: "Balls knock doodles dizzy", 9: "Even bigger cheering circle, more speed", 10: "Golden Whistle: double team spirit, Sub In recharges twice as fast" } },
   };
   // Late hero power: levels 8 to 10 each add a share of extra damage (full bonus at level 10).
-  const HERO_LATE = { sparkle: 0.1, rex: 0, hoot: 0.2, pip: 0.12, gizmo: 0.12, nori: 0.15, mossy: 0.2, bolt: 0.2 };
+  const HERO_LATE = { sparkle: 0.1, rex: 0, hoot: 0.2, pip: 0.12, gizmo: 0.12, nori: 0.15, mossy: 0.2, bolt: 0.2, roo: 0.15 };
   for (const id in HERO_LATE) if (HERO_LATE[id]) [8, 9, 10].forEach((L) => { HEROES[id].levels[L] += `. +${Math.round(HERO_LATE[id] * 100 * (L - 7) / 3)}% damage`; });
   function heroStats(id, L) {
     const h = heroStats0(id, L), b = HERO_LATE[id] || 0;
@@ -1617,6 +1677,9 @@
       range: 130 + (L >= 2 ? 15 : 0), hold: L >= 4 ? 0.6 : 0.4, seeds: L >= 8 ? 2 : 1, bossHold: L >= 10 };
     if (id === "bolt") return { dmg: (5 + 2 * L + (L >= 6 ? 5 : 0)) * (L >= 10 ? 1.2 : 1), rate: L >= 9 ? 0.72 : L >= 5 ? 0.85 : 1.0,
       range: 125 + (L >= 2 ? 15 : 0), chg: L >= 4 ? 2.2 : 1.7, maxC: L >= 8 ? 9 : 6, zap: L >= 10 };
+    if (id === "roo") return { dmg: (6 + 1.6 * L + (L >= 6 ? 4 : 0)) * (L >= 10 ? 1.2 : 1), rate: L >= 9 ? 0.6 : L >= 6 ? 0.72 : 0.9,
+      range: 120 + (L >= 2 ? 10 : 0), aura: L >= 9 ? 150 : L >= 2 ? 130 : 115, shots: 1, stun: L >= 8 ? 0.35 : 0, hops: L >= 4 ? 2 : 1,
+      haste: 1 / (1 + (L >= 10 ? 0.4 : L >= 9 ? 0.2 : L >= 5 ? 0.15 : L >= 3 ? 0.12 : 0.08)), dmgBuff: L >= 10 ? 1.2 : L >= 5 ? 1.1 : 1 };
     return { dmg: 9 + 2 * L + (L >= 8 ? 8 : 0), rate: L >= 10 ? 0.5 : 0.7, range: 125, shots: L >= 6 ? 2 : 1, aura: 115,
       rangeBuff: L >= 9 ? 1.2 : L >= 2 ? 1.1 : 1, dmgBuff: L >= 5 ? 1.1 : 1, waveGlitter: L >= 4 ? 5 * L * (L >= 10 ? 2 : 1) : 0 };
   }
@@ -1907,6 +1970,7 @@
     { id: "bpwin",  name: "Master builder", desc: "Win on the blueprint",                  art: "rocket",  lvl: 3 },
     { id: "jackpot", name: "Jackpot!",      desc: "Roll a six on the lucky dice",          art: "star",    lvl: 2 },
     { id: "allin",  name: "High roller",    desc: "Win an all-in roll on the lucky dice",  art: "sun",     lvl: 3 },
+    { id: "minimal", name: "Minimalist",    desc: "Win a page with at most 3 units on it (hero included)", art: "star", lvl: 3 },
     { id: "dare",   name: "Daredevil",      desc: "Clear a dare wave without losing a life", art: "heart", lvl: 2 },
     { id: "lesson", name: "Top of the class", desc: "Finish the first lesson",             art: "star",    lvl: 1 },
     { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
@@ -2002,6 +2066,8 @@
     { id: "bo_dj",     hero: "bolt", name: "DJ Bolt", hat: "phones", bg: "#fff2c4", price: 6 },
     { id: "bo_snow",   hero: "bolt", name: "Cozy winter", hat: "beanie", bg: "#e8f0ff", ring: ["#3d4560", "#ffd23f", "#3d4560", "#ffd23f", "#3d4560", "#ffd23f"], price: 9 },
     { id: "bo_champ",  hero: "bolt", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
+    { id: "ro_cap",    hero: "roo", name: "Team beanie", hat: "beanie", bg: "#f1e8ff", price: 6 },
+    { id: "ro_champ",  hero: "roo", name: "Champion", hat: "crown", ring: GOLD_RING, lvl10: true },
   ];
   const costumeOwned = (o) => o.lvl10 ? (prog.hmax[o.hero] || 0) >= 10 : !!prog.owned[o.id];
   const heroCostume = (id) => { const o = COSTUMES.find((q) => q.id === prog.look.hero[id]); return o && costumeOwned(o) ? o : null; };
@@ -2056,6 +2122,7 @@
     { id: "hands",  cat: 1, art: "zap",     max: 4, name: "Quick hands",     per: "Stickers attack 3% faster per level", eff: (l) => `Stickers attack ${3 * l}% faster` },
     { id: "study",  cat: 2, art: "rainbow", max: 4, name: "Study group",     per: "Sticker XP +15% per level", eff: (l) => `+${15 * l}% sticker XP` },
     { id: "coach",  cat: 2, art: "hero",    max: 4, name: "Hero coaching",   per: "Hero XP +20% per level", eff: (l) => `+${20 * l}% hero XP` },
+    { id: "page",   cat: 2, art: "star",    max: 3, name: "Bigger page",     per: "+1 space on every page per level", eff: (l) => `+${l} space on every page` },
     { id: "water",  cat: 2, art: "duck",    max: 3, name: "Waterproof ink",  per: "Water stickers 5% cheaper per level", eff: (l) => `Water stickers ${5 * l}% cheaper` },
     { id: "mega_hourglass", cat: 3, art: "hourglass", max: 1, cost: [600], need: "hourglass", name: "Mega Hourglass", per: "MEGA Time Out: a sixth level above tier 5", eff: () => "MEGA Time Out unlocked" },
     { id: "mega_magnet",    cat: 3, art: "magnet",    max: 1, cost: [600], need: "magnet",    name: "Mega Magnet",    per: "MEGA Supermagnet: a sixth level above tier 5", eff: () => "MEGA Supermagnet unlocked" },
@@ -2126,7 +2193,7 @@
     coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
     spawnN = 0; autoT = 0; lostThisWave = false;
     towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; tapes = []; growth = []; seen = {}; drops = []; jarTotal = 0;
-    spikes = []; walls = []; lootT = 0; pokes = 0; timeOutT = 0; dareW = 0; diceW = -1; rollId++; diceRolling = false; closeDice(true);
+    spikes = []; walls = []; lootT = 0; pokes = 0; timeOutT = 0; pepT = 0; hospitalUsed = false; rerollsUsed = 0; runUnits = 0; moveMode = null; dareW = 0; diceW = -1; rollId++; diceRolling = false; closeDice(true);
     rewardedWave = 0; timers = []; clock = 0; skyT = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
     shake = 0; vignette = 0; hitstop = 0;
     over = false; won = false; placing = null; selected = null;
@@ -2928,6 +2995,14 @@
         c.save(); c.rotate(0.62); c.beginPath(); rrp(c, -7, -27, 14, 32, 6); c.moveTo(-7, 3); c.lineTo(7, 3); c.lineTo(0, 25); c.closePath(); c.restore();
         c.moveTo(-6, 22); c.arc(-11, 22, 5, 0, Math.PI * 2);
         break;
+      case "patch":
+        c.beginPath(); c.save(); c.rotate(-0.55); rrp(c, -27, -12, 54, 24, 12); c.restore();
+        break;
+      case "clover":
+        c.beginPath();
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 - Math.PI / 4, x = Math.cos(a) * 11, y = Math.sin(a) * 11 - 4; c.moveTo(x + 12, y); c.arc(x, y, 12, 0, Math.PI * 2); }
+        c.moveTo(-3, 8); c.lineTo(3, 8); c.lineTo(8, 27); c.lineTo(2, 27); c.closePath();
+        break;
       case "mirror":
         c.beginPath(); c.arc(0, -3, 21, 0, Math.PI * 2); c.moveTo(4, 17); c.lineTo(4, 27); c.lineTo(-4, 27); c.lineTo(-4, 17); c.closePath();
         break;
@@ -3064,6 +3139,10 @@
       legendArt.inkpen(c, level);
     } else if (type === "mirror") {
       legendArt.mirror(c, level);
+    } else if (type === "patch") {
+      supportArt.patch(c, level);
+    } else if (type === "clover") {
+      supportArt.clover(c, level);
     } else if (type === "heart") {
       if (level === 3) {
         for (const sx of [-1, 1]) {
@@ -3147,6 +3226,35 @@
       cface(c, 0, 1, 0.7, "#2b3d63");
       if (level >= 2) { c.fillStyle = gold ? "#fff3b0" : "#ffffff"; for (const [x, y] of [[-13, -19], [16, -16], [14, 12]]) { c.save(); c.translate(x, y); starPath(c, 3.4, 0.4); c.fill(); c.restore(); } }
       if (gold) { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.fillStyle = RAINBOW[i]; c.beginPath(); c.arc(Math.cos(a) * 18.5, -3 + Math.sin(a) * 18.5, 1.8, 0, 7); c.fill(); } }
+    },
+  };
+  const supportArt = {
+    patch(c, level) {
+      c.save(); c.rotate(-0.55);
+      const g = c.createLinearGradient(0, -12, 0, 12); g.addColorStop(0, "#ffd9b8"); g.addColorStop(1, "#f0b386");
+      c.beginPath(); rrp(c, -26, -11, 52, 22, 11); c.fillStyle = g; c.fill(); c.strokeStyle = "#c98a5e"; c.lineWidth = 1.2; c.stroke();
+      c.fillStyle = "rgba(160,100,60,0.35)";
+      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { c.beginPath(); c.arc(sx * (16 + i * 3.4), -4 + j * 8, 0.9, 0, 7); c.fill(); }
+      c.beginPath(); rrp(c, -11, -9, 22, 18, 4); c.fillStyle = level === 3 ? "#fff6f0" : "#fff1e4"; c.fill(); c.strokeStyle = "rgba(201,138,94,0.6)"; c.stroke();
+      c.restore();
+      if (level >= 2) { c.fillStyle = "#e0525b"; c.fillRect(13, -22, 4, 11); c.fillRect(9.5, -18.5, 11, 4); }
+      if (level === 3) { c.save(); c.translate(-17, 15); c.fillStyle = "#e0525b"; heartPath(c, 5); c.fill(); c.restore(); }
+      cface(c, 0, 1, 0.62, "#5a3424");
+    },
+    clover(c, level) {
+      const gold = level === 3, col = gold ? "#e8b400" : "#3cbf7a", dk = gold ? "#a87400" : "#23864f";
+      c.strokeStyle = dk; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(2, 18, 6, 25); c.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 - Math.PI / 4;
+        c.save(); c.translate(Math.cos(a) * 10, Math.sin(a) * 10 - 4); c.rotate(a + Math.PI / 2);
+        const g = c.createRadialGradient(0, -3, 2, 0, 0, 12); g.addColorStop(0, gold ? "#ffe680" : "#7fe0a0"); g.addColorStop(1, col);
+        heartPath(c, 9.5); c.fillStyle = g; c.fill(); c.strokeStyle = dk; c.lineWidth = 1; c.stroke();
+        c.strokeStyle = "rgba(255,255,255,0.45)"; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, -4); c.stroke();
+        c.restore();
+      }
+      c.fillStyle = gold ? "#fff3b0" : "#c8f5d6"; c.beginPath(); c.arc(0, -4, 9.5, 0, 7); c.fill();
+      cface(c, 0, -3, 0.55, "#1d4a30");
+      if (level >= 2) { c.fillStyle = "#ffd23f"; c.save(); c.translate(15, 14); c.beginPath(); c.arc(0, 0, 5, 0, 7); c.fill(); c.strokeStyle = "#a87400"; c.lineWidth = 1; c.stroke(); c.restore(); }
     },
   };
   function rrp(c, x, y, w, h, r) {
@@ -3357,6 +3465,8 @@
     magnet:  [["#e0525b", "sparks", "crown"], ["#7d8597", "goggles", "orbit"], ["#e8b400", "coins", "wings"]],
     inkpen:  [["#24357f", "band", "crown"], ["#2f8fd6", "monocle", "wings"], ["#9b6bff", "drops", "halo"]],
     mirror:  [["#5ec8f2", "shades", "halo"], ["#e8b400", "sunrays", "crown"], ["#ff6fa0", "bow", "orbit"]],
+    patch:   [["#e0525b", "band", "crown"], ["#5ec8f2", "shades", "orbit"], ["#3cbf7a", "bow", "halo"]],
+    clover:  [["#2f9e5a", "sparks", "crown"], ["#e8b400", "coins", "halo"], ["#9b6bff", "monocle", "orbit"]],
   };
   const ACC_SLOT = { spikes: "rim", flames: "top", band: "top", jet: "low", monocle: "eye", antenna: "top", drops: "low", crown: "top", wings: "side",
     shades: "eye", halo: "top", icicles: "low", orbit: "orbit", scarf: "low", sparks: "orbit", goggles: "eye", sunrays: "rim", bow: "top", coins: "low",
@@ -3368,7 +3478,7 @@
   // where things sit on each sticker: top of the head, eye line, bottom edge
   const DECO_POS = { star: [-25, 2, 20], rainbow: [-16, 2, 15], snow: [-23, 0, 22], rocket: [-25, -4, 22], zap: [-24, 0, 22], sun: [-23, -3, 22],
     heart: [-18, 0, 20], jar: [-24, 4, 23], cactus: [-25, 0, 23], bubble: [-24, -4, 22], duck: [-20, -4, 20], boat: [-18, 2, 18],
-    hourglass: [-27, -9, 25], magnet: [-24, -15, 22], inkpen: [-24, -8, 24], mirror: [-24, 1, 26] };
+    hourglass: [-27, -9, 25], magnet: [-24, -15, 22], inkpen: [-24, -8, 24], mirror: [-24, 1, 26], patch: [-20, 1, 18], clover: [-26, -3, 24] };
   const hexA = (hex) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},`; };
   function upgLook(t) {
     const kit = UPG_LOOK[t.type], p = t.paths;
@@ -3668,8 +3778,8 @@
   }
 
   // ---------- Hero art ----------
-  const HERO_BG = { sparkle: "#f4e8ff", rex: "#e3f7e1", hoot: "#fff1dc", pip: "#e2f1ff", gizmo: "#e6edf5", nori: "#fdeef3", mossy: "#e9f6e2", bolt: "#fff6d6" };
-  const HERO_GLOW = { sparkle: "255,158,196", rex: "120,200,90", hoot: "255,190,90", pip: "120,170,255", gizmo: "90,220,230", nori: "255,130,170", mossy: "96,196,110", bolt: "255,200,60" };
+  const HERO_BG = { sparkle: "#f4e8ff", rex: "#e3f7e1", hoot: "#fff1dc", pip: "#e2f1ff", gizmo: "#e6edf5", nori: "#fdeef3", mossy: "#e9f6e2", bolt: "#fff6d6", roo: "#efe6ff" };
+  const HERO_GLOW = { sparkle: "255,158,196", rex: "120,200,90", hoot: "255,190,90", pip: "120,170,255", gizmo: "90,220,230", nori: "255,130,170", mossy: "96,196,110", bolt: "255,200,60", roo: "170,120,255" };
   function drawHat(c, hat, RR) {
     c.save(); c.lineJoin = "round"; c.lineCap = "round";
     if (hat === "phones") {
@@ -3906,6 +4016,25 @@
         c.fillStyle = `rgba(255,230,90,${(0.35 + 0.25 * Math.sin(now * 9)).toFixed(3)})`; c.beginPath(); c.arc(4.5, -19, 5.5, 0, 7); c.fill();
         c.fillStyle = spk; c.beginPath(); c.arc(4.5, -19, 2.6, 0, 7); c.fill();
       }
+    } else if (id === "roo") {
+      const gold = L >= 10, fur = gold ? "#e8c34a" : "#c98a55", furD = gold ? "#b8902a" : "#8f5a32", bel = gold ? "#fff3b0" : "#f3d8b4", jer = "#7b5cff";
+      c.fillStyle = fur; c.strokeStyle = furD; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-8, 14); c.quadraticCurveTo(-24, 18, -22, 4); c.quadraticCurveTo(-18, 12, -8, 9); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(-2, 18, 10, 4.5, 0, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.ellipse(0, 6, 11, 13, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = jer; c.beginPath(); c.moveTo(-10, 1); c.quadraticCurveTo(0, -4, 10, 1); c.lineTo(10, 10); c.quadraticCurveTo(0, 14, -10, 10); c.closePath(); c.fill();
+      c.fillStyle = "#fff"; c.font = 'bold 8px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(gold ? "1" : "10", 0, 6);
+      c.fillStyle = bel; c.beginPath(); c.ellipse(0, 13, 6, 3, 0, 0, 7); c.fill();
+      c.fillStyle = fur; c.strokeStyle = furD;
+      for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 5.5, -24, 3.2, 8, s * 0.25, 0, 7); c.fill(); c.stroke(); c.fillStyle = "#f7b6c2"; c.beginPath(); c.ellipse(s * 5.5, -23, 1.6, 5, s * 0.25, 0, 7); c.fill(); c.fillStyle = fur; }
+      c.beginPath(); c.ellipse(1, -11, 9.5, 8.5, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = bel; c.beginPath(); c.ellipse(4, -8, 5.5, 4, 0, 0, 7); c.fill();
+      c.fillStyle = "#3a2a2a"; c.beginPath(); c.arc(-2, -13, 1.6, 0, 7); c.arc(5, -13, 1.6, 0, 7); c.fill(); c.beginPath(); c.ellipse(5, -9.5, 1.8, 1.2, 0, 0, 7); c.fill();
+      c.strokeStyle = "#3a2a2a"; c.lineWidth = 1.2; c.beginPath(); c.arc(3.5, -7.5, 2.4, 0.3, Math.PI - 0.3); c.stroke();
+      c.strokeStyle = gold ? "#c98a00" : "#e0525b"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-5, -4); c.quadraticCurveTo(0, 3, 6, 0); c.stroke();
+      c.fillStyle = gold ? "#ffd23f" : "#cfd5e2"; c.beginPath(); rrect(c, 5, -1.5, 6, 3.5, 1.5); c.fill();
+      if (L >= 6) { c.fillStyle = "#ff9a2e"; c.beginPath(); c.arc(-13, 0, 4, 0, 7); c.fill(); c.strokeStyle = "#a8550f"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-17, 0); c.lineTo(-9, 0); c.moveTo(-13, -4); c.quadraticCurveTo(-11, 0, -13, 4); c.stroke(); }
+      if (L >= 3) { c.fillStyle = "#fff"; c.strokeStyle = "#7b5cff"; c.lineWidth = 1; c.beginPath(); rrect(c, 9, 8, 9, 11, 1.5); c.fill(); c.stroke(); c.beginPath(); c.moveTo(11, 11); c.lineTo(16, 11); c.moveTo(11, 14); c.lineTo(16, 14); c.stroke(); }
     } else if (id === "gizmo") {
       const gold = L >= 10, metal = gold ? "#e8c34a" : "#aab4c4", dark = gold ? "#b8902a" : "#6b7587";
       c.strokeStyle = dark; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -14); c.lineTo(0, -21); c.stroke();
@@ -5417,11 +5546,97 @@
     const p = posAt(d0, pi);
     if (def.boss && !opts.hp && started) bossArrive(kind, p, seed, pts);
     newborn.push({ kind, pi, d: d0, x: p.x, y: p.y, a: p.a, hp: mhp, maxHp: mhp, shiny, shield: 0, stunRes: 0, lastHit: 9, boost: 1, roll: 0, slowT: 0, slowM: 1, flash: 0, seed, pts, abil: 2, stunT: 0, born: opts.born || 0, dashT: 0, dashCd: 3,
-      reward: Math.round(def.reward * (1 + 0.05 * (wave - 1)) * (shiny ? 3 : 1) * (opts.hpK ? Math.max(0.5, opts.hpK) : 1) * (dareOn() ? 2 : 1)),
+      reward: Math.round(def.reward * (1 + 0.05 * (wave - 1)) * (shiny ? 3 : 1) * (opts.hpK ? Math.max(0.5, opts.hpK) : 1) * (dareOn() ? dareMul() : 1)),
       col: opts.col || (kind === "crayon" || kind === "splodge" || kind === "dot" ? PAINTS[Math.floor(Math.random() * PAINTS.length)] : null) });
   }
 
+
+  // ---------- Space on the page: every sticker takes room, so the page can't be spammed full ----------
+  const SPACE_SMALL = new Set(["star", "snow", "duck", "cactus"]);
+  const spaceOf = (type) => type === "hero" || !TYPES[type] ? 0 : SPACE_SMALL.has(type) ? 1 : TYPES[type].legend ? 3 : 2;
+  const TYPE_CAP = { clover: 1, patch: 3, heart: 3, jar: 3, hourglass: 2, magnet: 2, inkpen: 2, mirror: 2 };
+  const DIFF_SPACE = { easy: 4, normal: 0, hard: -2, master: -4 };
+  const spaceUsed = () => { let n = 0; for (const t of towers) if (!t.ghost) n += spaceOf(t.type); return n; };
+  const spaceMax = () => Math.min(30, 16 + Math.floor(Math.min(wave, MAX_WAVE) / 3) + (wave > MAX_WAVE ? Math.floor((wave - MAX_WAVE) / 5) : 0)) + (DIFF_SPACE[diff] || 0) + resLv("page");
+  const countType = (type) => { let n = 0; for (const t of towers) if (t.type === type && !t.ghost) n++; return n; };
+  // every extra copy of the same sticker costs 10% more (upgrades don't)
+  const placeCost = (type) => !type ? 0 : type === "hero" ? TYPES.hero.cost : round5(TYPES[type].cost * (1 + 0.1 * countType(type)));
+  let placeMove = false; // true while checking a move (Hop, Substitution): moving never needs more space
+  function spaceWhy(type) {
+    if (!type || type === "hero" || placeMove) return null;
+    const cap = TYPE_CAP[type];
+    if (cap && countType(type) >= cap) return `Only ${cap} ${TYPES[type].name}${cap === 1 ? "" : " stickers"} per page`;
+    const used = spaceUsed(), max = spaceMax();
+    if (used + spaceOf(type) > max) return `The page is full (${used}/${max} space). Upgrade a sticker or peel one off`;
+    return null;
+  }
+  let runUnits = 0;
+
+  // ---------- Support stickers: Patch fixes and laminates, Lucky Clover brings lucky hits ----------
+  let pepT = 0, hospitalUsed = false, rerollsUsed = 0;
+  const disrupted = (t) => (t.stun > 0 && !(t.shredT > 0)) || t.glue > 0;
+  function fixSticker(p, t) {
+    t.stun = 0; t.glue = 0; t._ps = 0; t._pg = 0; t.hurtAge = 0; t.pop = 0.6;
+    if (p && p.st && p.st.fixHaste) t.fixHasteT = 4;
+    burst(t.x, t.y, 8, ["#ffffff", "#ff8fab", "#7fe0b0"], 120, "spark");
+    burst(t.x, t.y - 20, 3, ["#e0525b", "#ff8fab"], 50, "heart");
+    if (p) {
+      ring(t.x, t.y, 4, R * 1.4, "rgba(255,143,171,", 0.35, 3);
+      if (p.st.fixG) { coins += p.st.fixG; say(t.x + 14, t.y - 44, `+${p.st.fixG}`, "#8a5d00", 0.9, 15); }
+      p.kick = 1;
+    }
+    say(t.x, t.y - 30, "Fixed!", "#2f8a4c", 0.9, 16);
+    sfx("heal", t.x);
+  }
+  function patchTick(t, s, dt) {
+    const inR = towers.filter((o) => o !== t && !o.ghost && Math.hypot(o.x - t.x, o.y - t.y) <= s.range);
+    if (s.instant) for (const o of inR) if (disrupted(o) && (o.hurtAge || 0) > 0.3) fixSticker(t, o);
+    t.cd -= dt * (frenzyT > 0 ? 2 : 1) / (t.haste || 1);
+    if (t.cd > 0) return;
+    const need = inR.filter(disrupted).sort((a, b) => (b.stun || 0) + (b.glue || 0) - (a.stun || 0) - (a.glue || 0)).slice(0, s.fixN);
+    if (!need.length) { t.cd = 0.2; return; }
+    for (const o of need) fixSticker(t, o);
+    t.cd = s.rate;
+  }
+  // laminate film and Hard Shell: a new hit that just landed this frame is undone
+  function supportGuard(t, dt) {
+    if (t.lamCd > 0) t.lamCd -= dt;
+    if (t.fixHasteT > 0) t.fixHasteT -= dt;
+    const st = t.stun || 0, gl = t.glue || 0, sh = t.shredT || 0, newShred = sh > 0 && !(t._psh > 0);
+    if (t.shellOn && newShred) {
+      t.shredT = 0; t.stun = t._ps || 0;
+      say(t.x, t.y - 34, "Too tough to chew!", "#2f8fd6", 1.1, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 150, "shard"); sfx("tink", t.x);
+    } else if (t.lamOn && !(t.lamCd > 0) && (st > (t._ps || 0) + 0.3 || gl > (t._pg || 0) + 0.3 || newShred)) {
+      t.stun = t._ps || 0; t.glue = t._pg || 0; if (newShred) t.shredT = 0;
+      t.lamCd = t.lamRe < 99 ? t.lamRe : 12;
+      say(t.x, t.y - 34, "Blocked!", "#2f8fd6", 0.9, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 140, "shard"); sfx("tink", t.x);
+    }
+    t._ps = t.stun || 0; t._pg = t.glue || 0; t._psh = t.shredT || 0;
+    t.hurtAge = disrupted(t) ? (t.hurtAge || 0) + dt : 0;
+  }
+  // Lucky Clover: roll for a lucky hit right before a sticker acts this frame
+  function luckRoll(t) {
+    t.critNow = 0;
+    if (t.ghost || !(t.critC > 0 || pepT > 0)) return;
+    const r = Math.random();
+    if (t.jackC > 0 && r < t.jackC) t.critNow = 10;
+    else if (pepT > 0 || r < t.critC) t.critNow = Math.max(2, t.critX || 2);
+    if (t.critNow) t.dmgMul *= t.critNow;
+  }
+  function luckyFx(t) {
+    if ((t.luckMsg = (t.luckMsg || 0) - 1) > 0 && t.critNow < 10) return;
+    t.luckMsg = 3;
+    if (t.critNow >= 10) { word(t.x, t.y - 46, "JACKPOT HIT!", "#e0a800", true); burst(t.x, t.y, 22, ["#ffd23f", "#fff3b0", "#3cbf7a"], 220, "spark"); sfx("gold", t.x); }
+    else { say(t.x, t.y - 36, "LUCKY!", "#2f9e5a", 0.7, 16); burst(t.x, t.y - 8, 4, ["#3cbf7a", "#a8e09a", "#ffd23f"], 100, "spark"); }
+  }
+  const cloverOf = () => towers.find((t) => t.type === "clover" && t.st && !t.ghost) || null;
+  const dareMul = () => { const c = cloverOf(); return c && c.st.house ? 3 : 2; };
+  // pages without dice: the Loaded Dice path adds to the wave-clear bonus instead
+  const loadedBonus = () => { const c = cloverOf(); return c && !diceMap() ? 0.03 * c.paths[2] : 0; };
+
   function canPlace(x, y, type = placing) {
+    const sw = spaceWhy(type);
+    if (sw) return sw;
     if (x < R + 4 || x > W - R - 4 || y < R + 4 || y > H - R - 4) return "Too close to the edge of the page";
     if (distToPath(x, y) < ROAD / 2 + R - 2) return "Keep stickers off the pencil road";
     const aqua = !!(TYPES[type] && TYPES[type].water);
@@ -5441,15 +5656,17 @@
   function tryPlace(type, x, y) {
     ({ x, y } = snapPad(type, { x, y }));
     if (type === "hero" && heroTower()) { say(x, y, "Only one hero per game", "#e0525b"); sfx("nope"); return false; }
-    const cost = TYPES[type].cost;
+    const cost = placeCost(type);
     if (coins < cost) { say(x, y, `Need ${cost - coins} more glitter`, "#e0525b"); sfx("nope"); return false; }
-    const why = canPlace(x, y);
+    const why = canPlace(x, y, type);
     if (why) { say(x, y, why, "#e0525b"); sfx("nope"); return false; }
     coins -= cost;
     const nt = { type, x, y, level: 1, paths: [0, 0, 0], cd: 0.2, rot: (Math.random() - 0.5) * 0.5, spent: cost, pop: 1, kick: 0, sheen: 0, stun: 0 };
     if (type === "hero") Object.assign(nt, { hero: heroId, hlvl: 1, xp: 0, abCd: [0, 0], rot: 0 });
     if (type === "jar") { nt.bank = 0; nt.made = waveActive ? Math.floor(Math.min(1, waveTime / waveSpan) * getStats(nt).piles) : 0; }
+    if (type === "hero" && nt.hero === "roo") nt.hopsLeft = heroStats("roo", nt.hlvl || 1).hops;
     towers.push(nt);
+    runUnits = Math.max(runUnits, towers.filter((o) => !o.ghost).length);
     slap(x, y);
     if (type === "hero") heroArrive(nt);
     sfx("place");
@@ -5583,14 +5800,14 @@
     db.setAttribute("aria-pressed", String(on));
     db.textContent = on ? `Dare is ON for wave ${wave + 1}` : "Dare the next wave";
     db.disabled = diceRolling;
-    $("dareTxt").textContent = `Wave ${wave + 1}: doodles get +${Math.round((DARE_HP - 1) * 100)}% health, but every bit of glitter they drop is doubled, and so is the wave bonus.`;
+    $("dareTxt").textContent = `Wave ${wave + 1}: doodles get +${Math.round((DARE_HP - 1) * 100)}% health, but every bit of glitter they drop is ${dareMul() === 3 ? "tripled (House Edge)" : "doubled"}, and so is the wave bonus.`;
   }
   function rollDice(bet, allIn) {
     if (!diceBreak() || diceW === wave || diceRolling || bet < 10 || bet > coins) return;
     diceW = wave; diceRolling = true;
     const myRoll = ++rollId;
     coins -= bet;
-    const n = 1 + Math.floor(Math.random() * 6);
+    let n = 1 + Math.floor(Math.random() * 6);
     const die = $("die"), msg = $("diceMsg");
     msg.textContent = `Rolling for ${bet} glitter…`; msg.className = "";
     die.classList.add("rolling");
@@ -5601,13 +5818,20 @@
       if (myRoll !== rollId) return;
       k++;
       if (k < steps) { dieFace(1 + Math.floor(Math.random() * 6)); sfx("tink"); setTimeout(tick, 55 + k * 9); return; }
+      const cl = cloverOf();
+      if (n <= 2 && cl && rerollsUsed < (cl.st.reroll || 0)) {
+        rerollsUsed++; dieFace(n);
+        msg.textContent = `Rolled a ${n}… the Lucky Clover rolls again!`; msg.className = "win";
+        n = 1 + Math.floor(Math.random() * 6); k = Math.max(0, steps - 5); sfx("star");
+        setTimeout(tick, 420); return;
+      }
       die.classList.remove("rolling"); dieFace(n); openDice.last = n;
-      const mul = [0, 0, 0, 0.5, 1, 2, 3][n];
+      const mul = n === 3 && cl && cl.st.three ? 1 : n === 5 && cl && cl.st.five ? 3 : [0, 0, 0, 0.5, 1, 2, 3][n];
       const back = Math.floor(bet * mul);
       coins += back;
       const net = back - bet;
-      msg.textContent = n === 6 ? `JACKPOT! Rolled a 6: +${net} glitter` : n === 5 ? `Rolled a 5: double! +${net} glitter`
-        : n === 4 ? "Rolled a 4: your glitter back" : n === 3 ? `Rolled a 3: half back (${net} glitter)` : `Rolled a ${n}: the bet is lost (${net} glitter)`;
+      msg.textContent = n === 6 ? `JACKPOT! Rolled a 6: +${net} glitter` : n === 5 ? `Rolled a 5: ${mul === 3 ? "triple" : "double"}! +${net} glitter`
+        : n === 4 ? "Rolled a 4: your glitter back" : n === 3 ? (mul === 1 ? "Rolled a 3: weighted dice, your glitter back" : `Rolled a 3: half back (${net} glitter)`) : `Rolled a ${n}: the bet is lost (${net} glitter)`;
       msg.className = net > 0 ? "win" : net < 0 ? "lose" : "";
       const bx = W / 2, by = H / 2;
       if (net > 0) {
@@ -5634,6 +5858,7 @@
 
   function startWave() {
     if (over || !started || wave >= lastWave()) return;
+    { const rh = heroTower(); if (rh && rh.hero === "roo") rh.hopsLeft = heroStats("roo", rh.hlvl).hops; }
     if (tut.on && !TUT[tut.step].wave) { say(W / 2, 92, "Follow the lesson first, or tap Skip lesson", "#e0525b", 1.6, 20); sfx("nope"); return; }
     if (waveActive) {
       if (queue.length) return;
@@ -5762,6 +5987,11 @@
       if (e.kind === "eraser") earn("eraser");
       for (const j of towers) if (j.type === "jar" && j.st && j.st.popBank) j.bank = Math.min(j.st.cap, (j.bank || 0) + j.st.popBank);
       for (const h of towers) if (h.type === "heart" && h.st && h.st.goldHeart && Math.hypot(h.x - e.x, h.y - e.y) <= h.st.range) { coins += 2; break; }
+      for (const h of towers) if (h.type === "clover" && h.st && !h.ghost && (h.st.penny || h.st.horseshoe) && Math.hypot(h.x - e.x, h.y - e.y) <= h.st.range) {
+        if (h.st.penny && Math.random() < h.st.pennyC) { coins += h.st.penny; say(e.x + 14, e.y - 42, `lucky +${h.st.penny}`, "#2f9e5a", 0.9, 15); burst(e.x, e.y, 5, ["#f3cf55", "#7fe0b0"], 120, "spark"); sfx("coin", e.x); }
+        if (h.st.horseshoe && e.shiny) { coins += rw * 2; say(e.x, e.y - 56, `Horseshoe! +${rw * 2}`, "#b07a00", 1.2, 17); }
+        break;
+      }
       if (e.burnT > 0 && e.wild) for (const o of enemies) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 55) { o.burnT = 2.5; o.burnDps = e.burnDps; o.wild = true; burst(o.x, o.y, 4, ["#ff8a3d", "#ffd23f"], 90, "spark"); }
       if (opts.hero) gainXP(6);
       if (lvl === 3) goldFinish(e.x, e.y);
@@ -5948,10 +6178,10 @@
     tgs.forEach((tg, i) => {
       const a = Math.atan2(tg.y - t.y, tg.x - t.x) + (i ? (i === 1 ? 0.35 : -0.35) : 0);
       const mx = t.x + Math.cos(a) * 18, my = t.y + Math.sin(a) * 18 - (sp ? 10 : 0);
-      shots.push({ kind: sp ? "hbolt" : "pencil", x: mx, y: my, target: tg, tx: tg.x, ty: tg.y, spd: sp ? 520 : 600, dmg, splash: H.splash || 0, rot: 0, a });
+      shots.push({ kind: sp ? "hbolt" : t.hero === "roo" ? "ball" : "pencil", x: mx, y: my, target: tg, tx: tg.x, ty: tg.y, spd: sp ? 520 : 600, dmg, splash: H.splash || 0, stun: H.stun || 0, rot: 0, a });
       if (sp) { flash(mx, my, 14, "rgba(255,170,230,", 0.1); sparksToward(mx, my, a, 3, ["#ff9ec4", "#c89bff", "#ffd23f"], 160); }
     });
-    sfx(sp ? "hbolt" : "pencil");
+    sfx(sp ? "hbolt" : t.hero === "roo" ? "poke" : "pencil");
     t.cd = H.rate; t.kick = 1;
   }
   function stomp(t, H, dmg) {
@@ -6076,6 +6306,19 @@
         } });
         skyT = 2.6;
         if (juicy()) for (let i = 0; i < 3; i++) fx({ k: "wave", x: h.x, y: h.y + R * 0.6, r0: R, r1: 150 + i * 40, color: "rgba(255,110,60,", wd: 8 - i * 2, life: 0.5 + i * 0.12, max: 0.5 + i * 0.12, ess: true });
+      },
+    ],
+    roo: [
+      (h, L) => {
+        if (!towers.some((t) => t.type !== "hero" && !t.ghost)) return "No stickers to swap yet";
+        moveMode = { kind: "sub", t: null, h };
+        selected = null; placing = null; updateInfo(true);
+        say(h.x, h.y - 44, "Tap a sticker to pick it up", "#7b5cff", 2, 18);
+      },
+      (h, L) => {
+        pepT = 6; sfx("wish");
+        for (const t of towers) { if (disrupted(t)) fixSticker(null, t); burst(t.x, t.y, 6, ["#7b5cff", "#ffd23f", "#3cbf7a"], 120, "spark"); }
+        word(h.x, h.y - 70, "YOU GOT THIS!", "#7b5cff", true);
       },
     ],
     hoot: [
@@ -6226,7 +6469,7 @@
     if (!ab || h.hlvl < ab.lvl || h.abCd[i] > 0) { sfx("nope"); return; }
     const res = ABILITY[h.hero][i](h, h.hlvl);
     if (res === false || typeof res === "string") { say(h.x, h.y - 40, typeof res === "string" ? res : "No doodles to aim at yet", "#7d8597", 1.2); sfx("nope"); return; }
-    h.abCd[i] = ab.cd; h.kick = 1; h.pop = 0.6;
+    h.abCd[i] = ab.cd * (h.hero === "roo" && i === 0 && h.hlvl >= 10 ? 0.5 : 1); h.kick = 1; h.pop = 0.6;
     const glow = HERO_GLOW[h.hero] || "255,210,60";
     cinematic({ kind: "power", title: ab.name.toUpperCase() + "!", sub: HEROES[h.hero].name, col: `rgb(${glow})`, dark: `rgba(${glow},0.6)`, ray: `rgba(${glow},`, x: h.x, y: h.y, dur: 1.5, hero: h.hero, L: h.hlvl });
     if (!juicy()) word(h.x, h.y - 52, ab.name.toUpperCase() + "!", "#24357f", true);
@@ -6543,7 +6786,7 @@
   const treasureOn = () => towers.some((o) => o.type === "magnet" && !o.ghost && o.st && o.st.treasure);
   const liveIn = (t, r) => enemies.filter((e) => !e.dead && onBoard(e) && Math.hypot(e.x - t.x, e.y - t.y) <= r + ENEMIES[e.kind].r * 0.5);
   const farthest = (list) => list.reduce((a, b) => (b.d > a.d ? b : a));
-  const NO_TWIN = new Set(["jar", "heart", "hero", "mirror"]);
+  const NO_TWIN = new Set(["jar", "heart", "hero", "mirror", "patch", "clover"]);
   function legendPre(dt) {
     mirrorList = towers.filter((o) => o.type === "mirror" && !o.ghost && o.st);
     if (towers.some((o) => o.ghost && (!towers.includes(o.owner) || !o.owner.mega))) towers = towers.filter((o) => !o.ghost || (towers.includes(o.owner) && o.owner.mega));
@@ -7203,7 +7446,7 @@
       if (t.st.goldClip) { coins += t.st.goldClip; say(t.x, t.y - 34, `+${t.st.goldClip} golden paperclip`, "#8a5d00", 1.6, 17); burst(t.x, t.y, 10, ["#f3cf55", "#fff3b0"], 140, "spark"); }
       if (t.st.interest) { const g = Math.min(t.st.intCap, Math.floor(coins * t.st.interest)); if (g > 0) { coins += g; say(t.x, t.y - 54, `+${g} interest`, "#2f8a4c", 1.6, 17); } }
     }
-    for (const t of towers) if ((t.type === "heart" || t.type === "boat") && t.st && !t.ghost) {
+    for (const t of towers) if ((t.type === "heart" || t.type === "boat" || t.type === "clover") && t.st && !t.ghost) {
       if (t.st.waveGlitter) { coins += t.st.waveGlitter; say(t.x, t.y - 34, `+${t.st.waveGlitter} glitter`, "#8a5d00", 1.5, 18); }
       if (t.st.lifeWave && !lifeSaved) { lifeSaved = true; lives += t.st.lifeWave; say(t.x, t.y - 54, `+${t.st.lifeWave} life`, "#e0525b", 1.5, 18); }
     }
@@ -7225,11 +7468,13 @@
       if (!queue.length && !enemies.length && !newborn.length) {
         waveActive = false;
         if (rewardedWave < wave) waveRewards();
-        const bonus = Math.round((8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1) * (1 + RB.bonus) * (dareOn() ? 2 : 1));
+        const bonus = Math.round((8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1) * (1 + RB.bonus + loadedBonus()) * (dareOn() ? dareMul() : 1));
         if (dareOn() && !lostThisWave) { earn("dare"); say(W / 2, 96, "Dare won! Double glitter", "#b07a00", 2, 24); }
         coins += bonus;
         earn("first");
         if (!lostThisWave && wave >= 3) earn("perfect");
+        if (!lostThisWave) { const pp = towers.find((o) => o.type === "patch" && o.st && o.st.lifeClean && !o.ghost); if (pp) { lives += 1; say(pp.x, pp.y - 44, "+1 life", "#e0525b", 1.5, 18); } }
+        if (spaceUsed() <= 10) daily("lean");
         const prevBest = prog.best[mapId] || 0;
         if (Math.min(wave, MAX_WAVE) > prevBest) { prog.best[mapId] = Math.min(wave, MAX_WAVE); saveProg(); }
         if (endless) endlessWave();
@@ -7477,6 +7722,7 @@
         e.dead = true;
         lives = Math.max(0, lives - (def.boss ? 5 : 1));
         lostThisWave = true;
+        if (!hospitalUsed) { const hp = towers.find((o) => o.type === "patch" && o.st && o.st.hospital && !o.ghost); if (hp) { hospitalUsed = true; lives += 5; word(hp.x, hp.y - 50, "FIELD HOSPITAL! +5 LIVES", "#e0525b", true); sfx("heal", hp.x); } }
         say(W - 90, 120, def.boss ? "-5 lives" : "-1 life", "#e0525b", 1.2, 24);
         sfx("leak");
         if (settings.vfx) vignette = 1;
@@ -7486,8 +7732,10 @@
     }
     enemies = enemies.filter((e) => !e.dead);
 
-    for (const t of towers) { t.haste = 1; t.dmgMul = 1; t.buffed = false; t.rangeMul = 1; t.hootBuff = false; t.cheer = false; t.guard = false; }
+    for (const t of towers) { t.haste = 1; t.dmgMul = 1; t.buffed = false; t.rangeMul = 1; t.hootBuff = false; t.cheer = false; t.guard = false;
+      t.critC = 0; t.critX = 2; t.jackC = 0; t.lamOn = false; t.lamRe = 99; t.shellOn = false; t.rooBuff = false; }
     for (const t of towers) {
+      if (t.fixHasteT > 0) { t.haste = Math.min(t.haste, 1 / 1.5); t.buffed = true; }
       if (t.bloomT > 0) {
         t.bloomT -= dt; t.haste = Math.min(t.haste, 1 / 1.5); t.buffed = true;
         if (settings.vfx && Math.random() < dt * 5) fx({ x: t.x + rnd(-16, 16), y: t.y - 14, vx: rnd(-25, 25), vy: rnd(-50, -20), life: 0.9, max: 0.9, size: 5, color: ["#ff9ec4", "#ffd23f", "#ffffff", "#c89bff"][Math.floor(Math.random() * 4)], shape: "confetti", g: 60, rot: Math.random() * 6 });
@@ -7513,6 +7761,17 @@
         for (const t of towers) if (t !== h && Math.hypot(t.x - h.x, t.y - h.y) <= h.st.range) { t.haste = Math.min(t.haste, 1 / 1.15); t.buffed = true; }
       } else if (h.type === "hourglass" && (h.st.gift < 1 || h.st.giftDmg > 1)) {
         for (const t of towers) if (t !== h && t.type !== "jar" && t.type !== "heart" && Math.hypot(t.x - h.x, t.y - h.y) <= h.st.range) { t.haste = Math.min(t.haste, h.st.gift); t.dmgMul = Math.max(t.dmgMul, h.st.giftDmg); t.buffed = true; }
+      } else if (h.type === "patch" && !h.ghost) {
+        const ps = h.st;
+        if (ps.lam || ps.shell) for (const t of towers) if (t !== h && !t.ghost && Math.hypot(t.x - h.x, t.y - h.y) <= ps.range) {
+          if (ps.lam) { t.lamOn = true; t.lamRe = Math.min(t.lamRe, ps.lam); }
+          if (ps.shell) t.shellOn = true;
+        }
+      } else if (h.type === "clover" && !h.ghost) {
+        const cs = h.st;
+        for (const t of towers) if (t !== h && !TYPES[t.type].support && t.type !== "jar" && t.type !== "heart" && Math.hypot(t.x - h.x, t.y - h.y) <= cs.range) {
+          t.critC = Math.max(t.critC, cs.critC); t.critX = Math.max(t.critX, cs.critX); t.jackC = Math.max(t.jackC, cs.jackpot || 0); t.buffed = true;
+        }
       } else if (h.type === "mirror" && !h.ghost) {
         const ms = h.st;
         if (ms.kRange > 1 || ms.kDmg > 1 || ms.kHaste < 1 || ms.kaleido) for (const t of towers) if (t !== h && t.type !== "mirror" && t.type !== "jar" && t.type !== "heart" && Math.hypot(t.x - h.x, t.y - h.y) <= ms.range) {
@@ -7525,6 +7784,11 @@
     const hero = heroTower();
     if (hero) {
       hero.abCd = hero.abCd.map((c) => Math.max(0, c - dt));
+      if (hero.hero === "roo" && !(hero.stun > 0)) {
+        const HS = heroStats("roo", hero.hlvl);
+        for (const t of towers) if (t !== hero && Math.hypot(t.x - hero.x, t.y - hero.y) <= HS.aura) { t.haste = Math.min(t.haste, HS.haste); t.dmgMul = Math.max(t.dmgMul, HS.dmgBuff); t.rooBuff = true; t.buffed = true; }
+      }
+      if (pepT > 0) { pepT -= dt; for (const t of towers) if (disrupted(t)) fixSticker(null, t); }
       if (hero.hero === "hoot" && !(hero.stun > 0)) {
         const HS = heroStats("hoot", hero.hlvl);
         for (const t of towers) if (t !== hero && Math.hypot(t.x - hero.x, t.y - hero.y) <= HS.aura) { t.rangeMul = Math.max(t.rangeMul, HS.rangeBuff); t.dmgMul = Math.max(t.dmgMul, HS.dmgBuff); t.hootBuff = true; }
@@ -7554,6 +7818,7 @@
     let tagT = null, tagN = shots.length, tagB = bolts.length;
     const tagShots = () => {
       if (!tagT) return;
+      if (tagT.critNow && (shots.length > tagN || bolts.length > tagB)) luckyFx(tagT);
       if (mirrorList.length) mirrorEcho(tagT, tagN, tagB);
       const ns0 = shots[tagN];
       if (ns0) { const tg = ns0.e || ns0.target; tagT.aimX = tg && tg.x !== undefined ? tg.x : ns0.tx ?? ns0.x + Math.cos(ns0.a || 0) * 40; tagT.aimY = tg && tg.y !== undefined ? tg.y : ns0.ty ?? ns0.y + Math.sin(ns0.a || 0) * 40; }
@@ -7579,6 +7844,7 @@
       t.kick = Math.max(0, t.kick - dt * 6); t._k0 = t.kick;
       t.sheen = Math.max(0, (t.sheen || 0) - dt * 1.6);
       if (settings.vfx && t.level >= 2 && !t.sheen && Math.random() < dt * 0.12) t.sheen = 1;
+      supportGuard(t, dt);
       if (t.glue > 0) t.glue -= dt;
       if (t.shredT > 0) {
         t.shredT -= dt;
@@ -7591,6 +7857,9 @@
       }
       if (t.stun > 0) { t.stun -= dt * (t.cheer ? 2 : 1); t.beams = []; continue; }
       if (t.type === "jar") { jarUpdate(t, dt); continue; }
+      if (t.type === "patch") { patchTick(t, t.st, dt); continue; }
+      if (t.type === "clover") { if ((t.cd -= dt) <= 0) { t.cd = 2; t.kick = 0.5; if (towers.some((o) => o.critC > 0)) ring(t.x, t.y, R, t.st.range, "rgba(60,191,122,", 0.45, 2); } continue; }
+      luckRoll(t);
       if (t.type === "heart") {
         t.cd -= dt;
         if (t.cd <= 0) {
@@ -7765,7 +8034,7 @@
           s.hit.add(e); if (s.hit.size >= s.max) { s.done = true; break; }
         }
         if (s.life <= 0 || !onBoard(s)) s.done = true;
-      } else if (s.kind === "hbolt" || s.kind === "pencil") {
+      } else if (s.kind === "hbolt" || s.kind === "pencil" || s.kind === "ball") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
         const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy), step = s.spd * dt;
         s.a = Math.atan2(dy, dx); s.rot += dt * 14;
@@ -7774,6 +8043,7 @@
           s.done = true;
           const tg = s.target && !s.target.dead ? s.target : null;
           if (tg) damage(tg, s.dmg, s.kind === "hbolt" ? "#b45ccc" : "#b07a00", 1, { hero: true, dodge: true });
+          if (tg && s.stun && !tg.dead && !ENEMIES[tg.kind].boss && Math.random() < 0.35) applyStun(tg, s.stun, "quiz");
           const imp = impactFx(s.kind, s.tx, s.ty, s.a, hitK(tg, s.dmg), tg);
           if (s.kind === "hbolt") {
             if (!imp) burst(s.tx, s.ty, 6, RAINBOW, 140, "spark");
@@ -7782,7 +8052,8 @@
               for (const e of enemies) if (e !== s.target && !e.dead && Math.hypot(e.x - s.tx, e.y - s.ty) <= s.splash) damage(e, s.dmg * 0.5, "#b45ccc", 1, { hero: true });
               ring(s.tx, s.ty, 4, s.splash, "rgba(214,120,255,", 0.25, 3);
             }
-          } else if (!imp) burst(s.tx, s.ty, 5, ["#f2c14e", "#d9a066", "#ff9ec4"], 120, "shard");
+          } else if (s.kind === "ball") { burst(s.tx, s.ty, 5, ["#ff9a2e", "#ffffff", "#7b5cff"], 120, "spark"); }
+          else if (!imp) burst(s.tx, s.ty, 5, ["#f2c14e", "#d9a066", "#ff9ec4"], 120, "shard");
         } else { s.x += dx / d * step; s.y += dy / d * step; }
       } else if (s.kind === "wish" || s.kind === "meteor" || s.kind === "comet") {
         if (s.target && !s.target.dead) { s.tx = s.target.x; s.ty = s.target.y; }
@@ -8128,6 +8399,11 @@
         c.fillStyle = "#6b4a2f"; c.beginPath(); c.moveTo(-8, -2.6); c.lineTo(2, -2); c.lineTo(2, 2); c.lineTo(-8, 2.6); c.closePath(); c.fill();
         c.fillStyle = "#ffd23f"; c.strokeStyle = "#8a5d00"; c.lineWidth = 1; c.beginPath(); c.moveTo(10, 0); c.lineTo(1, -3); c.lineTo(1, 3); c.closePath(); c.fill(); c.stroke();
         c.restore();
+      } else if (s.kind === "ball") {
+        c.save(); c.translate(s.x, s.y); c.rotate(s.rot || 0);
+        c.fillStyle = "#ff9a2e"; c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fill();
+        c.strokeStyle = "#a8550f"; c.lineWidth = 1; c.beginPath(); c.moveTo(-5.5, 0); c.lineTo(5.5, 0); c.moveTo(0, -5.5); c.quadraticCurveTo(3, 0, 0, 5.5); c.stroke();
+        c.restore();
       } else if (s.kind === "pencil") {
         c.save(); c.translate(s.x, s.y); c.rotate(s.a || 0);
         c.fillStyle = "#f2c14e"; c.fillRect(-9, -2.5, 14, 5);
@@ -8374,7 +8650,7 @@
     }
 
     if (placing && hover.inside && started && !over) {
-      const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
+      const ok = !canPlace(hover.x, hover.y) && coins >= placeCost(placing);
       rangeCircle(hover.x, hover.y, TYPES[placing].range, ok, placing);
       if (placing === "hero") drawHero(ctx, heroId, hover.x, hover.y - 6, 1.12 * US2, 1, 0, 9, ok ? 0.95 : 0.45);
       else drawSticker(ctx, placing, hover.x, hover.y - 6, 1.12 * US2, 1, -0.08, 9, ok ? 0.95 : 0.45);
@@ -9539,6 +9815,65 @@
         },
       ],
     },
+    patch: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WHT, 0, 2, 0, 13, 4); tor(B, col, 0, 4, 0, 13, 1, Math.PI / 2);
+        const T = W.T;
+        gPush(T, 0, 11, 0, -0.35);
+        bx(T, "#f6c49c", 0, 0, 0, 30, 13, 2.4, 0, 0, -0.5); for (const sx of [-1, 1]) cy(T, "#f6c49c", sx * 13 * Math.cos(0.5), -sx * 13 * Math.sin(0.5), 0, 6.5, 2.4, Math.PI / 2);
+        bx(T, "#fff1e4", 0, 0, 1.4, 12, 10, 0.6, 0, 0, -0.5);
+        face3(T, 0, 1.8, 0.4, { cheek: true });
+        gPop(T);
+        return 2;
+      },
+      mods: [
+        (W, t, c, g) => { // Quick Fix: tool belt, spray bottle, siren
+          for (let i = 0; i < Math.min(4, t + 1); i++) { const a = i / 4 * Math.PI * 2 + 0.3; bx(W.B, i % 2 ? c : WHT, Math.sin(a) * 14, 4, Math.cos(a) * 14, 3, 3, 3, 0, a, 0); }
+          if (t >= 3) { cy(W.B, "#7cc8ff", 12, 7, -6, 2.2, 7); cy(W.B, RED, 12, 11.5, -6, 1, 2); }
+          if (t >= 5) { cy(W.B, DRK, -12, 5, -6, 2, 3); lamp(W, 0, RED, -12, 8.5, -6, 2.2, 14); }
+        },
+        (W, t, c, g) => { // Laminator: shiny film roll, shield bubble
+          cy(W.B, GLS, -13, 5, 4, 2.4, Math.min(12, 4 + t * 2), 0, 0, Math.PI / 2);
+          if (t >= 3) tor(W.B, "#9fdcff", 0, 4.5, 0, 15, 0.8, Math.PI / 2);
+          if (t >= 5) { dome(W.B, GLS, 0, 2, 0, 15, 14); W.glow.push([0, 0, 10, 0, 30, [0.6, 0.85, 1], 0.5]); }
+        },
+        (W, t, c, g) => { // First Aid: kit, heart balloons, tent
+          bx(W.B, WHT, 12, 5, 6, 7, 5, 5); bx(W.B, RED, 12, 5, 8.7, 4, 1.2, 0.3); bx(W.B, RED, 12, 5, 8.7, 1.2, 4, 0.3);
+          if (t >= 3) for (let i = 0; i < t - 2; i++) { sp(W.B, RED, -10 + i * 4, 22 + i * 2, -6, 2.6); cy(W.B, DRK, -10 + i * 4, 14 + i, -6, 0.15, 14); }
+          if (t >= 5) { cn(W.B, "#eaf6ee", -12, 9, 8, 6, 10, 0, 0, 0); bx(W.B, RED, -12, 9, 13.2, 3, 1, 0.3); bx(W.B, RED, -12, 9, 13.2, 1, 3, 0.3); W.glow.push([0, -12, 10, 8, 20, [1, 0.5, 0.5], 0.5]); }
+        },
+      ],
+    },
+    clover: {
+      base(W, col) {
+        const B = W.B;
+        cy(B, WHT, 0, 2, 0, 13, 4); tor(B, col, 0, 4, 0, 13, 1, Math.PI / 2);
+        cy(B, "#23864f", 0, 8, 0, 1.2, 10);
+        const T = W.T;
+        gPush(T, 0, 16, 0, -0.5);
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; sp(T, "#3cbf7a", Math.cos(a) * 6.5, Math.sin(a) * 6.5, 0, 6.2, 6.2, 1.6); }
+        sp(T, "#c8f5d6", 0, 0, 0.9, 4.6, 4.6, 1);
+        face3(T, 0, 1.6, 0.34, { cheek: true });
+        gPop(T);
+        return 2;
+      },
+      mods: [
+        (W, t, c, g) => { // Four Leaves: extra sprouts and a golden fifth leaf
+          for (let i = 0; i < t; i++) { const a = i / 5 * Math.PI * 2; cy(W.B, "#2f9e5a", Math.sin(a) * 11, 6, Math.cos(a) * 11, 0.5, 6); sp(W.B, "#3cbf7a", Math.sin(a) * 11, 9.5, Math.cos(a) * 11, 2.2, 1, 2.2); }
+          if (t >= 5) { sp(W.T, GOLD, 0, 24, 0, 3); W.glow.push([1, 0, 24, 0, 24, [1, 0.85, 0.3], 0.55]); }
+        },
+        (W, t, c, g) => { // Lucky Penny: coin stacks and a horseshoe
+          for (let i = 0; i < Math.min(4, t + 1); i++) cy(W.B, GOLD, 10, 4.5 + i * 1.1, 8, 2.6, 0.9);
+          if (t >= 4) cy(W.B, "#7cc8ff", -11, 5, 7, 3.4, 4);
+          if (t >= 5) { tor(W.B, GOLD, 0, 9, -12, 5, 1.2, 0, 0, 0, Math.PI * 1.4); W.glow.push([0, 0, 9, -12, 22, [1, 0.85, 0.3], 0.5]); }
+        },
+        (W, t, c, g) => { // Loaded Dice: dice around the base
+          for (let i = 0; i < Math.min(3, t); i++) { const a = i / 3 * Math.PI * 2 + 1; bx(W.B, i === 2 ? "#e0525b" : WHT, Math.sin(a) * 13, 6, Math.cos(a) * 13, 4, 4, 4, 0.3, a, 0.2); sp(W.B, DRK, Math.sin(a) * 13, 8.2, Math.cos(a) * 13, 0.6); }
+          if (t >= 5) { bx(W.B, GOLD, 0, 25, 0, 5, 5, 5, 0.6, 0.6, 0); W.glow.push([0, 0, 25, 0, 26, [1, 0.8, 0.4], 0.55]); }
+        },
+      ],
+    },
   };
   // cached kit per type and upgrade combo: {base, top, ht, glow}
   function towerKit(type, UL) {
@@ -9587,6 +9922,24 @@
       face3(b, 31, 10.5, 0.62, { smile: false });
       if (k >= 1) { tor(b, "#e0525b", 0, 22.5, 3, 6.6, 1.6, Math.PI / 2 + 0.25); bx(b, "#e0525b", 4, 20, -3, 2.4, 5, 1, 0.3, 0, 0.3); }
       return [];
+    },
+    roo(b, k, g) {
+      const c = g ? GOLD : "#c98a55", bel = g ? "#fff3b0" : "#f3d8b4", jer = "#7b5cff";
+      cn(b, c, 0, 6, -10, 3, 14, -Math.PI / 2 - 0.5);
+      for (const s of [-1, 1]) sp(b, c, s * 4.5, 2, 3, 3, 2, 7);
+      sp(b, c, 0, 13, 0, 8, 10, 7.5);
+      cy(b, jer, 0, 14, 0, 8.3, 6, 0, 0, 0, 7.6);
+      sp(b, bel, 0, 10, 5, 5, 4, 3);
+      for (const s of [-1, 1]) cy(b, c, s * 7.5, 16, 4, 1.6, 6, 0.9, 0, s * 0.3);
+      sp(b, c, 0, 25, 1, 6, 5.6, 5.8);
+      sp(b, bel, 0, 23.5, 5.5, 3.2, 2.6, 2.6);
+      for (const s of [-1, 1]) { sp(b, c, s * 3.2, 33, -0.5, 1.7, 5, 1.2, 0, 0, s * 0.25); sp(b, "#f7b6c2", s * 3.2, 33, 0.4, 0.9, 3.6, 0.6, 0, 0, s * 0.25); }
+      face3(b, 25, 6, 0.42, { cheek: true });
+      tor(b, g ? GOLD : RED, 0, 19.5, 1, 5.2, 0.35, Math.PI / 2 - 0.3);
+      bx(b, g ? GOLD : MET, 2, 17.5, 6.5, 2.6, 1.4, 2);
+      if (k >= 2) { sp(b, ORG, -9, 10, 4, 2.8); }
+      if (k >= 3) { bx(b, WHT, 8.5, 9, 4, 4.5, 6, 0.6, 0, -0.3, 0); }
+      return g ? [[0, 25, 1, 20, [0.75, 0.55, 1], 0.6]] : [];
     },
     hoot(b, k, g) {
       const c = g ? GOLD : "#a8754a", bel = "#f3e2c4";
@@ -9919,6 +10272,7 @@
       case "comet": gA(b, U.sph, "#dff3ff", 0, 0, 0, 20); gA(b, U.oct, "#ffffff", 8, 9, 13, 6); break;
       case "seed": gA(b, U.sph, "#9a6a3a", 0, 0, 0, 4, 3.2, 5); gA(b, U.sph, "#6cbf5a", 0, 3, -1.5, 3.2, 0.8, 1.8, 0.5, 0, 0); break;
       case "bspike": gA(b, U.cone, "#ffd23f", 0, 0, 3, 2.4, 10, 2.4, Math.PI / 2, 0, 0); gA(b, U.cyl, "#6b4a2f", 0, 0, -5, 1.8, 6, 1.8, Math.PI / 2, 0, 0); break;
+      case "ball": gA(b, U.sph, "#ff9a2e", 0, 0, 0, 4.5, 4.5, 4.5, 0, 0, 0); gA(b, U.cyl, "#a8550f", 0, 0, 0, 4.6, 0.6, 4.6, 0, 0, 0); break;
       case "pencil": gA(b, U.cyl, "#ffd23f", 0, 0, -2, 2.6, 16, 2.6, Math.PI / 2, 0, 0); gA(b, U.cone, "#f2d3a8", 0, 0, 8, 2.6, 5, 2.6, Math.PI / 2, 0, 0); gA(b, U.cyl, "#ff8fab", 0, 0, -10.5, 2.6, 2.5, 2.6, Math.PI / 2, 0, 0); break;
       default: M3.geo.set(key, null); return null;
     }
@@ -9976,7 +10330,7 @@
     drawTapes(g); drawGrowth(g);
     for (const z of zones) drawZone(g, z, t);
     if (selected) rangeCircle(selected.x, selected.y, rangeOf(selected), true, selected);
-    if (placing && hover.inside && started && !over) rangeCircle(hover.x, hover.y, TYPES[placing].range, !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost, placing);
+    if (placing && hover.inside && started && !over) rangeCircle(hover.x, hover.y, TYPES[placing].range, !canPlace(hover.x, hover.y) && coins >= placeCost(placing), placing);
     ctx = keep;
     for (const h of towers) {
       if (h.type !== "heart") continue;
@@ -10294,7 +10648,7 @@
 
     // ghost sticker while placing
     if (placing && hover.inside && started && !over) {
-      const ok = !canPlace(hover.x, hover.y) && coins >= TYPES[placing].cost;
+      const ok = !canPlace(hover.x, hover.y) && coins >= placeCost(placing);
       const tex = placing === "hero" ? texFrom(`h|${heroId}|${prog.look.hero[heroId] || ""}`, 48, 3, (c, h) => drawHero(c, heroId, h, h, 1, 1, 0, 0)) : towerTex(placing, 1);
       {
         const K = placing === "hero" ? heroKit(heroId, 1) : towerKit(placing, null), go = { x: hover.x, y: hover.y, h: 8 + Math.sin(t * 5) * 2, yaw: Math.sin(t * 1.5) * 0.4, op: ok ? 0.85 : 0.5, tint: ok ? [1, 1, 1] : [1, 0.55, 0.55], s: US3 };
@@ -10402,6 +10756,7 @@
     b.append(cv, nm, cost);
     if (TYPES[type].water) { const tg = document.createElement("span"); tg.className = "tag water"; tg.textContent = "WATER"; b.append(tg); }
     if (TYPES[type].legend) { const tg = document.createElement("span"); tg.className = "tag legend"; tg.textContent = "LEGEND"; b.append(tg); }
+    if (TYPES[type].support) { const tg = document.createElement("span"); tg.className = "tag support"; tg.textContent = "SUPPORT"; b.append(tg); }
     sheet.appendChild(b);
     buttons[type] = b;
     b.addEventListener("pointerdown", (e) => {
@@ -10458,6 +10813,18 @@
     b.addEventListener("click", () => { ensureAudio(); useAbility(i); });
     return { b, cv, an, as, key: "", hero: "" };
   });
+  const hopBtn = document.createElement("button"); hopBtn.type = "button"; hopBtn.className = "ability hop"; hopBtn.hidden = true;
+  hopBtn.innerHTML = '<span class="hopi" aria-hidden="true">⤴</span><span class="an">Hop</span><span class="as"></span>';
+  abBox.appendChild(hopBtn);
+  hopBtn.addEventListener("click", () => { ensureAudio(); startHop(); });
+  function startHop() {
+    const h = heroTower();
+    if (!h || h.hero !== "roo" || over || paused) return;
+    if (moveMode && moveMode.kind === "hop") { moveMode = null; updateAbilities(); return; }
+    if (!(h.hopsLeft > 0)) { say(h.x, h.y - 40, "No hops left this wave", "#7d8597", 1.2); sfx("nope"); return; }
+    moveMode = { kind: "hop", t: h }; placing = null; selected = null; updateInfo(true);
+    say(h.x, h.y - 44, "Tap a spot to hop there", "#7b5cff", 1.6, 18);
+  }
   function drawAbilityIcon(cv, hero, i) {
     const c = cv.getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 40, 40);
     c.fillStyle = HERO_BG[hero]; c.beginPath(); c.arc(20, 20, 19, 0, 7); c.fill();
@@ -10513,6 +10880,14 @@
       c.fillStyle = "#3d4560"; rrect(c, -13, -8, 23, 16, 3); c.fill(); c.fillRect(10, -3.5, 3, 7);
       c.fillStyle = "#5bd77a"; rrect(c, -11, -6, 19, 12, 2); c.fill();
       c.fillStyle = "#fff"; c.beginPath(); c.moveTo(0, -9); c.lineTo(-5, 1); c.lineTo(-1, 1); c.lineTo(-3, 9); c.lineTo(4, -2); c.lineTo(0, -2); c.closePath(); c.fill();
+    } else if (k === "roo0") {
+      c.strokeStyle = "#7b5cff"; c.lineWidth = 2.6; c.beginPath(); c.arc(0, 0, 11, -2.6, -0.6); c.stroke(); c.beginPath(); c.arc(0, 0, 11, 0.55, 2.55); c.stroke();
+      c.fillStyle = "#7b5cff"; c.beginPath(); c.moveTo(10, -9); c.lineTo(5, -3); c.lineTo(12, -2); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-10, 9); c.lineTo(-5, 3); c.lineTo(-12, 2); c.closePath(); c.fill();
+      c.fillStyle = "#ffd23f"; c.beginPath(); c.arc(0, 0, 4, 0, 7); c.fill();
+    } else if (k === "roo1") {
+      c.fillStyle = "#fff"; c.strokeStyle = "#7b5cff"; c.lineWidth = 1.6; c.beginPath(); c.ellipse(0, -2, 14, 10, 0, 0, 7); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(-5, 7); c.lineTo(-9, 14); c.lineTo(1, 8); c.fill(); c.stroke();
+      c.fillStyle = "#7b5cff"; c.font = '13px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("GO!", 0, -1);
     } else if (k === "hoot0") {
       c.fillStyle = "#24357f"; c.font = '26px "Bagel Fat One", "Arial Rounded MT Bold", sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("?", 0, 2);
     } else {
@@ -10524,6 +10899,12 @@
     const h = heroTower();
     if (abBox.hidden !== !h) abBox.hidden = !h;
     if (!h) return;
+    const isRoo = h.hero === "roo";
+    if (hopBtn.hidden === isRoo) hopBtn.hidden = !isRoo;
+    if (isRoo) {
+      const hk = moveMode && moveMode.kind === "hop" ? "Tap a spot · tap here to cancel" : moveMode && moveMode.kind === "sub" ? (moveMode.t ? "Now tap the new spot" : "Tap a sticker to move") : `${h.hopsLeft || 0} left this wave · J`;
+      if (hopBtn._k !== hk) { hopBtn._k = hk; hopBtn.querySelector(".as").textContent = hk; hopBtn.classList.toggle("ready", h.hopsLeft > 0); hopBtn.classList.toggle("on", !!moveMode); }
+    }
     abBtns.forEach((o, i) => {
       const ab = HEROES[h.hero].abilities[i];
       const locked = h.hlvl < ab.lvl, cd = h.abCd[i];
@@ -10625,8 +11006,52 @@
     updateInfo(true);
   });
   window.addEventListener("pointercancel", () => { drag.active = false; });
+  // ---------- Coach Roo: hop to a new spot, or move another sticker (Substitution) ----------
+  let moveMode = null;
+  function canMove(t, x, y) {
+    const was = t.ghost; t.ghost = true; placeMove = true;
+    const why = canPlace(x, y, t.type);
+    t.ghost = was; placeMove = false;
+    return why;
+  }
+  function moveTower(t, x, y) {
+    burst(t.x, t.y, 10, ["#ffffff", "#c8b6ff"], 120, "dot");
+    t.x = x; t.y = y; t.pop = 0.8; t.kick = 1; t.beams = [];
+    if (t.type !== "hero") t.st = getStats(t);
+    slap(x, y);
+  }
+  function moveTap(p) {
+    const mm = moveMode;
+    if (mm.kind === "sub" && !mm.t) {
+      let hit = null;
+      if (use3D()) hit = pickTower3(p.sx, p.sy);
+      else for (const t of towers) if (!t.ghost && Math.hypot(t.x - p.x, t.y - p.y) < R + 6) hit = t;
+      if (!hit || hit.type === "hero") { say(p.x, p.y - 20, "Tap one of your stickers", "#7b5cff", 1, 16); sfx("nope"); return; }
+      mm.t = hit; hit.pop = 0.5; say(hit.x, hit.y - 36, "Picked up! Now tap the new spot", "#7b5cff", 1.5, 16); sfx("peel");
+      updateAbilities(); return;
+    }
+    const t = mm.t;
+    if (!towers.includes(t)) { moveMode = null; return; }
+    const why = canMove(t, p.x, p.y);
+    if (why) { say(p.x, p.y, why, "#e0525b", 1.2, 16); sfx("nope"); return; }
+    moveTower(t, p.x, p.y);
+    if (mm.kind === "hop") { t.hopsLeft--; word(p.x, p.y - 50, "BOING!", "#7b5cff"); sfx("stomp", p.x); }
+    else { word(p.x, p.y - 50, "SUB IN!", "#7b5cff"); sfx("place", p.x); }
+    moveMode = null; updateAbilities(); updateInfo(true);
+  }
+  function cancelMove() {
+    if (!moveMode) return false;
+    if (moveMode.kind === "sub" && moveMode.h) moveMode.h.abCd[0] = 0;
+    moveMode = null; updateAbilities(); return true;
+  }
+  addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+    if (e.key === "Escape" && moveMode) { e.preventDefault(); e.stopPropagation(); cancelMove(); }
+    else if ((e.key === "j" || e.key === "J") && started && !over && !menuOpen) { const h = heroTower(); if (h && h.hero === "roo") startHop(); }
+  }, true);
   canvas.addEventListener("pointerdown", (e) => {
     if (!started || over) return;
+    if (moveMode && !paused) { e.preventDefault(); ensureAudio(); moveTap(toBoard(e)); return; }
     e.preventDefault();
     ensureAudio();
     if (paused) { paused = false; return; }
@@ -10715,9 +11140,11 @@
       : ty === "hourglass" ? `rewinds ${Math.round(st.back)}, up to ${st.rwCap} times a doodle${st.zone < 1 ? ` · sand slows to ${Math.round(st.zone * 100)}%` : ""}${st.gift < 1 ? ` · stickers nearby ${Math.round((1 / st.gift - 1) * 100)}% faster` : ""}${st.chances ? ` · ${st.chances} second ${st.chances === 1 ? "chance" : "chances"} a wave` : ""}`
       : ty === "magnet" ? `${Math.round(st.dmg)} damage, ${st.metalX}x on metal${st.shots > 1 ? ` · ${st.shots} targets` : ""} · picks up glitter ${st.pageWide ? "anywhere" : "in range"}`
       : ty === "inkpen" ? `up to ${st.walls} ink walls of ${wallHpOf(st)} health${st.flick ? ` · ${Math.round(st.dmg)} damage ink drops` : ""}`
+      : ty === "patch" ? `fixes ${st.fixN} ${st.fixN === 1 ? "sticker" : "stickers"} at a time${st.instant ? " (right away)" : ""}${st.lam ? ` · film every ${st.lam}s` : ""}${st.shell ? " · Shredder-proof" : ""}${st.fixG ? ` · +${st.fixG} glitter per fix` : ""}${st.hospital ? (hospitalUsed ? " · hospital used" : " · hospital ready") : ""}`
+      : ty === "clover" ? `${Math.round(st.critC * 100)}% lucky hits for x${st.critX}${st.jackpot ? " · jackpots" : ""}${st.penny ? ` · lucky coins +${st.penny}` : ""}${st.waveGlitter ? ` · +${st.waveGlitter} glitter every wave` : ""}${st.reroll ? ` · ${Math.max(0, st.reroll - rerollsUsed)} rerolls left` : ""}`
       : ty === "mirror" ? `echoes shots at ${Math.round(st.echo * 100)}%${st.copies > 1 ? " x2" : ""}${st.glare ? ` · ${Math.round(st.dmg)} damage glint` : ""}`
       : `${Math.round(st.dmg)} damage`;
-    return `${main} · range ${Math.round(st.range)}${st.rate ? ` · every ${st.rate.toFixed(2)}s` : ""}${t.mega ? ` · MEGA ${MEGA[ty].name}` : ""}${st.lucky ? " · lucky square: +20% damage, +15% range" : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
+    return `${main} · range ${Math.round(st.range)}${st.rate && !TYPES[ty].support ? ` · every ${st.rate.toFixed(2)}s` : ty === "patch" ? ` · every ${(st.rate * (t.haste || 1)).toFixed(1)}s` : ""}${t.mega ? ` · MEGA ${MEGA[ty].name}` : ""}${st.lucky ? " · lucky square: +20% damage, +15% range" : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
   }
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const upanel = $("upanel");
@@ -10968,6 +11395,7 @@
     power:  { make: (r) => ({ n: [3, 5][r(2)], rw: 15 }), text: (t) => `Use hero powers ${t.n} times` },
     tidy:   { make: (r) => ({ n: [1, 2][r(2)], rw: 15 }), text: (t) => `Clear ${t.n === 1 ? "something" : t.n + " things"} off the page` },
     glitter: { make: (r) => ({ n: [1500, 2500][r(2)], rw: 20 }), text: (t) => `Earn ${t.n} glitter from popping doodles` },
+    lean:   { make: () => ({ n: 5, rw: 25 }), text: (t) => `Clear ${t.n} waves using at most 10 space` },
   };
   const DAILY_BONUS = 30;
   function dayKey(d = new Date()) { return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
@@ -12108,6 +12536,9 @@
     prog.gstars += runStars; saveProg();
     if (diff === "hard") earn("hardwin");
     if (diff === "master") { earn("hardwin"); earn("master"); }
+    if (runUnits <= 3) earn("minimal");
+    const spare = Math.min(10, Math.max(0, spaceMax() - spaceUsed()));
+    if (spare) { addStamps(spare); toast(`Tidy page: +${spare} ${spare === 1 ? "stamp" : "stamps"} for ${spare} unused space`); }
     daily("win");
   }
 
@@ -12401,9 +12832,12 @@
     dbn.classList.toggle("used", !dOk);
     setText("diceBtn", dareW === wave + 1 && !waveActive ? "Lucky dice · dare ON" : dareOn() && waveActive ? "Dare wave!" : diceW === wave ? "Lucky dice · rolled" : "Lucky dice");
     if (wb.disabled !== dis) wb.disabled = dis;
+    setText("space", started ? `${spaceUsed()}/${spaceMax()}` : "0/16");
     for (const type of ORDER) {
-      const b = buttons[type];
-      b.classList.toggle("poor", coins < TYPES[type].cost);
+      const b = buttons[type], pc = started ? placeCost(type) : TYPES[type].cost, full = started && !!spaceWhy(type);
+      if (b._pc !== pc) { b._pc = pc; b.querySelector(".cost").textContent = pc; }
+      if (b._full !== full) { b._full = full; b.classList.toggle("full", full); b.title = full ? spaceWhy(type) : ""; }
+      b.classList.toggle("poor", coins < pc);
       b.classList.toggle("active", placing === type);
     }
     const hPlaced = !!heroTower();
