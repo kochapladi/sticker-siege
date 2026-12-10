@@ -261,6 +261,12 @@
   .info-actions .btn { background: var(--ink); color: #fff; box-shadow: none; }
   .info-actions .btn.sell { background: #fff; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+  .save-code { width: 100%; box-sizing: border-box; font: 13px/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--graphite);
+    background: #fff; border: 2px solid rgba(36,53,127,0.25); border-radius: 10px; padding: 8px; resize: vertical; word-break: break-all; }
+  .save-code:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .save-msg { min-height: 1.3em; font-weight: 700; }
+  .save-msg.ok { color: #2f8a4c; } .save-msg.bad { color: var(--danger); }
+  #saveLoad.confirm { background: var(--danger); color: #fff; box-shadow: 0 3px 0 #9c2f36; }
   .dice-btn { background: #5a3d8a; color: #fff; box-shadow: 0 3px 0 #3b2560; }
   .dice-btn.used { opacity: 0.55; }
   .dice-card { max-width: 440px; gap: 8px; }
@@ -729,6 +735,7 @@
         <button class="btn" id="lbUpg" type="button">Upgrade book</button>
         <button class="btn" id="lbBook" type="button">Sticker book</button>
         <button class="btn" id="lbSet" type="button">Settings</button>
+        <button class="btn" id="lbSave" type="button">Save game</button>
       </div>
     </header>
     <div class="lb-tabs" role="tablist" aria-label="Lobby">
@@ -841,6 +848,23 @@
         <button class="switch" type="button" role="switch" id="sw3d" aria-checked="true"><span>3D view</span><i></i></button>
       </div>
       <p class="small">Effects: Simple keeps only small bursts, Normal adds trails, explosions and big moments, Extra adds even more sparks. The game also uses fewer particles by itself when the page gets crowded. Reduce motion stops screen shake, flashes and spinning light (it is also on when your iPad's Reduce Motion is on). 3D view tilts the page and stands the stickers and doodles up; turn it off for the flat page.</p>
+    </section>
+    <section id="secSave">
+      <h3>Save game <small id="saveWhen"></small></h3>
+      <p class="small">Your progress (stamps, research, stickers, medals, wardrobe) lives only in this browser. Make a save code to keep it safe, or to move it to another device or browser. A game that is still running is not part of the save.</p>
+      <div class="row">
+        <button class="btn primary" id="saveCopy" type="button">Copy save code</button>
+        <button class="btn" id="saveFile" type="button">Download save file</button>
+      </div>
+      <textarea class="save-code" id="saveOut" readonly rows="3" hidden aria-label="Your save code"></textarea>
+      <h3>Load a save</h3>
+      <textarea class="save-code" id="saveIn" rows="3" placeholder="Paste a save code here" aria-label="Save code to load"></textarea>
+      <div class="row">
+        <button class="btn" id="saveLoad" type="button">Load this code</button>
+        <button class="btn ghost" id="saveOpen" type="button">Open save file</button>
+        <input type="file" id="saveFileIn" accept=".txt,text/plain" hidden>
+      </div>
+      <p class="small save-msg" id="saveMsg" aria-live="polite"></p>
     </section>
     <section id="secHero">
       <h3>Hero</h3>
@@ -11950,6 +11974,7 @@
     renderHeroPicker($("menuHeroes")); updateHeroNote(); renderUBook();
     renderBook();
     syncSettingsUI();
+    renderSaveWhen(); $("saveOut").hidden = true; saveMsg(""); pendingSave = null; $("saveLoad").classList.remove("confirm"); $("saveLoad").textContent = "Load this code";
     $("secLobby").hidden = lobbyOpen; $("secHero").hidden = lobbyOpen;
     const lb = $("toLobbyBtn"); lb.classList.remove("confirm"); lb.textContent = "Back to lobby";
     $("menu").hidden = false;
@@ -11959,6 +11984,103 @@
     $("resumeBtn").focus({ preventScroll: true });
   }
   function closeMenu() { menuOpen = false; $("menu").hidden = true; if (lobbyOpen) renderLobby(); }
+  // ---------- Save codes: export / import the progress (no server, nothing leaves the device) ----------
+  // format: SS1.<base64url JSON>.<checksum>, or SS1z.<base64url deflate JSON>.<checksum> when the browser can compress
+  const SAVE_AT = "stickerSiegeBackupAt";
+  const b64u = (bytes) => { let t = ""; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64u = (str) => { const t = atob(str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4)); const u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u; };
+  const saveSum = (str) => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+  async function zip(bytes, dir) {
+    const S = dir ? window.CompressionStream : window.DecompressionStream;
+    const st = new Blob([bytes]).stream().pipeThrough(new S("deflate-raw"));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function makeSaveCode() {
+    const json = JSON.stringify({ v: 1, at: Date.now(), prog });
+    let bytes = new TextEncoder().encode(json), tag = "SS1";
+    if (window.CompressionStream) { try { bytes = await zip(bytes, true); tag = "SS1z"; } catch (e) { bytes = new TextEncoder().encode(json); } }
+    const body = b64u(bytes);
+    return `${tag}.${body}.${saveSum(tag + body)}`;
+  }
+  async function readSaveCode(code) {
+    const m = String(code).replace(/\s+/g, "").match(/^(SS1z?)\.([A-Za-z0-9_-]+)\.([0-9a-z]+)$/);
+    if (!m) throw new Error("That doesn't look like a Sticker Siege save code.");
+    if (saveSum(m[1] + m[2]) !== m[3]) throw new Error("The save code is damaged or incomplete. Copy all of it and try again.");
+    let bytes = unb64u(m[2]);
+    if (m[1] === "SS1z") {
+      if (!window.DecompressionStream) throw new Error("This browser is too old to read this save code. Try the save file in a newer browser.");
+      bytes = await zip(bytes, false);
+    }
+    const d = JSON.parse(new TextDecoder().decode(bytes));
+    const p = d && d.prog;
+    if (!p || typeof p !== "object" || Array.isArray(p) || typeof p.best !== "object" || typeof (p.stamps ?? 0) !== "number") throw new Error("The save code has no progress in it.");
+    return d;
+  }
+  const progSummary = (p) => {
+    const wins = Object.values(p.medals || {}).filter((m) => m && Object.values(m).some(Boolean)).length;
+    return `${p.stamps || 0} stamps, ${wins} ${wins === 1 ? "page" : "pages"} won, ${Object.keys(p.badges || {}).length} ${Object.keys(p.badges || {}).length === 1 ? "badge" : "badges"}`;
+  };
+  function saveMsg(t, cls) { const m = $("saveMsg"); m.textContent = t; m.className = "small save-msg" + (cls ? " " + cls : ""); }
+  function markBackup() { try { localStorage.setItem(SAVE_AT, String(Date.now())); } catch (e) {} renderSaveWhen(); }
+  function renderSaveWhen() {
+    let at = 0; try { at = +localStorage.getItem(SAVE_AT) || 0; } catch (e) {}
+    const days = at ? Math.floor((Date.now() - at) / 864e5) : -1;
+    $("saveWhen").textContent = days < 0 ? "never backed up" : days === 0 ? "backed up today" : `last backup ${days} ${days === 1 ? "day" : "days"} ago`;
+  }
+  let pendingSave = null;
+  $("saveCopy").addEventListener("click", async () => {
+    const code = await makeSaveCode(), out = $("saveOut");
+    out.hidden = false; out.value = code;
+    let ok = false;
+    try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+    if (!ok) { try { out.focus(); out.select(); ok = document.execCommand("copy"); } catch (e) {} }
+    markBackup(); sfx("coin");
+    saveMsg(ok ? "Save code copied! Keep it somewhere safe, like a note or a message to yourself." : "Here is your save code. Select it and copy it.", "ok");
+  });
+  $("saveFile").addEventListener("click", async () => {
+    const code = await makeSaveCode();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+    a.download = `sticker-siege-save-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    markBackup(); sfx("coin");
+    saveMsg("Save file downloaded.", "ok");
+  });
+  $("saveOpen").addEventListener("click", () => $("saveFileIn").click());
+  $("saveFileIn").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    if (f.size > 2e6) { saveMsg("That file is too big to be a save file.", "bad"); return; }
+    $("saveIn").value = (await f.text()).trim();
+    checkSave();
+  });
+  $("saveIn").addEventListener("input", () => { pendingSave = null; $("saveLoad").classList.remove("confirm"); $("saveLoad").textContent = "Load this code"; saveMsg(""); });
+  async function checkSave() {
+    const lb = $("saveLoad");
+    try {
+      const d = await readSaveCode($("saveIn").value);
+      pendingSave = d;
+      lb.classList.add("confirm"); lb.textContent = "Tap again to load";
+      const when = d.at ? ` from ${new Date(d.at).toLocaleDateString()}` : "";
+      saveMsg(`Save${when}: ${progSummary(d.prog)}. This replaces your progress here (${progSummary(prog)})${started && !over && !lobbyOpen ? " and ends the game you are playing" : ""}.`);
+    } catch (e) {
+      pendingSave = null; lb.classList.remove("confirm"); lb.textContent = "Load this code";
+      saveMsg(e && e.message && !/JSON|atob|decod|stream/i.test(e.message) ? e.message : "The save code could not be read. Copy all of it and try again.", "bad");
+      sfx("nope");
+    }
+  }
+  $("saveLoad").addEventListener("click", async () => {
+    if (!pendingSave) { await checkSave(); return; }
+    try {
+      localStorage.setItem("stickerSiegeProgress", JSON.stringify(pendingSave.prog));
+      localStorage.setItem(SAVE_AT, String(Date.now()));
+    } catch (e) { saveMsg("This browser won't let the game store anything (private mode?).", "bad"); return; }
+    saveMsg("Loaded! Restarting…", "ok");
+    setTimeout(() => location.reload(), 400);
+  });
+  $("lbSave").addEventListener("click", () => openMenu("secSave"));
+
   $("menuBtn").addEventListener("click", () => { ensureAudio(); openMenu(); });
   $("resumeBtn").addEventListener("click", closeMenu);
   $("menu").addEventListener("pointerdown", (e) => { if (e.target === $("menu")) closeMenu(); });
@@ -11999,6 +12121,7 @@
 
   window.addEventListener("keydown", (e) => {
     const k = e.key;
+    if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName) && k !== "Escape") return;
     if (menuOpen) { if (k === "Escape" || k === "m" || k === "M") closeMenu(); return; }
     if (lobbyOpen) return;
     if (k === "m" || k === "M") { openMenu(); return; }
