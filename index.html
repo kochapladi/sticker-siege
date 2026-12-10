@@ -261,6 +261,25 @@
   .info-actions .btn { background: var(--ink); color: #fff; box-shadow: none; }
   .info-actions .btn.sell { background: #fff; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
   .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+  .dice-btn { background: #5a3d8a; color: #fff; box-shadow: 0 3px 0 #3b2560; }
+  .dice-btn.used { opacity: 0.55; }
+  .dice-card { max-width: 440px; gap: 8px; }
+  .dice-card h2 { font-size: 28px; }
+  .dice-row { display: flex; gap: 16px; align-items: center; }
+  .die { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 3px #5a3d8a, 0 6px 0 #3b2560;
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 10px; gap: 2px; }
+  .die i { border-radius: 50%; margin: 3px; }
+  .die i.on { background: #2b2023; }
+  .die.six i.on { background: #e0525b; }
+  .die.rolling { animation: dieShake 0.12s linear infinite; }
+  @keyframes dieShake { 0% { transform: rotate(-12deg) translateY(-3px); } 50% { transform: rotate(10deg) translateY(2px); } 100% { transform: rotate(-12deg) translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .die.rolling { animation: none; } }
+  .odds { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; font-size: 15px; line-height: 1.25; color: var(--graphite); }
+  .odds b { display: inline-block; min-width: 34px; color: #5a3d8a; }
+  #diceMsg { min-height: 1.35em; font-weight: 700; }
+  #diceMsg.win { color: #2f8a4c; } #diceMsg.lose { color: var(--danger); }
+  .dare-box { display: grid; gap: 4px; border-top: 2px dashed rgba(90,61,138,0.3); padding-top: 10px; }
+  #dareBtn[aria-pressed="true"] { background: #b07a00; color: #fff; box-shadow: inset 0 0 0 2px #ffd23f; }
   .controls .primary { flex: 1 1 200px; }
   .keys { color: var(--muted-on-desk); font-size: 15px; line-height: 1.4; margin: 0; }
   .keys kbd { font-family: var(--hand); font-size: 14px; border: 1px solid var(--muted-on-desk); border-radius: 4px; padding: 0 5px; }
@@ -669,6 +688,7 @@
       <div class="controls">
         <button class="btn primary" id="waveBtn" type="button">Start wave 1</button>
         <button class="btn" id="autoBtn" type="button" aria-pressed="false">Auto-start: off</button>
+        <button class="btn dice-btn" id="diceBtn" type="button" hidden>Lucky dice</button>
       </div>
       <p class="keys"><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> pick sticker · <kbd>H</kbd> hero · <kbd>Q</kbd> <kbd>E</kbd> hero powers · <kbd>Space</kbd> next wave · <kbd>A</kbd> auto-start · <kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> upgrade paths · <kbd>Backspace</kbd> peel off · <kbd>M</kbd> menu · <kbd>Esc</kbd> cancel</p>
     </div>
@@ -676,6 +696,29 @@
   </div>
 </div>
 
+  <div class="menu dice-ov" id="diceOv" hidden>
+    <div class="card dice-card" role="dialog" aria-modal="true" aria-labelledby="diceTitle">
+      <h2 id="diceTitle">Lucky dice</h2>
+      <p class="small">Bet glitter, then roll. One roll between waves.</p>
+      <div class="dice-row">
+        <div class="die" id="die" aria-hidden="true"></div>
+        <ol class="odds">
+          <li><b>1–2</b> lose the bet</li>
+          <li><b>3</b> half back</li>
+          <li><b>4</b> money back</li>
+          <li><b>5</b> double</li>
+          <li><b>6</b> triple, jackpot!</li>
+        </ol>
+      </div>
+      <p id="diceMsg" aria-live="polite"></p>
+      <div class="row" id="diceBets"></div>
+      <div class="dare-box">
+        <button class="btn" id="dareBtn" type="button" aria-pressed="false">Dare the next wave</button>
+        <span class="small" id="dareTxt"></span>
+      </div>
+      <div class="row"><button class="btn ghost" id="diceClose" type="button">Done</button></div>
+    </div>
+  </div>
 <div class="lobby" id="lobby" hidden>
   <div class="lobby-in">
     <header class="lobby-top">
@@ -895,7 +938,7 @@
       rocks: [{ kind: "boot", x: 90, y: 330, r: 30, tall: true }, { kind: "leaves", x: 640, y: 505, r: 26, clear: 100 }],
     },
     comic: {
-      name: "Comic page", style: "comic", startCoins: 240, end: "THE END", win: "cmwin",
+      name: "Comic page", style: "comic", startCoins: 240, end: "THE END", win: "cmwin", tough: { hp: 1.25, spd: 1.05 }, dice: true,
       blurb: "Doodles dive into ink holes and race under the page to the next panel. Nothing can hit them down there.",
       foot: "",
       unlock: { map: "rainy", wave: 5 },
@@ -906,7 +949,7 @@
       rocks: [{ kind: "ink", x: 450, y: 355, r: 28, tall: true }, { kind: "paperball", x: 745, y: 190, r: 24, clear: 100 }],
     },
     board: {
-      name: "Board game", style: "board", startCoins: 300, end: "FINISH", win: "bgwin",
+      name: "Board game", style: "board", startCoins: 290, end: "FINISH", win: "bgwin", tough: { hp: 1.32, spd: 1.06 }, dice: true,
       blurb: "Every doodle rolls the dice: a long way round, or a 6 and up the ladder. Lucky squares boost stickers.",
       foot: "",
       unlock: { map: "comic", wave: 5 },
@@ -923,7 +966,7 @@
       rocks: [{ kind: "books", x: 45, y: 140, r: 30, tall: true }, { kind: "cookie", x: 45, y: 430, r: 24, clear: 120 }],
     },
     blueprint: {
-      name: "Blueprint", style: "blueprint", startCoins: 360, end: "WORKSHOP", win: "bpwin",
+      name: "Blueprint", style: "blueprint", startCoins: 340, end: "WORKSHOP", win: "bpwin", tough: { hp: 1.42, spd: 1.08 }, dice: true,
       blurb: "The hardest page. Two roads meet, and stickers only fit on the marked build pads.",
       foot: "",
       unlock: { map: "board", wave: 5 },
@@ -938,6 +981,8 @@
     },
   };
   // things lying on the page: tall ones block the view of some stickers, some can be cleared for glitter
+  // tough pages: extra doodle health and speed on top of the difficulty
+  const MT = () => MAPS[mapId].tough || { hp: 1, spd: 1 };
   const ROCKS = {
     mug: "coffee mug", sharpener: "pencil sharpener", ink: "ink bottle", paperball: "paper ball", books: "stack of books", chalkbox: "chalk box",
     brushjar: "brush jar", palette: "paint palette", juice: "juice box", cookie: "cookie", boot: "rain boot", leaves: "leaf pile",
@@ -1832,6 +1877,9 @@
     { id: "cmwin",  name: "Comic hero",     desc: "Win on the comic page",                 art: "zap",     lvl: 3 },
     { id: "bgwin",  name: "Game over, man", desc: "Win on the board game",                 art: "heart",   lvl: 3 },
     { id: "bpwin",  name: "Master builder", desc: "Win on the blueprint",                  art: "rocket",  lvl: 3 },
+    { id: "jackpot", name: "Jackpot!",      desc: "Roll a six on the lucky dice",          art: "star",    lvl: 2 },
+    { id: "allin",  name: "High roller",    desc: "Win an all-in roll on the lucky dice",  art: "sun",     lvl: 3 },
+    { id: "dare",   name: "Daredevil",      desc: "Clear a dare wave without losing a life", art: "heart", lvl: 2 },
     { id: "lesson", name: "Top of the class", desc: "Finish the first lesson",             art: "star",    lvl: 1 },
     { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
     { id: "busy",   name: "Busy bee",       desc: "Finish all three daily tasks in one day", art: "heart", lvl: 2 },
@@ -2048,7 +2096,7 @@
     coins = MAPS[mapId].startCoins + RB.coins; lives = diff === "master" ? 1 : D().lives + RB.lives; wave = 0; waveActive = false; queue = []; waveTime = 0;
     spawnN = 0; autoT = 0; lostThisWave = false;
     towers = []; enemies = []; shots = []; parts = []; texts = []; decals = []; bolts = []; zones = []; newborn = []; tapes = []; growth = []; seen = {}; drops = []; jarTotal = 0;
-    spikes = []; walls = []; lootT = 0; pokes = 0; timeOutT = 0;
+    spikes = []; walls = []; lootT = 0; pokes = 0; timeOutT = 0; dareW = 0; diceW = -1; rollId++; diceRolling = false; closeDice(true);
     rewardedWave = 0; timers = []; clock = 0; skyT = 0; stormT = 0; frenzyT = 0; quizFlash = 0; xpHinted = false;
     shake = 0; vignette = 0; hitstop = 0;
     over = false; won = false; placing = null; selected = null;
@@ -5301,7 +5349,7 @@
   // ---------- Gameplay ----------
   function spawn(kind, opts = {}) {
     const def = ENEMIES[kind];
-    const hp = opts.hp || Math.round(def.hp * hpScale(wave) * (def.boss ? 0.85 : 1) * (opts.hpK || 1) * D().hp);
+    const hp = opts.hp || Math.round(def.hp * hpScale(wave) * (def.boss ? 0.85 : 1) * (opts.hpK || 1) * D().hp * MT().hp * (dareOn() ? DARE_HP : 1));
     if (!seen[kind] && INTRO[kind]) { seen[kind] = true; say(W / 2, 128, INTRO[kind], "#24357f", 3.4, 22); }
     const shiny = !opts.hp && !def.boss && wave >= 6 && Math.random() < 0.06 + wave * 0.006;
     if (shiny && !seen.shiny) { seen.shiny = true; say(W / 2, 158, "Shiny doodle! Tougher, but it drops triple glitter.", "#b07a00", 3.4, 22); }
@@ -5324,7 +5372,7 @@
     const p = posAt(d0, pi);
     if (def.boss && !opts.hp && started) bossArrive(kind, p, seed, pts);
     newborn.push({ kind, pi, d: d0, x: p.x, y: p.y, a: p.a, hp: mhp, maxHp: mhp, shiny, shield: 0, stunRes: 0, lastHit: 9, boost: 1, roll: 0, slowT: 0, slowM: 1, flash: 0, seed, pts, abil: 2, stunT: 0, born: opts.born || 0, dashT: 0, dashCd: 3,
-      reward: Math.round(def.reward * (1 + 0.05 * (wave - 1)) * (shiny ? 3 : 1) * (opts.hpK ? Math.max(0.5, opts.hpK) : 1)),
+      reward: Math.round(def.reward * (1 + 0.05 * (wave - 1)) * (shiny ? 3 : 1) * (opts.hpK ? Math.max(0.5, opts.hpK) : 1) * (dareOn() ? 2 : 1)),
       col: opts.col || (kind === "crayon" || kind === "splodge" || kind === "dot" ? PAINTS[Math.floor(Math.random() * PAINTS.length)] : null) });
   }
 
@@ -5448,6 +5496,97 @@
   }
 
   const earlyBonus = () => 6 + wave * 2;
+
+  // ---------- Lucky dice & dare waves (tough pages only; in-game glitter, no real money) ----------
+  // once per break between waves: bet glitter on a d6, or dare the next wave (tougher doodles, double glitter)
+  const DARE_HP = 1.4;
+  let dareW = 0, diceW = -1, diceRolling = false, rollId = 0;
+  const dareOn = () => dareW > 0 && dareW === wave;
+  const diceOpen = () => !$("diceOv").hidden;
+  const diceMap = () => !!(MAPS[mapId] && MAPS[mapId].dice);
+  const diceBreak = () => started && !over && !waveActive && wave >= 1 && wave < lastWave() && diceMap();
+  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  function dieFace(n) {
+    const d = $("die");
+    if (!d.children.length) for (let i = 0; i < 9; i++) d.append(document.createElement("i"));
+    [...d.children].forEach((c, i) => c.classList.toggle("on", PIPS[n].includes(i)));
+    d.classList.toggle("six", n === 6);
+  }
+  function openDice() {
+    if (!diceBreak() || diceRolling) return;
+    $("diceOv").hidden = false; $("diceMsg").textContent = ""; $("diceMsg").className = "";
+    dieFace(diceW === wave ? (openDice.last || 1) : 5);
+    renderDice();
+    sfx("tink");
+  }
+  function closeDice(force) { if (diceRolling && !force) return; $("diceOv").hidden = true; }
+  function diceBets() {
+    const all = Math.floor(coins);
+    return [["Bet 25%", Math.floor(all * 0.25)], ["Bet 50%", Math.floor(all * 0.5)], ["All in", all, true]];
+  }
+  function renderDice() {
+    const box = $("diceBets"); box.innerHTML = "";
+    const used = diceW === wave;
+    for (const [lbl, amt, allIn] of diceBets()) {
+      const b = mk("button", "btn" + (allIn ? " sell" : " primary"), `${lbl} · ${amt}`);
+      b.type = "button"; b.disabled = used || diceRolling || amt < 10;
+      b.addEventListener("click", () => rollDice(amt, !!allIn));
+      box.append(b);
+    }
+    if (used && !diceRolling && !$("diceMsg").textContent) $("diceMsg").textContent = "Already rolled. Try again after the next wave.";
+    const db = $("dareBtn"), on = dareW === wave + 1;
+    db.setAttribute("aria-pressed", String(on));
+    db.textContent = on ? `Dare is ON for wave ${wave + 1}` : "Dare the next wave";
+    db.disabled = diceRolling;
+    $("dareTxt").textContent = `Wave ${wave + 1}: doodles get +${Math.round((DARE_HP - 1) * 100)}% health, but every bit of glitter they drop is doubled, and so is the wave bonus.`;
+  }
+  function rollDice(bet, allIn) {
+    if (!diceBreak() || diceW === wave || diceRolling || bet < 10 || bet > coins) return;
+    diceW = wave; diceRolling = true;
+    const myRoll = ++rollId;
+    coins -= bet;
+    const n = 1 + Math.floor(Math.random() * 6);
+    const die = $("die"), msg = $("diceMsg");
+    msg.textContent = `Rolling for ${bet} glitter…`; msg.className = "";
+    die.classList.add("rolling");
+    renderDice();
+    let k = 0;
+    const steps = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 12;
+    const tick = () => {
+      if (myRoll !== rollId) return;
+      k++;
+      if (k < steps) { dieFace(1 + Math.floor(Math.random() * 6)); sfx("tink"); setTimeout(tick, 55 + k * 9); return; }
+      die.classList.remove("rolling"); dieFace(n); openDice.last = n;
+      const mul = [0, 0, 0, 0.5, 1, 2, 3][n];
+      const back = Math.floor(bet * mul);
+      coins += back;
+      const net = back - bet;
+      msg.textContent = n === 6 ? `JACKPOT! Rolled a 6: +${net} glitter` : n === 5 ? `Rolled a 5: double! +${net} glitter`
+        : n === 4 ? "Rolled a 4: your glitter back" : n === 3 ? `Rolled a 3: half back (${net} glitter)` : `Rolled a ${n}: the bet is lost (${net} glitter)`;
+      msg.className = net > 0 ? "win" : net < 0 ? "lose" : "";
+      const bx = W / 2, by = H / 2;
+      if (net > 0) {
+        sfx(n === 6 ? "goldday" : "gold"); burst(bx, by, n === 6 ? 40 : 18, ["#ffd23f", "#fff3b0", "#ff9a2e"], 260, "spark");
+        say(bx, by - 40, `+${net} glitter`, "#b07a00", 1.8, n === 6 ? 40 : 30);
+        if (n === 6) { earn("jackpot"); word(bx, by - 90, "JACKPOT!", "#e0a800", true); addShake(4); }
+        if (allIn) earn("allin");
+      } else if (net < 0) { sfx("nope"); say(bx, by - 40, `${net} glitter`, "#e0525b", 1.6, 28); }
+      else sfx("coin");
+      diceRolling = false;
+      renderDice(); hud();
+    };
+    setTimeout(tick, 60);
+  }
+  $("diceBtn").addEventListener("click", () => { ensureAudio(); openDice(); });
+  $("diceClose").addEventListener("click", closeDice);
+  $("diceOv").addEventListener("click", (ev) => { if (ev.target === $("diceOv")) closeDice(); });
+  $("dareBtn").addEventListener("click", () => {
+    if (!diceBreak() || diceRolling) return;
+    dareW = dareW === wave + 1 ? 0 : wave + 1;
+    sfx(dareW ? "roar" : "tink");
+    renderDice();
+  });
+
   function startWave() {
     if (over || !started || wave >= lastWave()) return;
     if (tut.on && !TUT[tut.step].wave) { say(W / 2, 92, "Follow the lesson first, or tap Skip lesson", "#e0525b", 1.6, 20); sfx("nope"); return; }
@@ -5459,6 +5598,7 @@
       say(W / 2, 92, `Called early! +${b} glitter`, "#2f8a4c", 1.6, 24);
       earn("early");
     }
+    closeDice();
     wave++;
     queue = buildWave(wave);
     waveSpan = Math.max(10, (queue.length ? queue[queue.length - 1].t : 0) + 8);
@@ -5470,6 +5610,7 @@
     const lastW = wave === lastWave();
     if (!juicy() || !cinematic({ kind: "wave", title: lastW ? "FINAL WAVE!" : `WAVE ${wave}`, sub: bossMsg ? bossMsg[0].toUpperCase() + bossMsg.slice(1) : lastW ? "Hold the page!" : "", x: W / 2, y: 0, dur: 2 }))
       say(W / 2, 60, bossMsg ? `Wave ${wave}: ${bossMsg}` : `Wave ${wave}`, "#24357f", 2.2, 30);
+    if (dareOn()) say(W / 2, 100, "DARE WAVE: tougher doodles, double glitter!", "#b07a00", 2.6, 24);
   }
 
   function damage(e, dmg, color = "#24357f", lvl = 1, opts = {}) {
@@ -7039,7 +7180,8 @@
       if (!queue.length && !enemies.length && !newborn.length) {
         waveActive = false;
         if (rewardedWave < wave) waveRewards();
-        const bonus = Math.round((8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1) * (1 + RB.bonus));
+        const bonus = Math.round((8 + wave * 2) * (towers.some((o) => o.type === "jar" && o.st && o.st.empire) ? 3 : 1) * (1 + RB.bonus) * (dareOn() ? 2 : 1));
+        if (dareOn() && !lostThisWave) { earn("dare"); say(W / 2, 96, "Dare won! Double glitter", "#b07a00", 2, 24); }
         coins += bonus;
         earn("first");
         if (!lostThisWave && wave >= 3) earn("perfect");
@@ -7059,7 +7201,7 @@
           if (settings.auto) autoT = 2.5;
         }
       }
-    } else if (autoT > 0) {
+    } else if (autoT > 0 && !diceOpen()) {
       autoT -= dt;
       if (autoT <= 0) { autoT = 0; startWave(); }
     }
@@ -7077,7 +7219,7 @@
       if (e.slowT > 0 && Math.random() < dt * 8) fx({ x: e.x + (Math.random() - 0.5) * 22, y: e.y + (Math.random() - 0.5) * 22, vx: 0, vy: -22, life: 0.6, max: 0.6, size: 3.5, color: "#7cc4f0", shape: "spark", g: 0 });
       if (e.kind === "highlighter" && Math.random() < dt * 30) fx({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, size: 6, color: "#fff176", shape: "dot", g: 0 });
       if (e.born > 0) e.born = Math.max(0, e.born - dt * 2.5);
-      let spd = def.speed * D().spd * endSpd(wave) * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
+      let spd = def.speed * D().spd * MT().spd * endSpd(wave) * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
       if (statics.length && statics.some((z) => Math.hypot(z.x - e.x, z.y - e.y) <= z.st.range)) spd *= 0.8;
       spd *= e.sandK || 1;
       if (puddleW.length && !def.boss && !def.fly && puddleW.some((w) => w.pi === e.pi && Math.abs(w.d - e.d) < 55)) spd *= 0.65;
@@ -10696,7 +10838,7 @@
       const best = prog.best[id] || 0;
       sub.textContent = locked
         ? `Reach wave ${m.unlock.wave} on the ${MAPS[m.unlock.map].name.toLowerCase()} to unlock`
-        : `${m.blurb} ${best ? `Best: wave ${best}.` : "Not played yet."}`;
+        : `${m.blurb} ${m.tough ? `Tough page: doodles have +${Math.round((m.tough.hp - 1) * 100)}% health. Lucky dice between waves. ` : ""}${best ? `Best: wave ${best}.` : "Not played yet."}`;
       b.append(cv, name, sub);
       if (mode === "start") {
         b.setAttribute("aria-pressed", String(id === lobbyMap));
@@ -11352,6 +11494,7 @@
     if (PO.t < T_CENTER) PO.t = T_CENTER; else if (PO.popped && PO.t > T_FLIP + 0.4) packClose();
   });
   $("poOk").addEventListener("click", packClose);
+  addEventListener("keydown", (e) => { if (!$("diceOv").hidden && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeDice(); } }, true);
   addEventListener("keydown", (e) => { if ($("packOpen").hidden) return; if (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && PO.popped)) { e.preventDefault(); packClose(); } }, true);
   addEventListener("resize", () => { if (!$("packOpen").hidden) poSize(); });
 
@@ -11899,6 +12042,12 @@
     else label = `Start wave ${wave + 1}`;
     setText("waveBtn", label);
     const wb = $("waveBtn");
+    const dbn = $("diceBtn"), dshow = diceMap() && started && !over;
+    if (dbn.hidden === dshow) dbn.hidden = !dshow;
+    const dOk = diceBreak() && diceW !== wave;
+    if (dbn.disabled !== !diceBreak()) dbn.disabled = !diceBreak();
+    dbn.classList.toggle("used", !dOk);
+    setText("diceBtn", dareW === wave + 1 && !waveActive ? "Lucky dice · dare ON" : dareOn() && waveActive ? "Dare wave!" : diceW === wave ? "Lucky dice · rolled" : "Lucky dice");
     if (wb.disabled !== dis) wb.disabled = dis;
     for (const type of ORDER) {
       const b = buttons[type];
