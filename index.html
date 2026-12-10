@@ -453,7 +453,7 @@
   .cap-btns button.free { background: linear-gradient(120deg, #5bd77a, #2f8a4c); box-shadow: 0 3px 0 #1d5e31; }
   .cap-btns button:disabled { background: #eceef3; color: var(--muted); box-shadow: none; cursor: default; }
   .cap-result { min-height: 52px; display: flex; gap: 10px; align-items: center; background: #f7f1ff; border-radius: 10px; padding: 6px 10px; font-size: 17px; }
-  .cap-result canvas { width: 48px; height: 48px; flex: none; }
+  .cap-result { flex-wrap: wrap; }
   .cap-odds { width: 100%; border-collapse: collapse; font-size: 15px; }
   .cap-odds th, .cap-odds td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); }
   .cap-odds td.p { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -479,6 +479,10 @@
   .po-ui p { margin: 0; color: #fff; font-size: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); max-width: 560px; }
   .po-ui button { font: inherit; font-size: 18px; min-height: 48px; padding: 6px 28px; border: 0; border-radius: 12px; background: var(--gold); color: #3a2800; box-shadow: 0 3px 0 #a87400; cursor: pointer; }
   .po-ui .hint { color: rgba(255,255,255,0.7); font-size: 15px; }
+  .po-ui button.po-all { background: rgba(255,255,255,0.16); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5); }
+  .cap-icons { display: flex; gap: 2px; flex: none; }
+  .cap-icons canvas { width: 40px; height: 40px; }
+  .cap-meter .tbar.legend i { background: linear-gradient(90deg, #fff3b0, #e0a800, #c98a00); }
   .shop-sec h4 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--ink); font-size: 17px; }
   .lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: -12px; position: relative; z-index: 1; }
   .lb-tab {
@@ -820,7 +824,7 @@
 </div>
 <div class="pack-open" id="packOpen" hidden role="dialog" aria-modal="true" aria-label="Opening a mystery pack">
   <canvas id="packCv"></canvas>
-  <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poOk" type="button" hidden>Nice!</button></div>
+  <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poAll" class="po-all" type="button" hidden>Reveal all</button><button id="poOk" type="button" hidden>Nice!</button></div>
 </div>
 
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
@@ -1915,7 +1919,7 @@
   // ---------- Settings & progress (per browser) ----------
   const settings = { sound: true, music: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal", calm: false };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
-    mxp: {}, gstars: 0, stk: {}, endl: {}, tour: false, owned: {}, hmax: {}, cap: { n: 0, since: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
+    mxp: {}, gstars: 0, stk: {}, endl: {}, tour: false, owned: {}, hmax: {}, cap: { n: 0, since: 0, sinceL: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
   // the old on/off effects switch became Effects: Simple / Normal / Extra
   if (!["simple", "normal", "extra"].includes(settings.fxq)) settings.fxq = settings.vfx === false ? "simple" : "normal";
@@ -1958,8 +1962,10 @@
     { id: "neon",    name: "Neon",    m: 2, desc: "Bright pink and cyan glow border" },
     { id: "glitter", name: "Glitter", m: 3, desc: "Gold border sprinkled with glitter" },
     { id: "galaxy",  name: "Galaxy",  m: 4, desc: "Deep purple border full of stars" },
+    { id: "foil",    name: "Gold foil", m: 0, pack: true, desc: "Legendary: shining gold chrome" },
   ];
-  const stickerStyle = (type) => { const s = prog.look.st[type]; return s && masteryOf(type) >= (ST_STYLES.find((o) => o.id === s) || { m: 99 }).m ? s : "classic"; };
+  const styleOk = (type, id) => { const o = ST_STYLES.find((q) => q.id === id); return !!o && (o.pack ? !!prog.owned["foil_" + type] : masteryOf(type) >= o.m); };
+  const stickerStyle = (type) => { const s = prog.look.st[type]; return s && styleOk(type, s) ? s : "classic"; };
   const ROAD_STYLES = [
     { id: "pencil",  name: "Pencil",       need: 0,  desc: "Each page's own road" },
     { id: "crayon",  name: "Crayon",       need: 1,  edge: "#f28c28", fill: "#fff3c4", hatch: "rgba(242,140,40,0.28)", dash: "rgba(232,72,85,0.6)", hatchW: 2 },
@@ -3290,6 +3296,11 @@
       c.strokeStyle = "#ffe27a"; c.lineWidth = 12.5; c.stroke();
     } else if (sty === "galaxy") {
       c.strokeStyle = "#2a1b5c"; c.lineWidth = 16; c.stroke();
+    } else if (sty === "foil") {
+      c.strokeStyle = "#8a5d00"; c.lineWidth = 17.5; c.stroke();
+      const g = c.createLinearGradient(-R, -R, R, R);
+      ["#fff3b0", "#e0a800", "#fff8d6", "#c98a00", "#ffe27a"].forEach((col, i) => g.addColorStop(i / 4, col));
+      c.strokeStyle = g; c.lineWidth = 13.5; c.stroke();
     }
   }
   function styleFront(c, type, level, sty) {
@@ -3305,6 +3316,16 @@
       c.strokeStyle = "#e0a800"; c.lineWidth = 3; c.stroke();
       c.lineDashOffset = 3.2; c.strokeStyle = "#ff8fc0"; c.lineWidth = 2.2; c.stroke();
       c.restore();
+    } else if (sty === "foil") {
+      c.save(); silhouette(c, type, level); c.clip();
+      c.fillStyle = "rgba(224,168,0,0.12)"; c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+      const off = ((performance.now() / 1900) % 1) * R * 4 - R * 2;
+      const g = c.createLinearGradient(off - R * 0.6, -R, off + R * 0.6, R);
+      g.addColorStop(0, "rgba(255,240,180,0)"); g.addColorStop(0.5, "rgba(255,244,190,0.55)"); g.addColorStop(1, "rgba(255,240,180,0)");
+      c.fillStyle = g; c.fillRect(-R * 2, -R * 2, R * 4, R * 4); c.restore();
+      const k = Math.max(0, Math.sin(performance.now() / 420));
+      c.save(); c.translate(R * 0.62, -R * 0.62); c.scale(k, k); c.fillStyle = "#fffbe6";
+      c.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? 1.3 : 5.5, aa = j * Math.PI / 4; c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } c.fill(); c.restore();
     } else if (sty === "galaxy") {
       c.save(); silhouette(c, type, level); c.clip();
       c.fillStyle = "rgba(90,50,190,0.16)"; c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
@@ -11195,8 +11216,8 @@
       body.append(row, box);
       const cur = stickerStyle(wdType);
       for (const s of ST_STYLES) {
-        const locked = ml < s.m;
-        grid.append(lookCard({ vis: stickerVis(wdType, s.id), name: s.name, sub: locked ? `Mastery ${s.m}: ${MASTERY[s.m - 1]} XP` : s.desc, on: cur === s.id, locked,
+        const locked = !styleOk(wdType, s.id);
+        grid.append(lookCard({ vis: stickerVis(wdType, s.id), name: s.name, sub: locked ? (s.pack ? "Legendary card from mystery packs" : `Mastery ${s.m}: ${MASTERY[s.m - 1]} XP`) : s.desc, on: cur === s.id, locked,
           pick: () => { prog.look.st[wdType] = s.id; saveProg(); redrawSheet(); } }));
       }
     } else if (wdTab === "roads") {
@@ -11255,46 +11276,85 @@
     return card;
   }
   // Mystery sticker packs: a lucky draw paid with stamps you earn by playing. Nothing here costs real money,
-  // the odds below are the real ones the code uses, and every 12th pack without a prize is a prize.
-  const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12, CAP_DUPE = 4;
-  const CAP_ODDS = [
-    { id: "s20",  w: 34, label: "20 stamps",       rar: "Common",   col: "#7d8aa3", kind: "stamp", n: 20,  give: () => { prog.stamps += 20; } },
-    { id: "s50",  w: 26, label: "50 stamps",       rar: "Uncommon", col: "#2f9e5a", kind: "stamp", n: 50,  give: () => { prog.stamps += 50; } },
-    { id: "g1",   w: 20, label: "1 glitter star",  rar: "Uncommon", col: "#3b82f6", kind: "star",  n: 1,   give: () => { prog.gstars += 1; } },
-    { id: "s150", w: 6,  label: "150 stamps",      rar: "Rare",     col: "#9b5de5", kind: "stamp", n: 150, give: () => { prog.stamps += 150; } },
-    { id: "g3",   w: 6,  label: "3 glitter stars", rar: "Rare",     col: "#e09a00", kind: "star",  n: 3,   give: () => { prog.gstars += 3; } },
-    { id: "item", w: 8,  label: "Pack prize",      rar: "Prize",    col: "#e0478f", prize: true },
+  // the odds shown in the shop are the real ones the code uses. Every pack holds three cards: two normal cards
+  // and a lucky card with better odds. Lucky meters guarantee an Epic (or better) and a Legendary card.
+  const CAP_COST = 50, CAP_DAY = 10, CAP_PITY = 12, CAP_LPITY = 50, CAP_DUPE = 4, CAP_LDUPE = 12;
+  const RAR = {
+    common:   { name: "Common",    col: "#7d8aa3", glow: 0 },
+    uncommon: { name: "Uncommon",  col: "#2f9e5a", glow: 0 },
+    rare:     { name: "Rare",      col: "#3b82f6", glow: 1 },
+    epic:     { name: "Epic",      col: "#9b5de5", glow: 2 },
+    legend:   { name: "Legendary", col: "#e0a800", glow: 3 },
+  };
+  const CAP_SLOT = [ // cards 1 and 2
+    { id: "a10", w: 70, rar: "common",   kind: "stamp", n: 10 },
+    { id: "a20", w: 20, rar: "uncommon", kind: "stamp", n: 20 },
+    { id: "a1g", w: 10, rar: "uncommon", kind: "star",  n: 1 },
   ];
+  const CAP_LUCKY = [ // card 3
+    { id: "b20",   w: 40, rar: "uncommon", kind: "stamp", n: 20 },
+    { id: "b1g",   w: 20, rar: "uncommon", kind: "star",  n: 1 },
+    { id: "bxp",   w: 16, rar: "rare",     kind: "xp",    n: 250 },
+    { id: "b60",   w: 10, rar: "rare",     kind: "stamp", n: 60 },
+    { id: "b3g",   w: 6,  rar: "rare",     kind: "star",  n: 3 },
+    { id: "bitem", w: 6,  rar: "epic",     kind: "item" },
+    { id: "bfoil", w: 2,  rar: "legend",   kind: "foil" },
+  ];
+  const capLabel = (o) => o.kind === "stamp" ? `${o.n} stamps` : o.kind === "star" ? `${o.n} glitter ${o.n === 1 ? "star" : "stars"}`
+    : o.kind === "xp" ? `${o.n} XP for one of your stickers` : o.kind === "item" ? "Epic prize: a desk mat or pop effect" : "Legendary: a Gold foil sticker style";
   const capItems = () => [...DESKS.filter((d) => d.capsule).map((d) => ({ key: "desk_" + d.id, name: d.name, kind: "desk", it: d })),
     ...POPS.filter((p) => p.capsule).map((p) => ({ key: "fx_" + p.id, name: p.name, kind: "fx", it: p }))];
   const capLeft = () => capItems().filter((o) => !prog.owned[o.key]);
+  const foilLeft = () => ORDER.filter((t) => !prog.owned["foil_" + t]);
   let capShow = null, capBusy = false;
   const capOut = () => !settings.devNoLimit && prog.cap.today >= CAP_DAY;
   function capDay() { if (prog.cap.day !== dayKey()) { prog.cap.day = dayKey(); prog.cap.today = 0; } }
+  function pickW(list) { let r = Math.random() * 100; for (const o of list) { if (r < o.w) return o; r -= o.w; } return list[0]; }
+  const pickAny = (a) => a[Math.floor(Math.random() * a.length)];
   function capRoll() {
-    if (prog.cap.since >= CAP_PITY - 1) return CAP_ODDS.find((o) => o.prize);
-    let r = Math.random() * 100;
-    for (const o of CAP_ODDS) { if (r < o.w) return o; r -= o.w; }
-    return CAP_ODDS[0];
+    const foil = CAP_LUCKY.find((o) => o.kind === "foil"), item = CAP_LUCKY.find((o) => o.kind === "item");
+    let lucky;
+    if ((prog.cap.sinceL || 0) >= CAP_LPITY - 1) lucky = foil;
+    else if ((prog.cap.since || 0) >= CAP_PITY - 1) lucky = Math.random() < foil.w / (foil.w + item.w) ? foil : item;
+    else lucky = pickW(CAP_LUCKY);
+    return [pickW(CAP_SLOT), pickW(CAP_SLOT), lucky];
   }
+  function capGive(o) {
+    const r = { o, rar: o.rar, label: capLabel(o), sub: "" };
+    if (o.kind === "stamp") { prog.stamps += o.n; r.label = `${o.n} stamps`; }
+    else if (o.kind === "star") { prog.gstars += o.n; r.label = `${o.n} glitter ${o.n === 1 ? "star" : "stars"}`; }
+    else if (o.kind === "xp") {
+      const ty = pickAny(ORDER.filter(hasSt)); r.type = ty;
+      prog.txp[ty] = (prog.txp[ty] || 0) + o.n; prog.mxp[ty] = (prog.mxp[ty] || 0) + o.n;
+      r.label = `+${o.n} XP`; r.sub = TYPES[ty].name;
+    } else if (o.kind === "item") {
+      const pick = pickAny(capItems()); r.prize = pick; r.label = pick.name; r.sub = pick.kind === "fx" ? "Pop effect" : "Desk mat";
+      if (prog.owned[pick.key]) { r.dupe = CAP_DUPE; prog.gstars += CAP_DUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; }
+      else prog.owned[pick.key] = 1;
+    } else {
+      const ty = pickAny(ORDER); r.type = ty; r.label = `Gold foil`; r.sub = TYPES[ty].name;
+      if (prog.owned["foil_" + ty]) { r.dupe = CAP_LDUPE; prog.gstars += CAP_LDUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; }
+      else prog.owned["foil_" + ty] = 1;
+    }
+    prog.cap.got[o.id] = (prog.cap.got[o.id] || 0) + 1;
+    return r;
+  }
+  const capLine = (r) => r.o.kind === "item" ? `${r.label} (${r.sub.toLowerCase()})${r.dupe ? `, a double: +${r.dupe} glitter stars` : ""}`
+    : r.o.kind === "foil" ? `Gold foil ${r.sub} style${r.dupe ? `, a double: +${r.dupe} glitter stars` : ""}`
+    : r.o.kind === "xp" ? `${r.label} for ${r.sub}` : r.label;
   function openCapsule(free) {
     capDay();
     if (capBusy || capOut()) { sfx("nope"); return; }
     if (free) { if (prog.cap.free === dayKey()) return; prog.cap.free = dayKey(); }
     else { if (prog.stamps < CAP_COST) { sfx("nope"); return; } prog.stamps -= CAP_COST; }
     prog.cap.today++; prog.cap.n++;
-    const o = capRoll();
-    let res;
-    if (o.prize) {
-      prog.cap.since = 0;
-      const all = capItems(), pick = all[Math.floor(Math.random() * all.length)];
-      if (!prog.owned[pick.key]) { prog.owned[pick.key] = 1; res = { o, prize: pick, text: `Pack prize: ${pick.name}! Wear it in the Wardrobe.` }; }
-      else { prog.gstars += CAP_DUPE; prog.cap.dupes = (prog.cap.dupes || 0) + 1; res = { o, prize: pick, dupe: true, text: `Pack prize: ${pick.name}, but you have it already. It turns into ${CAP_DUPE} glitter stars!` }; }
-    } else { prog.cap.since++; o.give(); res = { o, text: `You got ${o.label}.` }; }
-    prog.cap.got[o.id] = (prog.cap.got[o.id] || 0) + 1;
+    const cards = capRoll().map(capGive);
+    const best = Math.max(...cards.map((r) => RAR[r.rar].glow));
+    prog.cap.since = best >= RAR.epic.glow ? 0 : (prog.cap.since || 0) + 1;
+    prog.cap.sinceL = best >= RAR.legend.glow ? 0 : (prog.cap.sinceL || 0) + 1;
     saveProg();
     capBusy = true; capShow = null; renderLobby();
-    packOpen(res);
+    packOpen(cards);
   }
 
   // ----- pack art
@@ -11375,151 +11435,308 @@
     c.font = `${Math.round(s * 0.11)}px ${DISPLAY_FONT}`; c.fillText("STAMPS", 0, h * 0.3);
     c.restore();
   }
-  function cardFace(c, res, cw, ch, back, t) {
+  function fitFont(c, text, size, maxW) {
+    let s = size; c.font = `${Math.round(s)}px ${DISPLAY_FONT}`;
+    while (s > 6 && c.measureText(text).width > maxW) { s *= 0.9; c.font = `${Math.round(s)}px ${DISPLAY_FONT}`; }
+  }
+  function cardIcon(c, r, s, t) {
+    const o = r.o;
+    if (o.kind === "stamp" || o.kind === "star") { prizeIcon(c, { kind: o.kind, n: o.n, col: RAR[r.rar].col }, null, s); return; }
+    if (o.kind === "item") { if (r.prize.kind === "fx") c.drawImage(r.vis, -s * 0.5, -s * 0.5, s, s); else deskArt(c, r.prize.it.id, s * 0.95, s * 0.66); return; }
+    c.drawImage(r.vis, -s * 0.55, -s * 0.55, s * 1.1, s * 1.1);
+    if (o.kind === "xp") {
+      c.save(); c.translate(s * 0.3, s * 0.3); c.fillStyle = "#7a3fc0"; c.beginPath(); c.arc(0, 0, s * 0.19, 0, 7); c.fill();
+      c.lineWidth = s * 0.03; c.strokeStyle = "#fff"; c.stroke();
+      c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(s * 0.14)}px ${DISPLAY_FONT}`; c.fillText("XP", 0, s * 0.01); c.restore();
+    } else {
+      // gold glints around a foil sticker
+      for (let i = 0; i < 3; i++) {
+        const a = t * 1.7 + i * 2.1, k = 0.5 + 0.5 * Math.sin(t * 3 + i * 2);
+        c.save(); c.translate(Math.cos(a) * s * 0.45, Math.sin(a) * s * 0.4); c.scale(k, k);
+        c.fillStyle = "#fff6c8"; c.beginPath(); for (let j = 0; j < 8; j++) { const rr = j % 2 ? s * 0.025 : s * 0.1, aa = j * Math.PI / 4; c.lineTo(Math.cos(aa) * rr, Math.sin(aa) * rr); } c.fill(); c.restore();
+      }
+    }
+  }
+  function cardFace(c, r, cw, ch, back, t) {
+    const rar = RAR[r.rar], lucky = r.lucky;
     c.save();
     rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09);
     if (back) {
-      const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); g.addColorStop(0, "#24357f"); g.addColorStop(1, "#4a2f8f");
-      c.fillStyle = g; c.fill(); c.lineWidth = cw * 0.035; c.strokeStyle = "#fff"; c.stroke();
+      const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); g.addColorStop(0, "#24357f"); g.addColorStop(1, lucky ? "#7a2f8f" : "#4a2f8f");
+      c.fillStyle = g; c.fill(); c.lineWidth = cw * 0.04; c.strokeStyle = lucky ? "#ffd23f" : "#fff"; c.stroke();
       c.save(); c.clip(); c.fillStyle = "rgba(255,255,255,0.13)";
       for (let y = -ch / 2; y < ch / 2 + 20; y += cw * 0.2) for (let x = -cw / 2; x < cw / 2 + 20; x += cw * 0.2) { c.save(); c.translate(x + ((y / (cw * 0.2)) % 2 ? cw * 0.1 : 0), y); starPath(c, cw * 0.045, 0.5); c.fill(); c.restore(); }
+      const sx = ((t * 0.5) % 1.8 - 0.4) * cw * 2 - cw;
+      const sg = c.createLinearGradient(sx - cw * 0.3, -ch / 2, sx + cw * 0.3, ch / 2);
+      sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,0.22)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = sg; c.fillRect(-cw / 2, -ch / 2, cw, ch);
       c.restore();
-      c.fillStyle = "#ffd23f"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(cw * 0.42)}px ${DISPLAY_FONT}`; c.fillText("?", 0, cw * 0.03);
+      c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillStyle = "#ffd23f"; c.font = `${Math.round(cw * 0.46)}px ${DISPLAY_FONT}`; c.fillText("?", 0, cw * 0.05);
+      if (lucky) { c.fillStyle = "#ffd23f"; c.font = `${Math.round(cw * 0.11)}px ${DISPLAY_FONT}`; c.fillText("LUCKY", 0, -ch / 2 + cw * 0.17); c.fillText("CARD", 0, ch / 2 - cw * 0.17); }
       c.restore(); return;
     }
-    const o = res.o, rb = !!o.prize;
-    c.fillStyle = "#fffdf6"; c.fill();
-    if (rb) { const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); HOLO.forEach((col, i) => g.addColorStop(Math.min(1, ((i / 4) + t * 0.15) % 1.0001), col)); c.strokeStyle = g; }
-    else c.strokeStyle = o.col;
-    c.lineWidth = cw * 0.06; c.stroke();
-    // rarity ribbon
-    c.fillStyle = rb ? "#e0478f" : o.col; rrect(c, -cw * 0.34, -ch / 2 + cw * 0.08, cw * 0.68, cw * 0.15, cw * 0.075); c.fill();
-    c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `${Math.round(cw * 0.085)}px ${DISPLAY_FONT}`;
-    c.fillText(res.dupe ? "DOUBLE!" : o.rar.toUpperCase(), 0, -ch / 2 + cw * 0.155);
-    c.save(); c.translate(0, -ch * 0.02); prizeIcon(c, o, res.prize, cw * 0.62); c.restore();
-    if (res.dupe) {
-      c.save(); c.translate(cw * 0.2, ch * 0.12); c.rotate(-0.25);
-      c.fillStyle = "#ffd23f"; starPath(c, cw * 0.2, 0.6); c.fill(); c.lineWidth = cw * 0.02; c.strokeStyle = "#b07a00"; c.stroke();
-      c.fillStyle = "#3a2800"; c.font = `${Math.round(cw * 0.1)}px ${DISPLAY_FONT}`; c.fillText("+" + CAP_DUPE, 0, cw * 0.01); c.restore();
+    c.fillStyle = r.rar === "legend" ? "#fff8e0" : "#fffdf6"; c.fill();
+    if (r.rar === "epic" || r.rar === "legend") {
+      const cols = r.rar === "legend" ? ["#fff3b0", "#e0a800", "#fff8d6", "#c98a00", "#ffe27a"] : HOLO;
+      const g = c.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2); cols.forEach((col, i) => g.addColorStop(Math.min(1, ((i / 4) + t * 0.15) % 1.0001), col)); c.strokeStyle = g;
+    } else c.strokeStyle = rar.col;
+    c.lineWidth = cw * 0.065; c.stroke();
+    if (r.rar === "legend") { // a gold shine sweeping over the card
+      c.save(); c.clip(); const sx = ((t * 0.6) % 1.6 - 0.3) * cw * 2 - cw;
+      const sg = c.createLinearGradient(sx - cw * 0.25, -ch / 2, sx + cw * 0.25, ch / 2);
+      sg.addColorStop(0, "rgba(255,226,122,0)"); sg.addColorStop(0.5, "rgba(255,226,122,0.35)"); sg.addColorStop(1, "rgba(255,226,122,0)");
+      c.fillStyle = sg; c.fillRect(-cw / 2, -ch / 2, cw, ch); c.restore();
     }
-    c.fillStyle = "#24357f"; c.font = `${Math.round(cw * (res.prize ? 0.085 : 0.095))}px ${DISPLAY_FONT}`;
-    c.fillText(res.prize ? res.prize.name : o.label, 0, ch / 2 - cw * 0.16);
+    // rarity ribbon
+    c.fillStyle = rar.col; rrect(c, -cw * 0.38, -ch / 2 + cw * 0.08, cw * 0.76, cw * 0.16, cw * 0.08); c.fill();
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
+    fitFont(c, rar.name.toUpperCase(), cw * 0.09, cw * 0.68); c.fillText(rar.name.toUpperCase(), 0, -ch / 2 + cw * 0.163);
+    c.save(); c.translate(0, -ch * 0.03); cardIcon(c, r, cw * 0.58, t); c.restore();
+    if (r.dupe) {
+      c.save(); c.translate(cw * 0.27, ch * 0.08); c.rotate(-0.25);
+      c.fillStyle = "#ffd23f"; starPath(c, cw * 0.17, 0.6); c.fill(); c.lineWidth = cw * 0.02; c.strokeStyle = "#b07a00"; c.stroke();
+      c.fillStyle = "#3a2800"; c.font = `${Math.round(cw * 0.085)}px ${DISPLAY_FONT}`; c.fillText("+" + r.dupe, 0, cw * 0.01); c.restore();
+    }
+    c.fillStyle = "#24357f"; fitFont(c, r.label, cw * 0.105, cw * 0.84);
+    c.fillText(r.label, 0, ch / 2 - (r.sub ? cw * 0.29 : cw * 0.2));
+    if (r.sub || r.dupe) { const sub = r.dupe ? "Double!" : r.sub; c.fillStyle = r.dupe ? "#b07a00" : "#5a6170"; fitFont(c, sub, cw * 0.078, cw * 0.84); c.fillText(sub, 0, ch / 2 - cw * 0.14); }
     c.restore();
   }
 
-  // ----- opening animation
-  const PO = { res: null, t: 0, last: 0, raf: 0, parts: [], popped: false, w: 0, h: 0, dpr: 1, tore: false };
-  const T_DROP = 0.55, T_SHAKE = 1.35, T_TEAR = 1.75, T_RISE = 2.35, T_CENTER = 2.75, T_FLIP = 3.15;
+  // ----- opening animation: drop, swipe (or tap) to tear, three cards fly out, tap each one to turn it over
+  const PO = { cards: [], t: 0, last: 0, raf: 0, parts: [], w: 0, h: 0, dpr: 1, phase: "pack", tear: 0, auto: false, tearT: 0, drag: null, flash: 0, flashCol: "#fff", shake: 0, doneT: 0, words: [], tick: 0 };
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const easeBack = (x) => { x = Math.min(1, Math.max(0, x)); const k = 1.7; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+  const clamp01 = (x) => Math.min(1, Math.max(0, x));
   function poSize() {
     const cv = $("packCv"); PO.dpr = Math.min(2, window.devicePixelRatio || 1);
     PO.w = innerWidth; PO.h = innerHeight; cv.width = Math.round(PO.w * PO.dpr); cv.height = Math.round(PO.h * PO.dpr);
   }
-  function packOpen(res) {
-    PO.res = res; PO.t = reduced ? T_CENTER : 0; PO.parts = []; PO.popped = false; PO.tore = false; PO.last = performance.now();
-    $("packOpen").hidden = false; $("poOk").hidden = true; $("poText").textContent = ""; $("poHint").hidden = false;
-    poSize(); sfx("paper");
+  function poLay() {
+    const S = Math.min(PO.w / 520, PO.h / 640, 1.4);
+    const cw = 150 * S, ch = 206 * S, gap = 14 * S, cx = PO.w / 2, cy = PO.h * 0.44;
+    return { S, cw, ch, cx, cy, pw: 200 * S, ph: 270 * S, slot: (i) => ({ x: cx + (i - 1) * (cw + gap), y: cy + (i === 1 ? -8 * S : 6 * S) }) };
+  }
+  function poHintSet() {
+    const ph = PO.phase;
+    $("poHint").hidden = ph === "done" || ph === "deal";
+    $("poHint").textContent = ph === "pack" ? "Swipe across the top of the pack to tear it open, or just tap it" : "Tap a card to turn it over";
+    $("poAll").hidden = ph !== "pick";
+  }
+  function packOpen(cards) {
+    PO.cards = cards.map((r, i) => {
+      r.lucky = i === 2;
+      if (r.o.kind === "xp" || r.o.kind === "foil") r.vis = stickerVis(r.type, r.o.kind === "foil" ? "foil" : undefined);
+      else if (r.o.kind === "item" && r.prize.kind === "fx") r.vis = popVis(r.prize.it.id);
+      return { r, flip: -1, popped: false, glow: RAR[r.rar].glow };
+    });
+    PO.t = 0; PO.parts = []; PO.words = []; PO.phase = "pack"; PO.tear = 0; PO.auto = false; PO.drag = null; PO.flash = 0; PO.shake = 0; PO.last = performance.now();
+    $("packOpen").hidden = false; $("poOk").hidden = true; $("poText").textContent = "";
+    poHintSet(); poSize(); sfx("paper");
     cancelAnimationFrame(PO.raf); PO.raf = requestAnimationFrame(poFrame);
   }
-  function poBurst(x, y, n, cols, sp) {
+  function poBurst(x, y, n, cols, sp, rain) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.75);
-      PO.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: 1.2 + Math.random() * 0.8, age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, k: Math.random() < 0.35 ? "star" : "conf", s: 4 + Math.random() * 6 });
+      PO.parts.push(rain
+        ? { x: Math.random() * PO.w, y: -20 - Math.random() * PO.h * 0.5, vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 120, life: 3 + Math.random(), age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8, k: Math.random() < 0.4 ? "star" : "conf", s: 5 + Math.random() * 6, fall: 0.25 }
+        : { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: 1.1 + Math.random() * 0.8, age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, k: Math.random() < 0.35 ? "star" : "conf", s: 4 + Math.random() * 6, fall: 1 });
     }
+  }
+  const flipDur = (k) => reduced ? [0, 0.25] : k.glow >= 3 ? [0.75, 0.5] : k.glow >= 2 ? [0.35, 0.42] : [0, 0.36]; // [build-up, turn]
+  function poFlip(k, at) {
+    if (k.flip >= 0 || PO.phase !== "pick") return;
+    k.flip = at ?? PO.t;
+    if (k.glow >= 2 && !reduced) sfx("charged");
+    else sfx("fold");
+  }
+  function poFlipAll() {
+    let at = PO.t;
+    for (const k of PO.cards) if (k.flip < 0) { poFlip(k, at); at += reduced ? 0.1 : 0.32; }
+  }
+  function poReveal(k, x, y, L) {
+    k.popped = true;
+    const col = RAR[k.r.rar].col, cols = k.glow >= 3 ? ["#ffd23f", "#fff3b0", "#e0a800", "#ffffff"] : k.glow >= 2 ? HOLO : [col, "#ffffff", "#ffd23f"];
+    poBurst(x, y, [14, 26, 60, 110][k.glow], cols, [220, 300, 420, 560][k.glow] * L.S);
+    sfx(["coin", "gold", "badge", "goldday"][k.glow]);
+    if (k.glow >= 2) { PO.flash = k.glow >= 3 ? 1 : 0.55; PO.flashCol = k.glow >= 3 ? "#fff3b0" : "#e9d8ff"; }
+    if (k.glow >= 3) { PO.shake = 12; poBurst(0, 0, 90, cols.concat(HOLO), 0, true); }
+    if (k.glow >= 1) PO.words.push({ text: k.glow >= 3 ? "LEGENDARY!" : k.glow >= 2 ? "EPIC!" : "RARE!", col, x, y: y - L.ch * 0.62, age: 0, big: k.glow >= 2 });
+  }
+  function poDone() {
+    PO.phase = "done"; PO.doneT = PO.t; poHintSet();
+    $("poText").textContent = "You got: " + PO.cards.map((k) => capLine(k.r)).join(" · ");
+    $("poOk").hidden = false; $("poOk").focus();
+  }
+  function poCardAt(x, y) {
+    const L = poLay();
+    for (const k of PO.cards) { const s = k.pos; if (s && Math.abs(x - s.x) < L.cw * s.sc / 2 && Math.abs(y - s.y) < L.ch * s.sc / 2) return k; }
+    return null;
   }
   function poFrame(now) {
     const dt = Math.min(0.05, (now - PO.last) / 1000); PO.last = now; PO.t += dt;
-    const t = PO.t, res = PO.res, o = res.o, cv = $("packCv"), c = cv.getContext("2d");
+    const t = PO.t, cv = $("packCv"), c = cv.getContext("2d"), L = poLay(), { S, cw, ch, cx, cy, pw, ph } = L;
     c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.clearRect(0, 0, PO.w, PO.h);
-    const S = Math.min(PO.w / 560, PO.h / 640, 1.5);
-    const cx = PO.w / 2, cy = PO.h * 0.45;
-    const pw = 200 * S, ph = 270 * S, cw = 170 * S, ch = 230 * S;
-    const hot = o.prize ? HOLO : [o.col, "#ffffff", o.col];
-    // rays behind the card after the reveal
-    if (t > T_FLIP) {
-      const k = ease((t - T_FLIP) / 0.4);
-      c.save(); c.translate(cx, cy); c.rotate(t * 0.35);
-      for (let i = 0; i < 14; i++) {
-        c.rotate(Math.PI * 2 / 14);
-        c.fillStyle = (o.prize ? HOLO[i % HOLO.length] : o.col); c.globalAlpha = 0.22 * k;
-        c.beginPath(); c.moveTo(0, 0); c.lineTo(-30 * S, -480 * S * k); c.lineTo(30 * S, -480 * S * k); c.fill();
-      }
-      c.globalAlpha = 0.5 * k; const gl = c.createRadialGradient(0, 0, 0, 0, 0, 200 * S); gl.addColorStop(0, "#fff"); gl.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = gl; c.beginPath(); c.arc(0, 0, 200 * S, 0, 7); c.fill();
-      c.restore(); c.globalAlpha = 1;
+    PO.shake = Math.max(0, PO.shake - dt * 22);
+    if (PO.shake > 0 && !reduced) c.translate((Math.random() - 0.5) * PO.shake, (Math.random() - 0.5) * PO.shake);
+    const tearY = -ph / 2 + 30 * S;
+    // --- tearing
+    if (PO.phase === "pack") {
+      if (PO.auto) PO.tear += dt * (reduced ? 9 : 2.6);
+      if (PO.tear > 0 && (PO.tick -= dt) <= 0) { PO.tick = 0.09; if (PO.tear < 1) { sfx("paper"); poBurst(cx - pw / 2 + pw * Math.min(1, PO.tear), cy + tearY, 2, ["#ffffff", ...HOLO], 120 * S); } }
+      if (PO.tear >= 1) { PO.phase = "deal"; PO.tearT = t; poHintSet(); sfx("peel"); addPo(cx, cy + tearY); }
     }
-    // the pack
-    let py = cy, prot = 0, palpha = 1;
-    if (t < T_DROP) { py = -ph + (cy + ph) * easeBack(t / T_DROP); prot = (1 - t / T_DROP) * -0.3; }
-    else if (t < T_TEAR) { const k = (t - T_DROP) / (T_TEAR - T_DROP); prot = Math.sin(t * 34) * 0.07 * k * k; py = cy + Math.sin(t * 25) * 3 * k; }
-    else { const k = ease((t - T_RISE + 0.25) / 0.6); py = cy + k * PO.h * 0.7; palpha = 1 - k; }
-    const tearY = -ph / 2 + 30 * S; // local y of the tear line
-    // card (sits inside the pack until it rises)
-    let cyCard = cy + 20 * S, cscale = 0.9;
-    if (t >= T_TEAR) { const k = ease((t - T_TEAR) / (T_RISE - T_TEAR)); cyCard = cy + 20 * S - k * 150 * S; }
-    if (t >= T_RISE) { const k = ease((t - T_RISE) / (T_CENTER - T_RISE)); cyCard = cy + 20 * S - 150 * S + k * 130 * S; cscale = 0.9 + k * 0.25; }
-    if (t >= T_CENTER) { cyCard = cy; cscale = 1.15 + Math.sin(Math.max(0, t - T_FLIP) * 2.2) * 0.02; }
-    const drawCard = () => {
-      const f = Math.min(1, Math.max(0, (t - T_CENTER) / (T_FLIP - T_CENTER)));
-      const sx = Math.abs(Math.cos(f * Math.PI)) || 0.001;
-      c.save(); c.translate(cx, cyCard); c.scale(sx * cscale, cscale * (1 + Math.sin(f * Math.PI) * 0.06));
-      cardFace(c, res, cw, ch, f < 0.5, t); c.restore();
+    const kd = t - PO.tearT; // time since the tear
+    const dealDone = reduced ? 0.05 : 1.05;
+    if (PO.phase === "deal" && kd >= dealDone) { PO.phase = "pick"; poHintSet(); }
+    // --- card positions
+    for (let i = 0; i < PO.cards.length; i++) {
+      const k = PO.cards[i], s = L.slot(i);
+      let x = s.x, y = s.y, rot = (i - 1) * 0.06, sc = i === 2 ? 1.06 : 1, inside = false;
+      if (PO.phase === "pack") { k.pos = null; continue; }
+      const st = reduced ? 0 : 0.18 + i * 0.15, p = reduced ? 1 : clamp01((kd - st) / 0.55);
+      if (p < 1) {
+        const e = easeBack(p), sx = cx, sy = cy - ph * 0.12;
+        x = sx + (s.x - sx) * e; y = sy + (s.y - sy) * ease(p) - Math.sin(p * Math.PI) * 120 * S;
+        rot = (1 - p) * (i - 1) * 0.9 + rot * p; sc = (0.55 + 0.45 * ease(p)) * sc; inside = p < 0.2;
+      } else if (k.flip < 0) {
+        y += Math.sin(t * 2.2 + i * 1.3) * 3 * S;
+        if (k.glow >= 2 && !reduced) { const a = k.glow >= 3 ? 2.2 : 1.1; x += Math.sin(t * 40 + i) * a * S * (0.6 + 0.4 * Math.sin(t * 3)); }
+      }
+      k.pos = { x, y, rot, sc, inside };
+    }
+    // --- rays behind revealed rare cards
+    for (const k of PO.cards) {
+      if (!k.popped || k.glow < 1 || !k.pos) continue;
+      const a = clamp01((t - k.popT) / 0.4) * (k.glow >= 3 ? 1 : 0.7), n = k.glow >= 3 ? 16 : 10, len = (k.glow >= 3 ? 420 : 200) * S;
+      c.save(); c.translate(k.pos.x, k.pos.y); c.rotate(t * (k.glow >= 3 ? 0.5 : 0.3));
+      for (let j = 0; j < n; j++) {
+        c.rotate(Math.PI * 2 / n); c.globalAlpha = 0.22 * a; c.fillStyle = k.glow >= 2 ? (k.glow >= 3 ? ["#ffd23f", "#fff3b0"][j % 2] : HOLO[j % HOLO.length]) : RAR[k.r.rar].col;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(-22 * S, -len); c.lineTo(22 * S, -len); c.fill();
+      }
+      c.globalAlpha = 0.45 * a; const gl = c.createRadialGradient(0, 0, 0, 0, 0, len * 0.45); gl.addColorStop(0, "#fff"); gl.addColorStop(1, "rgba(255,255,255,0)");
+      c.fillStyle = gl; c.beginPath(); c.arc(0, 0, len * 0.45, 0, 7); c.fill(); c.restore();
+    }
+    const drawK = (k) => {
+      const p = k.pos; if (!p) return;
+      let f = 0, lift = 0, pre = 0;
+      if (k.flip >= 0) {
+        const [b, d] = flipDur(k); pre = clamp01((t - k.flip) / Math.max(0.001, b)); f = clamp01((t - k.flip - b) / d);
+        lift = Math.sin(f * Math.PI) * 0.12 + (b ? pre * (1 - f) * 0.08 : 0);
+        if (f >= 0.5 && !k.popped) { k.popT = t; poReveal(k, p.x, p.y, L); }
+      }
+      const sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI)));
+      c.save(); c.translate(p.x, p.y);
+      if (pre > 0 && f === 0 && !reduced) c.translate((Math.random() - 0.5) * 6 * S * pre * k.glow, (Math.random() - 0.5) * 4 * S * pre * k.glow);
+      c.rotate(p.rot * (1 - f)); c.scale(p.sc * sx * (1 + lift), p.sc * (1 + lift));
+      // rarity glow on the back: the rarer the card, the brighter it glows (and shakes)
+      if (!k.popped && k.glow >= 1 && PO.phase !== "deal") {
+        const pulse = 0.6 + 0.4 * Math.sin(t * 5), gcol = RAR[k.r.rar].col;
+        c.save(); c.shadowColor = gcol; c.shadowBlur = (12 + k.glow * 10 + pre * 30) * S * pulse; c.fillStyle = gcol; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore();
+        if (k.glow >= 3 && Math.random() < dt * 14) poBurst(p.x + (Math.random() - 0.5) * cw, p.y + (Math.random() - 0.5) * ch, 1, ["#ffd23f", "#fff3b0"], 80 * S);
+      } else if (k.popped) { c.save(); c.shadowColor = "rgba(0,0,0,0.4)"; c.shadowBlur = 14 * S; c.shadowOffsetY = 6 * S; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
+      if (pre > 0 && f < 0.5 && k.glow >= 2) { c.save(); c.globalAlpha = pre * 0.5; c.shadowColor = "#fff"; c.shadowBlur = 40 * S * pre; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
+      cardFace(c, k.r, cw, ch, f < 0.5, t);
+      c.restore();
     };
-    if (palpha > 0) {
-      c.save(); c.globalAlpha = palpha; c.translate(cx, py); c.rotate(prot);
-      if (t < T_TEAR) {
-        packArt(c, pw, ph, t);
-        if (t > T_SHAKE) { // tear line racing across
-          const k = (t - T_SHAKE) / (T_TEAR - T_SHAKE);
-          c.strokeStyle = "#fff"; c.lineWidth = 3 * S; c.setLineDash([7 * S, 6 * S]);
-          c.beginPath(); c.moveTo(-pw / 2, tearY); c.lineTo(-pw / 2 + pw * k, tearY + Math.sin(k * 20) * 2); c.stroke(); c.setLineDash([]);
-          c.fillStyle = "#fff"; c.beginPath(); c.arc(-pw / 2 + pw * k, tearY, 5 * S, 0, 7); c.fill();
-        }
-      } else {
-        // card behind the pack body, then the body (below the tear) on top
-        c.restore(); c.save(); c.globalAlpha = 1; drawCard(); c.restore();
-        c.save(); c.globalAlpha = palpha; c.translate(cx, py); c.rotate(prot);
-        c.save(); c.beginPath(); c.rect(-pw, tearY, pw * 2, ph); c.clip(); packArt(c, pw, ph, t); c.restore();
-        // the torn-off strip flies away
-        const k = (t - T_TEAR) / 0.8;
-        if (k < 1) {
-          c.save(); c.translate(pw * 0.6 * k, -260 * S * k + 300 * S * k * k); c.rotate(k * 2.2); c.globalAlpha = palpha * (1 - k);
-          c.beginPath(); c.rect(-pw, -ph, pw * 2, ph / 2 + tearY + ph / 2); c.clip(); packArt(c, pw, ph, t); c.restore();
-        }
+    // --- the pack
+    const dropK = reduced ? 1 : clamp01(t / 0.55);
+    if (PO.phase === "pack") {
+      const py = -ph + (cy + ph) * easeBack(dropK) + Math.sin(t * 2) * 4 * S * dropK;
+      const wob = (PO.drag || PO.auto ? Math.sin(t * 40) * 0.02 : Math.sin(t * 1.6) * 0.03) * dropK + (1 - dropK) * -0.3;
+      c.save(); c.translate(cx, py); c.rotate(wob); packArt(c, pw, ph, t);
+      // the tear line: dashed where it's still whole, ragged and open where it's torn
+      const tx = -pw / 2 + pw * Math.min(1, PO.tear);
+      c.save(); c.setLineDash([7 * S, 6 * S]); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 2.5 * S;
+      c.beginPath(); c.moveTo(tx, tearY); c.lineTo(pw / 2, tearY); c.stroke(); c.restore();
+      if (PO.tear > 0) {
+        c.fillStyle = "#1b1440"; c.beginPath(); c.moveTo(-pw / 2, tearY - 2 * S);
+        for (let x = -pw / 2; x <= tx; x += 6 * S) c.lineTo(x, tearY + ((x / (6 * S)) % 2 ? -3 : 3) * S);
+        c.lineTo(tx, tearY + 2 * S); c.lineTo(-pw / 2, tearY + 4 * S); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(tx, tearY, 6 * S, 0, 7); c.fill();
+      }
+      // a little hand-swipe hint arrow
+      if (PO.tear === 0 && t > 1.1 && !reduced) {
+        const a = ((t - 1.1) % 1.6) / 1.6;
+        c.globalAlpha = Math.sin(a * Math.PI); c.fillStyle = "#fff"; c.beginPath();
+        const hx = -pw / 2 + pw * a; c.moveTo(hx + 12 * S, tearY - 14 * S); c.lineTo(hx - 2 * S, tearY - 22 * S); c.lineTo(hx - 2 * S, tearY - 6 * S); c.fill(); c.globalAlpha = 1;
       }
       c.restore();
-    } else drawCard();
-    if (!PO.tore && t >= T_TEAR) { PO.tore = true; sfx("peel"); poBurst(cx, cy - ph / 2 + 30 * S, 14, ["#ffffff", ...HOLO], 260 * S); }
-    if (!PO.popped && t >= T_FLIP) {
-      PO.popped = true;
-      poBurst(cx, cy, o.prize ? 90 : o.rar === "Rare" ? 60 : 36, hot.concat(["#ffd23f"]), (o.prize ? 520 : 400) * S);
-      sfx(o.prize ? "badge" : o.rar === "Rare" ? "gold" : "coin");
-      $("poText").textContent = res.text; $("poHint").hidden = true; $("poOk").hidden = false; $("poOk").focus();
+    } else {
+      // cards still inside the pack go behind it, the rest in front
+      for (const k of PO.cards) if (k.pos && k.pos.inside) drawK(k);
+      const out = ease((kd - 0.45) / 0.55), py = cy + out * PO.h * 0.75;
+      if (out < 1 && !reduced) {
+        c.save(); c.globalAlpha = 1 - out; c.translate(cx, py);
+        c.save(); c.beginPath(); c.rect(-pw, tearY, pw * 2, ph); c.clip(); packArt(c, pw, ph, t); c.restore(); c.restore();
+      }
+      const fk = kd / 0.85;
+      if (fk < 1 && !reduced) {
+        c.save(); c.translate(cx + pw * 0.7 * fk, cy - 260 * S * fk + 320 * S * fk * fk); c.rotate(fk * 2.4); c.globalAlpha = 1 - fk;
+        c.beginPath(); c.rect(-pw, -ph, pw * 2, ph / 2 + tearY + ph / 2); c.clip(); packArt(c, pw, ph, t); c.restore();
+      }
+      for (const k of PO.cards) if (k.pos && !k.pos.inside) drawK(k);
     }
+    // all turned over?
+    if (PO.phase === "pick" && PO.cards.every((k) => k.popped) && t - Math.max(...PO.cards.map((k) => k.popT)) > 0.35) poDone();
+    // big words
+    for (const w of PO.words) {
+      w.age += dt; const a = clamp01(1.6 - w.age), sc = w.age < 0.25 ? easeBack(w.age / 0.25) : 1;
+      if (a <= 0) continue;
+      c.save(); c.globalAlpha = a; c.translate(w.x, w.y - w.age * 12 * S); c.scale(sc, sc); c.rotate(-0.06);
+      c.font = `${Math.round((w.big ? 34 : 24) * S)}px ${DISPLAY_FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+      c.lineWidth = 6 * S; c.strokeStyle = "#1b1440"; c.strokeText(w.text, 0, 0); c.fillStyle = w.col; c.fillText(w.text, 0, 0); c.restore();
+    }
+    PO.words = PO.words.filter((w) => w.age < 1.6);
     // particles
     for (const p of PO.parts) {
-      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * S * dt; p.vx *= 0.99; p.rot += p.vr * dt;
-      const a = 1 - p.age / p.life; if (a <= 0) continue;
+      p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * S * dt * p.fall; p.vx *= 0.99; p.rot += p.vr * dt;
+      const a = Math.min(1, 1.4 * (1 - p.age / p.life)); if (a <= 0) continue;
       c.save(); c.globalAlpha = a; c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col;
       if (p.k === "star") { starPath(c, p.s * S * 1.1, 0.45); c.fill(); } else c.fillRect(-p.s * S / 2, -p.s * S / 4, p.s * S, p.s * S / 2);
       c.restore();
     }
     PO.parts = PO.parts.filter((p) => p.age < p.life);
+    // screen flash
+    if (PO.flash > 0) { c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.globalAlpha = reduced ? PO.flash * 0.3 : PO.flash * 0.75; c.fillStyle = PO.flashCol; c.fillRect(0, 0, PO.w, PO.h); c.globalAlpha = 1; PO.flash = Math.max(0, PO.flash - dt * 1.8); }
     if (!$("packOpen").hidden) PO.raf = requestAnimationFrame(poFrame);
   }
+  function addPo(x, y) { poBurst(x, y, 18, ["#ffffff", ...HOLO], 280 * poLay().S); }
   function packClose() {
     if ($("packOpen").hidden) return;
     $("packOpen").hidden = true; cancelAnimationFrame(PO.raf);
-    capBusy = false; capShow = PO.res; renderLobby();
+    capBusy = false; capShow = PO.cards.map((k) => k.r); renderLobby();
   }
   $("packOpen").addEventListener("pointerdown", (e) => {
-    if (e.target === $("poOk")) return;
-    if (PO.t < T_CENTER) PO.t = T_CENTER; else if (PO.popped && PO.t > T_FLIP + 0.4) packClose();
+    if (e.target.closest && e.target.closest("button")) return;
+    const ph = PO.phase;
+    if (ph === "pack") { if (PO.t > 0.25) { PO.drag = { x: e.clientX, moved: 0 }; try { $("packOpen").setPointerCapture(e.pointerId); } catch (er) {} } }
+    else if (ph === "pick") { const k = poCardAt(e.clientX, e.clientY); if (k) poFlip(k); }
+    else if (ph === "done" && PO.t > PO.doneT + 0.4) packClose();
   });
+  $("packOpen").addEventListener("pointermove", (e) => {
+    if (!PO.drag || PO.phase !== "pack") return;
+    const dx = Math.abs(e.clientX - PO.drag.x); PO.drag.x = e.clientX; PO.drag.moved += dx;
+    PO.tear = Math.min(1, PO.tear + dx / (poLay().pw * 0.85));
+  });
+  const poUp = () => { if (!PO.drag) return; if (PO.drag.moved < 14) PO.auto = true; PO.drag = null; };
+  $("packOpen").addEventListener("pointerup", poUp);
+  $("packOpen").addEventListener("pointercancel", poUp);
   $("poOk").addEventListener("click", packClose);
+  $("poAll").addEventListener("click", poFlipAll);
   addEventListener("keydown", (e) => { if (!$("diceOv").hidden && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeDice(); } }, true);
-  addEventListener("keydown", (e) => { if ($("packOpen").hidden) return; if (e.key === "Escape" || ((e.key === "Enter" || e.key === " ") && PO.popped)) { e.preventDefault(); packClose(); } }, true);
+  addEventListener("keydown", (e) => {
+    if ($("packOpen").hidden) return;
+    const k = e.key;
+    if (k === "Escape") { e.preventDefault(); packClose(); return; }
+    if (k !== "Enter" && k !== " ") return;
+    if (e.target && e.target.tagName === "BUTTON" && !e.target.hidden) return; // let the focused button do its job
+    e.preventDefault();
+    if (PO.phase === "pack") PO.auto = true;
+    else if (PO.phase === "pick") { const n = PO.cards.find((q) => q.flip < 0); if (n) poFlip(n); }
+    else if (PO.phase === "done") packClose();
+  }, true);
   addEventListener("resize", () => { if (!$("packOpen").hidden) poSize(); });
 
   function packFan() {
@@ -11527,10 +11744,17 @@
     [[-0.28, 62, 112, 0.35], [0.26, 128, 112, 0.6], [0, 95, 102, 0]].forEach(([r, x, y, hue]) => { c.save(); c.translate(x, y); c.rotate(r); packArt(c, 104, 140, 1.2 + hue * 3, hue); c.restore(); });
     return cv;
   }
+  function capMini(r) {
+    const q = cvs(96, 96); const c = q.getContext("2d"); c.translate(48, 48);
+    if (!r.vis && (r.o.kind === "xp" || r.o.kind === "foil")) r.vis = stickerVis(r.type, r.o.kind === "foil" ? "foil" : undefined);
+    if (!r.vis && r.o.kind === "item" && r.prize.kind === "fx") r.vis = popVis(r.prize.it.id);
+    cardIcon(c, r, 80, 0.6);
+    return q;
+  }
   function capsuleBox() {
     capDay();
     const box = mk("div", "packs shop-sec");
-    const h = mk("h4", "", "Mystery sticker packs"); h.append(mk("small", "", "Tear one open and see what's inside!")); box.append(h);
+    const h = mk("h4", "", "Mystery sticker packs"); h.append(mk("small", "", "Three cards in every pack. The third is a lucky card!")); box.append(h);
     const out = capOut();
     const freeOk = prog.cap.free !== dayKey();
     const fan = mk("button", "pack-fan"); fan.type = "button"; fan.append(packFan());
@@ -11538,7 +11762,6 @@
     fan.disabled = capBusy || out || (!freeOk && prog.stamps < CAP_COST);
     fan.addEventListener("click", () => { ensureAudio(); openCapsule(freeOk); });
     const side = mk("div", "cap-side");
-    const left = capLeft().length, all = capItems().length;
     const btns = mk("div", "cap-btns");
     if (freeOk) {
       const fb = mk("button", "free", "Free pack today"); fb.type = "button"; fb.disabled = capBusy || out;
@@ -11549,28 +11772,34 @@
     pb.addEventListener("click", () => { ensureAudio(); openCapsule(false); }); btns.append(pb);
     side.append(btns);
     const res = mk("div", "cap-result"); res.setAttribute("aria-live", "polite");
-    if (capShow && capShow.prize) res.append(capShow.prize.kind === "fx" ? popVis(capShow.prize.it.id) : (() => { const q = cvs(96, 96); const c = q.getContext("2d"); c.translate(48, 48); deskArt(c, capShow.prize.it.id, 90, 60); return q; })());
-    res.append(mk("span", "", capShow ? capShow.text : `You have ${prog.stamps} stamps. Packs opened today: ${prog.cap.today} of ${CAP_DAY}.`));
+    if (capShow) { const ic = mk("span", "cap-icons"); for (const r of capShow) ic.append(capMini(r)); res.append(ic, mk("span", "", "Last pack: " + capShow.map(capLine).join(" · "))); }
+    else res.append(mk("span", "", `You have ${prog.stamps} stamps. Packs opened today: ${prog.cap.today} of ${CAP_DAY}.`));
     side.append(res);
     const meter = mk("div", "cap-meter");
-    const to = CAP_PITY - prog.cap.since;
-    meter.append(mk("span", "", `Lucky meter: a pack prize is guaranteed in ${to} ${to === 1 ? "pack" : "packs"} at most.`));
-    const bar = mk("div", "tbar"); const f = mk("i"); f.style.width = `${Math.round(100 * prog.cap.since / (CAP_PITY - 1))}%`; bar.append(f); meter.append(bar);
+    const m1 = CAP_PITY - (prog.cap.since || 0), m2 = CAP_LPITY - (prog.cap.sinceL || 0);
+    const bar = (k, cls) => { const b = mk("div", "tbar " + cls); const f = mk("i"); f.style.width = `${Math.round(100 * k)}%`; b.append(f); return b; };
+    meter.append(mk("span", "", `Epic meter: an Epic or better is guaranteed in ${m1} ${m1 === 1 ? "pack" : "packs"} at most.`), bar((prog.cap.since || 0) / (CAP_PITY - 1), "epic"));
+    meter.append(mk("span", "", `Legendary meter: a Legendary is guaranteed in ${m2} ${m2 === 1 ? "pack" : "packs"} at most.`), bar((prog.cap.sinceL || 0) / (CAP_LPITY - 1), "legend"));
     side.append(meter);
-    const tbl = mk("table", "cap-odds");
-    tbl.innerHTML = "<caption class='small' style='text-align:left'>The real chances for every pack</caption><thead><tr><th>Prize</th><th style='text-align:right'>Chance</th><th style='text-align:right'>You got</th></tr></thead>";
-    const tb = mk("tbody");
-    for (const o of CAP_ODDS) {
-      const tr = mk("tr", o.prize ? "prize" : "");
-      const td = mk("td", "", o.prize ? `Pack prize (you have ${all - left} of ${all})` : o.label);
-      const rt = mk("span", "rar", o.rar); rt.style.background = o.prize ? "linear-gradient(90deg,#ff8ad1,#a96eff,#50aaff)" : o.col; td.append(rt);
-      const b = mk("i", "bar"); b.style.width = `${o.w * 2}%`; b.style.background = o.prize ? "linear-gradient(90deg,#ff8ad1,#a96eff,#50aaff,#5bd77a,#ffd23f)" : o.col; td.append(b);
-      tr.append(td, mk("td", "p", `${o.w}% (1 in ${Math.round(100 / o.w * 10) / 10})`), mk("td", "p", String(prog.cap.got[o.id] || 0)));
-      tb.append(tr);
-    }
-    tbl.append(tb); side.append(tbl);
+    const allI = capItems().length, haveI = allI - capLeft().length, haveF = ORDER.length - foilLeft().length;
+    side.append(mk("span", "small", `Collection: ${haveI} of ${allI} Epic prizes · ${haveF} of ${ORDER.length} Gold foil styles (wear them in the Wardrobe).`));
+    const table = (cap, list) => {
+      const tbl = mk("table", "cap-odds");
+      tbl.innerHTML = `<caption class='small' style='text-align:left'>${cap}</caption><thead><tr><th>Card</th><th style='text-align:right'>Chance</th><th style='text-align:right'>You got</th></tr></thead>`;
+      const tb = mk("tbody");
+      for (const o of list) {
+        const rr = RAR[o.rar], tr = mk("tr", rr.glow >= 2 ? "prize" : "");
+        const td = mk("td", "", capLabel(o));
+        const rt = mk("span", "rar", rr.name); rt.style.background = rr.col; td.append(rt);
+        const b = mk("i", "bar"); b.style.width = `${Math.max(2, o.w)}%`; b.style.background = rr.col; td.append(b);
+        tr.append(td, mk("td", "p", `${o.w}%`), mk("td", "p", String(prog.cap.got[o.id] || 0)));
+        tb.append(tr);
+      }
+      tbl.append(tb); return tbl;
+    };
+    side.append(table("Cards 1 and 2 (the real chances)", CAP_SLOT), table("Card 3, the lucky card (the real chances)", CAP_LUCKY));
     box.append(fan, side);
-    box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Prizes are picked by chance with the odds above. Each pack prize is one of the ${all} prizes, all equally likely, so you can get one twice; a double turns into ${CAP_DUPE} glitter stars. ${settings.devNoLimit ? "Daily limit is off (developer menu)." : `Max ${CAP_DAY} packs a day.`} Opened in total: ${prog.cap.n}. On average a pack gives back about 29 stamps and 0.4 glitter stars plus an 8% prize chance, so stamps for research go further when you just save them.`));
+    box.append(mk("p", "small", `Packs cost stamps you earn by playing, never real money. Every card is picked by chance with the odds above. An Epic prize is one of the ${allI} desk mats and pop effects, a Legendary is the Gold foil style for one of the ${ORDER.length} stickers, all equally likely, so you can get one twice: a double Epic turns into ${CAP_DUPE} glitter stars, a double Legendary into ${CAP_LDUPE}. Sticker XP goes to one of the stickers you have. ${settings.devNoLimit ? "Daily limit is off (developer menu)." : `Max ${CAP_DAY} packs a day.`} Opened in total: ${prog.cap.n}. On average a pack gives back about 36 stamps and 0.6 glitter stars, so stamps for research still go further when you just save them.`));
     return box;
   }
 
