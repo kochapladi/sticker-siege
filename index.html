@@ -889,6 +889,48 @@
       water: [[330,300,150,85],[640,300,82,115]],
       rocks: [{ kind: "boot", x: 90, y: 330, r: 30, tall: true }, { kind: "leaves", x: 640, y: 505, r: 26, clear: 100 }],
     },
+    comic: {
+      name: "Comic page", style: "comic", startCoins: 240, end: "THE END", win: "cmwin",
+      blurb: "Doodles dive into ink holes and race under the page to the next panel. Nothing can hit them down there.",
+      foot: "",
+      unlock: { map: "rainy", wave: 5 },
+      bossMsg: { 5: "a coffee stain is coming!", 10: "the scissors are coming!", 15: "stains and scissors!" },
+      paths: [[[-40,90],[260,90],[260,250],[640,250],[640,90],[850,90],[850,450],[560,450],[300,450],[120,450],[120,600]]],
+      tunnels: [[0, 2], [0, 7]],
+      water: [[450,160,72,38]],
+      rocks: [{ kind: "ink", x: 450, y: 355, r: 28, tall: true }, { kind: "paperball", x: 745, y: 190, r: 24, clear: 100 }],
+    },
+    board: {
+      name: "Board game", style: "board", startCoins: 300, end: "FINISH", win: "bgwin",
+      blurb: "Every doodle rolls the dice: a long way round, or a 6 and up the ladder. Lucky squares boost stickers.",
+      foot: "",
+      unlock: { map: "comic", wave: 5 },
+      fork: [0.44, 0.44, 0.12],
+      bossMsg: { 5: "the board duster is coming!", 10: "the paint tube is coming!", 15: "duster and paint tube!" },
+      paths: [
+        [[-40,280],[140,280],[140,80],[480,80],[480,180],[760,180],[760,280],[940,280]],
+        [[-40,280],[140,280],[140,480],[480,480],[480,380],[760,380],[760,280],[940,280]],
+        [[-40,280],[140,280],[760,280],[940,280]],
+      ],
+      ladder: [2, 1],
+      lucky: [[300,180],[300,380],[620,100],[620,460]],
+      water: [[848,478,46,42]],
+      rocks: [{ kind: "books", x: 45, y: 140, r: 30, tall: true }, { kind: "cookie", x: 45, y: 430, r: 24, clear: 120 }],
+    },
+    blueprint: {
+      name: "Blueprint", style: "blueprint", startCoins: 360, end: "WORKSHOP", win: "bpwin",
+      blurb: "The hardest page. Two roads meet, and stickers only fit on the marked build pads.",
+      foot: "",
+      unlock: { map: "board", wave: 5 },
+      bossMsg: { 5: "a coffee stain is coming!", 10: "THE SHREDDER is coming!", 15: "a stain and THE SHREDDER!" },
+      paths: [
+        [[-40,110],[330,110],[330,280],[600,280],[600,450],[800,450],[800,150],[940,150]],
+        [[-40,450],[330,450],[330,280],[600,280],[600,450],[800,450],[800,150],[940,150]],
+      ],
+      pads: [[160,190],[160,370],[250,280],[420,190],[510,190],[420,370],[510,370],[700,350],[700,240],[700,525],[865,300],[865,420],[600,190],[450,525]],
+      water: [[860,62,44,30]],
+      rocks: [{ kind: "books", x: 465, y: 110, r: 28, tall: true }, { kind: "chalkbox", x: 60, y: 280, r: 26, clear: 140 }],
+    },
   };
   // things lying on the page: tall ones block the view of some stickers, some can be cleared for glitter
   const ROCKS = {
@@ -896,7 +938,11 @@
     brushjar: "brush jar", palette: "paint palette", juice: "juice box", cookie: "cookie", boot: "rain boot", leaves: "leaf pile",
   };
   const LOS = new Set(["star", "zap", "sun", "bubble", "duck"]);
-  let lakes = [], rocks = [], cleared = new Set();
+  let lakes = [], rocks = [], cleared = new Set(), pads = [], lucky = [];
+  // map features: build pads (only place to put land stickers) and lucky squares (stronger stickers)
+  const PAD_R = 26;
+  const padAt = (x, y, k = 34) => { let b = null, bd = k; for (const p of pads) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; b = p; } } return b; };
+  const onLucky = (t) => t.x != null && lucky.some((p) => Math.hypot(p.x - t.x, p.y - t.y) < 26);
   const inLake = (x, y, pad = 0) => lakes.some((l) => ((x - l.x) / (l.rx + pad)) ** 2 + ((y - l.y) / (l.ry + pad)) ** 2 <= 1);
   function sightBlocked(ax, ay, bx, by) {
     for (const o of rocks) {
@@ -912,6 +958,9 @@
     art: { edge: "#8a55e8", fill: "#fbf7ff", hatch: "rgba(138,85,232,0.12)", dash: "rgba(255,93,143,0.5)" },
     picnic: { edge: "#8b6a4a", fill: "#e3cfa8", hatch: "rgba(110,80,50,0.16)", dash: "rgba(110,80,50,0.35)" },
     rain: { edge: "#4a6a8a", fill: "#eef3f7", hatch: "rgba(74,106,138,0.13)", dash: "rgba(74,106,138,0.4)" },
+    comic: { edge: "#15161d", fill: "#fff4c7", hatch: "rgba(21,22,29,0.12)", dash: "rgba(224,82,91,0.55)", edgeW: 6 },
+    board: { edge: "#5a3d8a", fill: "#fdf8ff", hatch: "rgba(90,61,138,0.12)", dash: "rgba(90,61,138,0.4)" },
+    blueprint: { edge: "#e8f1ff", fill: "#2f67ad", hatch: "rgba(255,255,255,0.12)", dash: "rgba(255,255,255,0.5)" },
     plain: { edge: "#5d5f69", fill: "#f2f0e8", hatch: "rgba(75,77,87,0.13)", dash: "rgba(75,77,87,0.45)" },
   };
   function makePath(pts) {
@@ -929,13 +978,20 @@
     paths = MAPS[mapId].paths.map((pts) => makePath(portrait ? pts.map(([x, y]) => [y, x]) : pts));
     lakes = (MAPS[mapId].water || []).map(([x, y, rx, ry]) => portrait ? { x: y, y: x, rx: ry, ry: rx } : { x, y, rx, ry });
     rocks = (MAPS[mapId].rocks || []).map((o, i) => ({ ...o, i, x: portrait ? o.y : o.x, y: portrait ? o.x : o.y })).filter((o) => !cleared.has(o.i));
+    const pt = ([x, y]) => portrait ? { x: y, y: x } : { x, y };
+    pads = (MAPS[mapId].pads || []).map(pt);
+    lucky = (MAPS[mapId].lucky || []).map(pt);
+    // tunnel segments: doodles travel under the page there and can't be seen or hit
+    for (const [pi, si] of MAPS[mapId].tunnels || []) { const P = paths[pi]; P.segs[si].tun = true; (P.pts.tun = P.pts.tun || new Set()).add(si); }
+    // the board game's ladder is drawn as a ladder, not as road
+    if (MAPS[mapId].ladder) { const [pi, si] = MAPS[mapId].ladder, P = paths[pi]; (P.pts.tun = P.pts.tun || new Set()).add(si); P.segs[si].ladder = true; }
   }
   function posAt(d, pi = 0) {
     const P = paths[pi] || paths[0];
     for (const s of P.segs) {
       if (d <= s.start + s.len) {
         const p = Math.max(0, (d - s.start) / s.len);
-        return { x: s.ax + (s.bx - s.ax) * p, y: s.ay + (s.by - s.ay) * p, a: s.a };
+        return { x: s.ax + (s.bx - s.ax) * p, y: s.ay + (s.by - s.ay) * p, a: s.a, tun: !!s.tun, lad: !!s.ladder };
       }
     }
     const s = P.segs[P.segs.length - 1];
@@ -944,6 +1000,7 @@
   function distToPath(x, y) {
     let best = Infinity;
     for (const P of paths) for (const s of P.segs) {
+      if (s.tun) continue;
       const dx = s.bx - s.ax, dy = s.by - s.ay;
       const t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (y - s.ay) * dy) / (s.len * s.len)));
       best = Math.min(best, Math.hypot(x - (s.ax + dx * t), y - (s.ay + dy * t)));
@@ -1277,6 +1334,7 @@
     });
     const top = t.paths ? Math.max(...t.paths) : 0, late = LATE_DMG[t.type];
     if (late && top >= 4) s.dmg *= late[top >= 5 ? 1 : 0];
+    if (lucky.length && onLucky(t)) { s.dmg *= 1.2; s.range *= 1.15; s.lucky = true; }
     s.dmg *= s.dmgMul * (1 + RB.dmg);
     s.range *= 1 + RB.range;
     if (s.rate) s.rate /= 1 + RB.rate;
@@ -1530,6 +1588,53 @@
       bosses("tube");
       return q;
     }
+    // two bosses: the small one at 5, the big one at 10, both at 15 and in endless
+    const duo = (a, b) => {
+      if (w === 5) add(a, 1, 3, 0.5);
+      if (w === 10) add(b, 1, 3);
+      if (w === 15 && real === 15) { add(a, 1, 3); add(b, 1, 4); }
+      if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add(a, n, 3); add(b, Math.max(1, n - 1), 4); }
+    };
+    if (style === "comic") {
+      add("scribble", 6 + w * 2, Math.max(0.4, 0.85 - w * 0.03));
+      if (w >= 2) add("plane", 1 + Math.floor(w * 0.9), 0.5);
+      if (w >= 3) add("cat", 1 + Math.floor((w - 2) / 2), 0.6);
+      if (w >= 4) add("blot", Math.floor(w / 2), 1.3);
+      if (w >= 6) add("highlighter", w - 4, 0.6);
+      if (w >= 7) add("clip", w - 5, 1.1);
+      if (w >= 8) add("scribble", w * 2, 0.3);
+      if (w >= 9) add("staple", w - 6, 0.7);
+      if (w >= 11) add("smudge", w - 8, 1);
+      duo("stain", "scissors");
+      return q;
+    }
+    if (style === "board") {
+      add("crayon", 4 + w * 2, Math.max(0.45, 0.95 - w * 0.03));
+      if (w >= 3) add("beetle", Math.floor(w / 3), 1.5);
+      if (w >= 4) add("splodge", Math.floor(w / 2), 1.3);
+      if (w >= 5) add("glue", Math.floor((w - 3) / 2), 1.8);
+      if (w >= 6) add("chalk", 1 + Math.floor((w - 5) / 2), 1.3);
+      if (w >= 7) add("crayon", w * 2, 0.3);
+      if (w >= 8) add("snail", Math.floor((w - 5) / 3), 2);
+      if (w >= 9) add("splodge", w - 6, 0.8);
+      if (w >= 11) add("dot", w * 3, 0.18);
+      duo("duster", "tube");
+      return q;
+    }
+    if (style === "blueprint") {
+      add("staple", 4 + w * 2, Math.max(0.5, 0.95 - w * 0.03));
+      if (w >= 3) add("cat", Math.floor(w * 0.6), 0.7);
+      if (w >= 4) add("clip", Math.floor(w / 3), 1.3);
+      if (w >= 5) add("tape", 1 + Math.floor((w - 5) / 3), 2.2);
+      if (w >= 5) add("sharpie", Math.floor((w - 3) / 2), 1.2);
+      if (w >= 7) add("eraser", 1 + Math.floor((w - 7) / 2), 1.6);
+      if (w >= 7) add("highlighter", w - 4, 0.5);
+      if (w >= 8) add("staple", w * 2, 0.3);
+      if (w >= 9) add("pen", 1 + Math.floor((w - 9) / 2), 2.4);
+      if (w >= 11) add("clip", w - 7, 0.8);
+      duo("stain", "shredder");
+      return q;
+    }
     if (style === "rain") {
       add("drip", 6 + w * 2, Math.max(0.35, 0.8 - w * 0.03));
       if (w >= 2) add("frog", 1 + Math.floor(w * 0.7), 1.1);
@@ -1606,6 +1711,9 @@
     { id: "cloud",  name: "Clear skies",    desc: "Defeat the rain cloud",                 art: "duck",    lvl: 3 },
     { id: "shredder", name: "Paper jam",    desc: "Defeat the Shredder",                   art: "rocket",  lvl: 3 },
     { id: "rnwin",  name: "Rain or shine",  desc: "Win on the rainy day",                  art: "boat",    lvl: 3 },
+    { id: "cmwin",  name: "Comic hero",     desc: "Win on the comic page",                 art: "zap",     lvl: 3 },
+    { id: "bgwin",  name: "Game over, man", desc: "Win on the board game",                 art: "heart",   lvl: 3 },
+    { id: "bpwin",  name: "Master builder", desc: "Win on the blueprint",                  art: "rocket",  lvl: 3 },
     { id: "lesson", name: "Top of the class", desc: "Finish the first lesson",             art: "star",    lvl: 1 },
     { id: "lab",    name: "Lab coat",       desc: "Research something",                    art: "sun",     lvl: 1 },
     { id: "busy",   name: "Busy bee",       desc: "Finish all three daily tasks in one day", art: "heart", lvl: 2 },
@@ -2126,7 +2234,7 @@
   }
   function tracePath(c, pts) {
     c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+    for (let i = 1; i < pts.length; i++) (pts.tun && pts.tun.has(i - 1) ? c.moveTo : c.lineTo).call(c, pts[i][0], pts[i][1]);
   }
   function rrect(c, x, y, w, h, r) {
     c.beginPath();
@@ -2160,12 +2268,14 @@
       for (let d = 0; d < P.total; d += 4) {
         const p = posAt(d, pi);
         const ox = (r() - 0.5) * (ROAD - 10), oy = (r() - 0.5) * (ROAD - 10);
+        if (p.tun || p.lad) continue;
         c.beginPath(); c.moveTo(p.x + ox, p.y + oy); c.lineTo(p.x + ox + 6, p.y + oy - 6); c.stroke();
       }
     });
     if (RC.dots) paths.forEach((P, pi) => {
       for (let d = 0; d < P.total; d += 7) {
         const p = posAt(d, pi);
+        if (p.tun || p.lad) continue;
         c.fillStyle = RC.dots[Math.floor(r() * RC.dots.length)];
         c.beginPath(); c.arc(p.x + (r() - 0.5) * (ROAD - 8), p.y + (r() - 0.5) * (ROAD - 8), 1 + r() * 1.6, 0, 7); c.fill();
       }
@@ -2230,6 +2340,44 @@
           c.fillStyle = i % 3 ? "#d9b27a" : "#c08a55"; c.beginPath(); c.ellipse(x, y, 2 + r() * 3, 1.5 + r() * 2, r() * 3, 0, 7); c.fill();
         }
       }
+    } else if (style === "comic") {
+      c.fillStyle = "#fffdf6"; c.fillRect(0, 0, w, h);
+      // halftone dots in some panels, then thick ink panel borders
+      const cols = 3, rows = 2, gx = 14, pw = (w - gx * (cols + 1)) / cols, ph = (h - gx * (rows + 1)) / rows;
+      const tints = ["255,210,63", "74,168,255", "255,111,160", "95,191,90", "155,107,255", "255,138,61"];
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+        const x = gx + i * (pw + gx), y = gx + j * (ph + gx), k = i + j * cols;
+        c.fillStyle = `rgba(${tints[k]},0.22)`;
+        const st = detail ? 9 : 14;
+        for (let yy = y + 5; yy < y + ph; yy += st) for (let xx = x + 5 + ((yy / st) % 2) * st / 2; xx < x + pw; xx += st) { c.beginPath(); c.arc(xx, yy, 2.2, 0, 7); c.fill(); }
+        c.strokeStyle = "#15161d"; c.lineWidth = 4; c.strokeRect(x, y, pw, ph);
+      }
+      if (detail) {
+        c.font = '22px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif';
+        for (const [tx, x, y, col] of [["KA-POW!", 380, 520, "#e0525b"], ["ZOINKS!", 700, 330, "#2b6fd6"], ["Meanwhile...", 40, 36, "#15161d"]]) {
+          const X = portrait ? y : x, Y = portrait ? x : y;
+          if (distToPath(X + 40, Y - 8) > ROAD / 2 + 16) { c.fillStyle = col; c.fillText(tx, X, Y); }
+        }
+      }
+    } else if (style === "board") {
+      c.fillStyle = "#f3ecff"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(155,107,255,0.10)";
+      for (let x = 0; x < w; x += 60) for (let y = (x / 60) % 2 * 60; y < h; y += 120) c.fillRect(x, y, 60, 60);
+      c.strokeStyle = "#5a3d8a"; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10);
+      c.strokeStyle = "#ffd23f"; c.lineWidth = 3; c.strokeRect(13, 13, w - 26, h - 26);
+    } else if (style === "blueprint") {
+      c.fillStyle = "#1f4f8f"; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,0.10)"; c.lineWidth = 1;
+      for (let x = 0; x <= w; x += 20) { c.beginPath(); c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, h); c.stroke(); }
+      for (let y = 0; y <= h; y += 20) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); c.stroke(); }
+      c.strokeStyle = "rgba(255,255,255,0.22)";
+      for (let x = 0; x <= w; x += 100) { c.beginPath(); c.moveTo(x + 0.5, 0); c.lineTo(x + 0.5, h); c.stroke(); }
+      for (let y = 0; y <= h; y += 100) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); c.stroke(); }
+      if (detail) {
+        c.font = '16px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif'; c.fillStyle = "rgba(255,255,255,0.5)";
+        const tx = "SHEET 3 OF 3 · SCALE 1:10", X = w - 220, Y = h - 14;
+        if (distToPath(X + 80, Y - 6) > ROAD / 2 + 12) c.fillText(tx, X, Y);
+      }
     } else if (style === "rain") {
       c.fillStyle = "#edf2f6"; c.fillRect(0, 0, w, h);
       const r = rng(41);
@@ -2265,6 +2413,52 @@
     }
   }
 
+  // tunnels, ladder, lucky squares and build pads
+  // a doodle moving under the page in a tunnel: just a wobbling bump in the paper
+  function tunBump(c, e, t) {
+    const w = 1 + Math.sin(t * 12 + e.seed) * 0.15;
+    c.fillStyle = "rgba(21,22,29,0.18)"; c.beginPath(); c.ellipse(e.x, e.y, 13 * w, 7, e.a, 0, 7); c.fill();
+    c.strokeStyle = "rgba(21,22,29,0.35)"; c.lineWidth = 1.5; c.beginPath(); c.ellipse(e.x, e.y, 15 * w, 8, e.a, Math.PI, 2 * Math.PI); c.stroke();
+  }
+  function drawMapFeatures(c, detail = true) {
+    c.save(); c.lineCap = "round";
+    for (const P of paths) for (const sg of P.segs) {
+      if (sg.tun) {
+        c.setLineDash([3, 11]); c.strokeStyle = "rgba(21,22,29,0.45)"; c.lineWidth = 4;
+        c.beginPath(); c.moveTo(sg.ax, sg.ay); c.lineTo(sg.bx, sg.by); c.stroke(); c.setLineDash([]);
+        for (const [x, y] of [[sg.ax, sg.ay], [sg.bx, sg.by]]) {
+          c.fillStyle = "#15161d"; c.beginPath(); c.ellipse(x, y, 26, 17, 0, 0, 7); c.fill();
+          c.strokeStyle = "#ffd23f"; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y, 26, 17, 0, 0, 7); c.stroke();
+          c.fillStyle = "#3a3c48"; c.beginPath(); c.ellipse(x, y + 3, 16, 9, 0, 0, 7); c.fill();
+        }
+      }
+      if (sg.ladder) {
+        const nx = -Math.sin(sg.a) * 15, ny = Math.cos(sg.a) * 15;
+        c.strokeStyle = "#8b5a2b"; c.lineWidth = 6;
+        for (const k of [-1, 1]) { c.beginPath(); c.moveTo(sg.ax + nx * k, sg.ay + ny * k); c.lineTo(sg.bx + nx * k, sg.by + ny * k); c.stroke(); }
+        c.strokeStyle = "#c08a55"; c.lineWidth = 5;
+        for (let d = 14; d < sg.len; d += 22) { const x = sg.ax + Math.cos(sg.a) * d, y = sg.ay + Math.sin(sg.a) * d; c.beginPath(); c.moveTo(x - nx, y - ny); c.lineTo(x + nx, y + ny); c.stroke(); }
+        // the die at the fork
+        const x = sg.ax, y = sg.ay;
+        c.fillStyle = "#fff"; c.strokeStyle = "#5a3d8a"; c.lineWidth = 3; rrect(c, x - 17, y - 17, 34, 34, 7); c.fill(); c.stroke();
+        c.fillStyle = "#5a3d8a";
+        for (const [dx, dy] of [[-8, -8], [8, -8], [-8, 0], [8, 0], [-8, 8], [8, 8]]) { c.beginPath(); c.arc(x + dx, y + dy, 2.8, 0, 7); c.fill(); }
+      }
+    }
+    for (const p of lucky) {
+      c.fillStyle = "rgba(255,210,63,0.9)"; c.strokeStyle = "#b07a00"; c.lineWidth = 3;
+      rrect(c, p.x - 25, p.y - 25, 50, 50, 8); c.fill(); c.stroke();
+      c.save(); c.translate(p.x, p.y); starPath(c, 15, 0.5); c.fillStyle = "#fff"; c.fill(); c.restore();
+      if (detail) { c.font = '13px "Patrick Hand", sans-serif'; c.fillStyle = "#7a5200"; c.textAlign = "center"; c.fillText("LUCKY", p.x, p.y + 39); c.textAlign = "left"; }
+    }
+    for (const p of pads) {
+      c.fillStyle = "rgba(255,255,255,0.12)"; c.beginPath(); c.arc(p.x, p.y, PAD_R, 0, 7); c.fill();
+      c.setLineDash([6, 5]); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 2.5; c.beginPath(); c.arc(p.x, p.y, PAD_R, 0, 7); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = "rgba(255,255,255,0.6)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(p.x - 8, p.y); c.lineTo(p.x + 8, p.y); c.moveTo(p.x, p.y - 8); c.lineTo(p.x, p.y + 8); c.stroke();
+    }
+    c.restore();
+  }
   function renderBg() {
     if (!bg.width) return;
     bgStamp++;
@@ -2297,7 +2491,9 @@
       c.fillStyle = "#8b6a4a"; c.beginPath(); c.ellipse(ax, ay + 2, 22, 12, 0, 0, 7); c.fill();
       c.fillStyle = "#2b2023"; c.beginPath(); c.ellipse(ax, ay, 9, 5, 0, 0, 7); c.fill();
     }
-    paths.forEach((P, pi) => { const p = posAt(58, pi); pill(c, p.x, p.y, "START", "#24357f"); });
+    drawMapFeatures(c);
+    const starts = new Set();
+    paths.forEach((P, pi) => { const p = posAt(58, pi), k = Math.round(p.x) + "," + Math.round(p.y); if (starts.has(k)) return; starts.add(k); pill(c, p.x, p.y, "START", "#24357f"); });
     const end = posAt(paths[0].total - 70, 0);
     pill(c, end.x, end.y, MAPS[mapId].end || "HOMEWORK", "#e0525b");
     c.font = '18px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif';
@@ -2455,13 +2651,14 @@
   }
   function drawMiniMap(cv, id) {
     const c = cv.getContext("2d");
-    const save = { mapId, portrait, paths, W, H, lakes, rocks };
+    const save = { mapId, portrait, paths, W, H, lakes, rocks, pads, lucky };
     mapId = id; portrait = false; buildPaths();
     c.setTransform(cv.width / 900, 0, 0, cv.height / 560, 0, 0);
     paintPaper(c, MAPS[id].style, 900, 560, false);
     drawLakes(c);
     drawRoad(c, 0.5);
-    ({ mapId, portrait, paths, W, H, lakes, rocks } = save);
+    drawMapFeatures(c, false);
+    ({ mapId, portrait, paths, W, H, lakes, rocks, pads, lucky } = save);
   }
 
   // ---------- Sticker art ----------
@@ -4833,7 +5030,7 @@
     addShake(4);
   }
 
-  const onBoard = (e) => e.x >= 0 && e.y >= 0 && e.x <= W && e.y <= H;
+  const onBoard = (e) => !e.tun && e.x >= 0 && e.y >= 0 && e.x <= W && e.y <= H;
   function secondTarget(t, s, ex) {
     let best = null, bd = -1;
     for (const e of enemies) {
@@ -4895,7 +5092,14 @@
     const n = kind === "smudge" ? 14 : 22;
     for (let i = 0; i < n; i++) pts.push([r() * Math.PI * 2 * 3, 0.45 + r() * 0.65]);
     if (kind === "scribble") pts.sort((a, b) => a[0] - b[0]);
-    const pi = opts.pi ?? (def.boss ? 0 : spawnN++ % paths.length);
+    const fork = MAPS[mapId].fork;
+    let pi = opts.pi ?? (def.boss ? 0 : spawnN++ % paths.length);
+    if (fork && opts.pi == null) {
+      // board game: each doodle rolls the dice to pick its lane; a 6 takes the ladder
+      let r = Math.random() * (def.boss ? fork[0] + fork[1] : 1); pi = 0;
+      while (pi < fork.length - 1 && r >= fork[pi]) r -= fork[pi++];
+      if (pi === 2 && started && performance.now() - (spawn.rolled || 0) > 2500) { spawn.rolled = performance.now(); const q = posAt(paths[2].segs[0].len, 2); say(q.x + 40, q.y - 34, "Rolled a 6: up the ladder!", "#5a3d8a", 1.4, 17); }
+    }
     const d0 = opts.d || 0;
     const p = posAt(d0, pi);
     if (def.boss && !opts.hp && started) bossArrive(kind, p, seed, pts);
@@ -4908,13 +5112,21 @@
     if (x < R + 4 || x > W - R - 4 || y < R + 4 || y > H - R - 4) return "Too close to the edge of the page";
     if (distToPath(x, y) < ROAD / 2 + R - 2) return "Keep stickers off the pencil road";
     const aqua = !!(TYPES[type] && TYPES[type].water);
+    if (pads.length && !aqua) {
+      const pd = padAt(x, y, 6);
+      if (!pd) return "On the blueprint, stickers only fit on the build pads";
+      if (towers.some((t) => Math.hypot(t.x - pd.x, t.y - pd.y) < 6)) return "That build pad is taken";
+    }
     if (aqua && !inLake(x, y, -12)) return lakes.length ? "Water stickers only float on water" : "There's no water on this page";
     if (!aqua && inLake(x, y, 4)) return "Only water stickers can go on the water";
     for (const o of rocks) if (Math.hypot(o.x - x, o.y - y) < o.r + R - 8) return o.clear ? `The ${ROCKS[o.kind]} is in the way. Tap it to clear it` : `The ${ROCKS[o.kind]} is in the way`;
     for (const t of towers) if (Math.hypot(t.x - x, t.y - y) < R * 2 - 4) return "Stickers can't overlap";
     return null;
   }
+  // on maps with build pads, land stickers snap onto the nearest pad
+  function snapPad(type, p) { if (!pads.length || (TYPES[type] && TYPES[type].water)) return p; const pd = padAt(p.x, p.y, 46); if (pd) { p.x = pd.x; p.y = pd.y; } return p; }
   function tryPlace(type, x, y) {
+    ({ x, y } = snapPad(type, { x, y }));
     if (type === "hero" && heroTower()) { say(x, y, "Only one hero per game", "#e0525b"); sfx("nope"); return false; }
     const cost = TYPES[type].cost;
     if (coins < cost) { say(x, y, `Need ${cost - coins} more glitter`, "#e0525b"); sfx("nope"); return false; }
@@ -5040,7 +5252,7 @@
   }
 
   function damage(e, dmg, color = "#24357f", lvl = 1, opts = {}) {
-    if (e.dead) return;
+    if (e.dead || e.tun) return;
     const def0 = ENEMIES[e.kind];
     if (opts.dodge && def0.dodge && Math.random() < def0.dodge) {
       e.roll = 1;
@@ -5153,6 +5365,7 @@
   }
 
   const canSee = (t, e) => {
+    if (e.tun) return false;
     const spy = !!(t.st && t.st.spy);
     if (e.hidden && !spy && Math.hypot(e.x - t.x, e.y - t.y) > 70) return false;
     return spy || !LOS.has(t.type) || !rocks.length || !sightBlocked(t.x, t.y, e.x, e.y);
@@ -6434,12 +6647,16 @@
         }
       }
       const d0 = e.d;
-      e.d += spd * dt;
+      e.d += spd * dt * (e.tun ? 1.4 : 1);
       for (const w of walls) if (w.pi === e.pi && w.life > 0 && d0 <= w.d + 0.5 && e.d > w.d) {
         if (def.boss) { w.life = 0; burst(w.x, w.y, 14, ["#5fe3f0", "#ffffff"], 180, "shard"); word(w.x, w.y - 30, "CRASH!", "#1fa7b8"); }
         else e.d = w.d;
       }
       const p = posAt(e.d, e.pi); e.x = p.x; e.y = p.y; e.a = p.a;
+      if (!!p.tun !== !!e.tun) {
+        e.tun = p.tun;
+        if (onBoard(e) || p.tun) { ring(e.x, e.y, 4, 26, "rgba(21,22,29,", 0.3, 3); if (settings.vfx && Math.random() < 0.35) word(e.x, e.y - 26, p.tun ? "WHOOSH!" : "POP!", "#15161d"); }
+      }
       if (e.zo) { e.x -= Math.sin(e.a) * e.zo; e.y += Math.cos(e.a) * e.zo; }
       if (def.eraser && e.x > 0 && e.y > 0 && e.x < W && e.y < H) {
         e.abil -= dt;
@@ -7216,7 +7433,7 @@
 
     for (const p of parts) if (p.k && GROUND_K[p.k]) drawK(ctx, p);
     for (const d of drops) drawDrop(ctx, d, t);
-    for (const e of enemies) drawEnemy(ctx, e, t);
+    for (const e of enemies) if (e.tun) tunBump(ctx, e, t); else drawEnemy(ctx, e, t);
     drawBeams(t);
     drawBolts();
 
@@ -8780,6 +8997,7 @@
     for (const d of drops) if (d.t >= d.fly) shadowAt(d.x, d.y + 4, 10, 4, 0.16);
     for (const o of rocks) { shadowAt(o.x + 4, o.y + 4, o.r * 1.05, o.r * 0.45, 0.22); if (o.clear) priceTag(g, o.x, o.y + o.r + 10, o.clear); }
     for (const e of enemies) {
+      if (e.tun) { tunBump(g, e, t); continue; }
       const def = ENEMIES[e.kind];
       if (e.kind === "highlighter" && settings.vfx) { g.fillStyle = "rgba(255,238,60,0.35)"; g.beginPath(); g.arc(e.x, e.y, def.r + 8 + Math.sin(t * 10) * 2, 0, 7); g.fill(); }
       if (e.kind === "pen" && settings.vfx) { g.fillStyle = `rgba(110,220,160,${(0.22 + Math.sin(t * 4) * 0.08).toFixed(3)})`; g.beginPath(); g.arc(e.x, e.y, def.r + 14, 0, 7); g.fill(); }
@@ -8872,6 +9090,7 @@
     }
     const frame = Math.floor(t * 7) % 3;
     for (const e of enemies) {
+      if (e.tun) continue;
       const def = ENEMIES[e.kind];
       const fxOn = settings.vfx;
       const fl = fxOn ? Math.max(0, Math.min(1, e.flash * 8)) : 0;
@@ -9092,7 +9311,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const Wc = G3.cssW, Hc = G3.cssH;
     for (const e of enemies) {
-      if (e.hp >= e.maxHp || e.hidden) continue;
+      if (e.hp >= e.maxHp || e.hidden || e.tun) continue;
       const def = ENEMIES[e.kind];
       const m = standeeMid(e.x, e.y, def.r * 2.2 + 8 + (e.kind === "plane" ? 14 : 0));
       const s = toScreen3(m.x, m.y, m.h), k = ppu3(m.x, m.y, m.h);
@@ -9377,6 +9596,7 @@
     const p = toBoard(e);
     hover.x = p.x; hover.y = p.y; hover.inside = p.inside;
     if (drag.active && e.pointerType === "touch") hover.y -= 34;
+    if (placing) snapPad(placing, hover);
     if (drag.active && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8) drag.moved = true;
     if (!drag.active && p.inside && started && !over && !paused && drops.length && (e.pointerType === "mouse" || e.buttons)) {
       if (use3D()) collectScreen3(p.sx, p.sy, e.pointerType === "mouse" ? 20 : 30);
@@ -9455,7 +9675,7 @@
       actions.hidden = true;
     } else {
       title = "Your sticker sheet";
-      text = waveActive ? "Tap a sticker on the page to upgrade it or peel it off." : "Drag a sticker onto the page, or tap one and then tap the page." + (rocks.some((o) => o.clear) ? " Things with a price tag can be cleared: tap them." : "") + (lakes.length ? " Rubber Ducks and Paper Boats go on the water." : "");
+      text = waveActive ? "Tap a sticker on the page to upgrade it or peel it off." : "Drag a sticker onto the page, or tap one and then tap the page." + (rocks.some((o) => o.clear) ? " Things with a price tag can be cleared: tap them." : "") + (lakes.length ? " Rubber Ducks and Paper Boats go on the water." : "") + (pads.length ? " Land stickers only fit on the round build pads." : "") + (lucky.length ? " Stickers on a lucky square hit harder and reach further." : "");
       key = "idle|" + waveActive;
       actions.hidden = true;
     }
@@ -9483,7 +9703,7 @@
       : ty === "sun" ? `${Math.round(st.dmg)}–${Math.round(st.dmg * (1 + st.maxHeat))} damage per second`
       : ty === "zap" ? `${Math.round(st.dmg)} damage, chains to ${st.chains}`
       : `${Math.round(st.dmg)} damage`;
-    return `${main} · range ${Math.round(st.range)}${st.rate ? ` · every ${st.rate.toFixed(2)}s` : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
+    return `${main} · range ${Math.round(st.range)}${st.rate ? ` · every ${st.rate.toFixed(2)}s` : ""}${st.lucky ? " · lucky square: +20% damage, +15% range" : ""}${t.buffed ? " · boosted" : ""}${t.stun > 0 ? " · knocked out" : ""}`;
   }
   const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const upanel = $("upanel");
