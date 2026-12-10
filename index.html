@@ -322,6 +322,7 @@
   .up-buy.poor { background: #a9b0bf; }
   .up-note { font-size: 13px; color: var(--muted); line-height: 1.25; }
   .up-note.done { color: #2f8a4c; font-weight: 600; }
+  .up-sell.armed, .info-actions .btn.sell.armed { background: var(--danger); color: #fff; }
   .up-sell { font: inherit; font-size: 15px; border: 1.5px solid var(--danger); color: var(--danger); background: #fff; border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: pointer; margin-top: auto; }
   .up-buy:focus-visible, .up-sell:focus-visible, .up-close:focus-visible, .ub-cell:focus-visible, .ub-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .ub-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -4988,8 +4989,21 @@
     saveProg(); sfx("upgrade"); earn("unlock");
     renderUBook(); panelKey = "";
   }
+  // peeling a sticker off needs a second tap within 3 seconds
+  let sellArm = null, sellArmT = 0;
+  const sellArmed = (t) => !!t && sellArm === t && performance.now() < sellArmT;
+  const sellLabel = (t) => sellArmed(t) ? `Tap again to peel off · +${refund(t)}` : `Peel off · +${refund(t)}`;
+  function disarmSell() { if (!sellArm) return; sellArm = null; panelKey = ""; infoKey = ""; updateInfo(true); }
+  function askSell(t) {
+    if (!t || !towers.includes(t)) return;
+    if (sellArmed(t)) { sellArm = null; sell(t); return; }
+    sellArm = t; sellArmT = performance.now() + 3000;
+    sfx("tink"); panelKey = ""; infoKey = ""; updateInfo(true);
+    setTimeout(() => { if (sellArm === t && performance.now() >= sellArmT - 20) disarmSell(); }, 3000);
+  }
   function sell(t) {
     if (!t) return;
+    sellArm = null;
     const r = refund(t);
     coins += r;
     towers = towers.filter((o) => o !== t);
@@ -9405,7 +9419,7 @@
       const o = rocks.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < q.r + 6 || Math.hypot(q.x - p.x, q.y - q.r * 0.5 - p.y) < q.r);
       if (o) { selected = null; updateInfo(true); tapRock(o); return; }
     }
-    selected = hit === selected ? null : hit;
+    selected = hit === selected ? null : hit; sellArm = null;
     if (hit) hit.pop = 0.35;
     updateInfo(true);
   });
@@ -9422,10 +9436,11 @@
       text = L < 10 ? `XP ${Math.floor(selected.xp)} of ${xpNeed(L)} · Next: ${hd.levels[L + 1]}` : "Max level. Legendary!";
       text += " · " + hd.abilities.map((ab) => L >= ab.lvl ? `${ab.name}: ${ab.desc}` : `${ab.name} unlocks at level ${ab.lvl}`).join(" · ");
       if (selected.stun > 0) text += " · knocked out for a moment";
-      key = `hero|${L}|${Math.floor(selected.xp / 5)}|${selected.stun > 0}`;
+      key = `hero|${L}|${Math.floor(selected.xp / 5)}|${selected.stun > 0}|${sellArmed(selected)}`;
       if (force || key !== infoKey) {
         actions.hidden = false; $("upBtn").hidden = true;
-        $("sellBtn").textContent = `Peel off · +${refund(selected)}`;
+        $("sellBtn").textContent = sellLabel(selected);
+        $("sellBtn").classList.toggle("armed", sellArmed(selected));
       }
     } else if (selected) {
       title = TYPES[selected.type].name;
@@ -9490,7 +9505,7 @@
     if (!t) { if (!upanel.hidden) upanel.hidden = true; panelKey = ""; return; }
     const side = t.x > W / 2 ? "left" : "right";
     const states = [0, 1, 2].map((pi) => pathState(t, pi));
-    const key = [side, Math.floor(t.bank || 0), t.paths.join(""), states.map((st) => st.kind + (st.cost ? (coins >= st.cost) : "")).join(","), t.stun > 0, !!t.buffed].join("|");
+    const key = [side, Math.floor(t.bank || 0), t.paths.join(""), states.map((st) => st.kind + (st.cost ? (coins >= st.cost) : "")).join(","), t.stun > 0, !!t.buffed, sellArmed(t)].join("|");
     if (key === panelKey) return;
     panelKey = key;
     upanel.hidden = false;
@@ -9535,8 +9550,8 @@
       cb.addEventListener("click", () => { ensureAudio(); cashOut(t); });
       upanel.append(cb);
     }
-    const sellB = mk("button", "up-sell", `Peel off · +${refund(t)}`); sellB.type = "button";
-    sellB.addEventListener("click", () => sell(t));
+    const sellB = mk("button", "up-sell" + (sellArmed(t) ? " armed" : ""), sellLabel(t)); sellB.type = "button";
+    sellB.addEventListener("click", () => askSell(t));
     upanel.append(sellB);
   }
   let ubType = "star";
@@ -9579,7 +9594,7 @@
       row.append(cells); grid.append(row);
     });
   }
-  $("sellBtn").addEventListener("click", () => sell(selected));
+  $("sellBtn").addEventListener("click", () => askSell(selected));
   $("waveBtn").addEventListener("click", () => { ensureAudio(); startWave(); });
 
   // ---------- Settings, menu, maps, sticker book ----------
@@ -10809,7 +10824,7 @@
     else if (k === "," || k === "<") buyUpgrade(selected, 0);
     else if (k === "." || k === ">") buyUpgrade(selected, 1);
     else if (k === "/" || k === "?") buyUpgrade(selected, 2);
-    else if (k === "Backspace" || k === "Delete") { if (selected) { e.preventDefault(); sell(selected); } }
+    else if (k === "Backspace" || k === "Delete") { if (selected) { e.preventDefault(); askSell(selected); } }
     else if (k === "p" || k === "P") paused = true;
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) paused = true; });
