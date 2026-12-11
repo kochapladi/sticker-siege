@@ -2338,8 +2338,8 @@
     wave: () => { osc(2300, 0.36, { type: "triangle", v: 0.05, vib: [28, 170], a: 0.01, lp: 5000, rv: 0.25 }); nz(0.32, { f: 2300, q: 4, v: 0.035, a: 0.01 }); osc(110, 0.25, { to: 48, v: 0.26, d: 0.02 }); nz(0.15, { f: 1800, q: 0.8, v: 0.1, d: 0.02, rv: 0.2 }); },
     // tower shots (kept light: they repeat a lot)
     star: (P) => { fm(1760 * rp(0.04), 0.09, { r: 2.5, i: 1.5, v: 0.038, pan: P, rv: 0.15 }); nz(0.035, { ft: "highpass", f: 6500, v: 0.03, pan: P }); },
-    hbolt: (P) => fm(1400 * rp(0.05), 0.12, { to: 2400, r: 2, i: 1, v: 0.035, pan: P, rv: 0.2 }),
-    pencil: (P) => { nz(0.05, { f: 3800 * rp(0.1), q: 2, v: 0.1, pan: P }); nz(0.04, { f: 2600, q: 2, v: 0.07, d: 0.05, pan: P }); },
+    hbolt: (P) => { const sc = [88, 91, 93, 96, 98], a = sc[Math.floor(Math.random() * 3)]; fm(NOTE(a), 0.16, { r: 3, i: 0.9, v: 0.045, pan: P, rv: 0.45 }); fm(NOTE(a + 7), 0.2, { r: 3, i: 0.7, v: 0.038, d: 0.045, pan: P, rv: 0.5 }); osc(900, 0.14, { to: 2000, v: 0.03, pan: P, rv: 0.3 }); nz(0.16, { ft: "highpass", f: 6500, v: 0.05, a: 0.02, pan: P, rv: 0.4 }); },
+    pencil: (P) => { nz(0.08, { f: 1100, to: 2800, q: 1.3, v: 0.16, a: 0.01, pan: P }); osc(950 * rp(0.08), 0.05, { to: 700, type: "triangle", v: 0.08, d: 0.06, pan: P }); nz(0.02, { f: 2200, q: 3, v: 0.12, d: 0.06, pan: P }); },
     rainbow: (P) => { osc(520 * rp(0.03), 0.3, { to: 1040, type: "triangle", v: 0.055, a: 0.02, pan: P, rv: 0.3, lp: 3000 }); osc(523, 0.3, { to: 1046, v: 0.03, a: 0.02, det: 14, pan: P }); },
     snow: (P) => { fm(2349 * rp(0.04), 0.22, { r: 3.5, i: 1.2, v: 0.035, pan: P, rv: 0.35 }); nz(0.1, { ft: "highpass", f: 7000, v: 0.025, pan: P }); },
     rocket: (P) => { nz(0.3, { f: 500, to: 2200, q: 1.4, v: 0.13, a: 0.02, pan: P, pink: true }); osc(80, 0.2, { to: 50, v: 0.12, pan: P }); nz(0.04, { f: 1200, v: 0.09, pan: P }); },
@@ -2349,14 +2349,14 @@
     bubble: (P) => { osc(380 * rp(0.15), 0.12, { to: 1100, v: 0.06, pan: P, rv: 0.2 }); osc(600 * rp(0.15), 0.08, { to: 1500, v: 0.03, d: 0.06, pan: P }); },
     thorn: (P) => { nz(0.03, { f: 3200, q: 2, v: 0.07, pan: P }); fm(1100, 0.05, { r: 1.5, i: 1, v: 0.03, pan: P, rv: 0.01 }); },
     poke: (P) => nz(0.015, { f: 2800 * rp(0.1), q: 1.5, v: 0.09, pan: P }),
-    laser: (P) => { osc(2200, 0.14, { to: 500, type: "sawtooth", v: 0.035, lp: 4000, lpTo: 900, pan: P }); osc(2210, 0.14, { to: 505, type: "square", v: 0.014, lp: 3000, pan: P }); },
+    laser: (P) => { osc(2400, 0.16, { to: 600, type: "sawtooth", v: 0.11, lp: 4500, lpTo: 1000, pan: P }); osc(2410, 0.16, { to: 605, type: "square", v: 0.05, lp: 3000, pan: P }); osc(NOTE(91), 0.05, { type: "square", v: 0.03, lp: 5000, pan: P }); nz(0.05, { ft: "highpass", f: 5000, v: 0.05, pan: P }); },
     cannon: (P) => { osc(120, 0.22, { to: 45, v: 0.26, pan: P }); nz(0.24, { ft: "lowpass", f: 1800, to: 300, v: 0.18, pan: P, pink: true, rv: 0.15 }); nz(0.03, { ft: "highpass", f: 3000, v: 0.07, pan: P }); },
-    pstar: (P) => { nz(0.18, { f: 1600 * rp(0.08), to: 4200, q: 1.6, v: 0.06, a: 0.03, pan: P }); fm(1568 * rp(0.04), 0.09, { r: 2, i: 0.8, v: 0.022, pan: P, rv: 0.2 }); },
+    pstar: (P) => { nz(0.2, { f: 1500 * rp(0.08), to: 4200, q: 1.3, v: 0.13, a: 0.03, pan: P }); fm(1568 * rp(0.04), 0.12, { r: 2, i: 0.8, v: 0.04, pan: P, rv: 0.3 }); nz(0.015, { f: 3200, q: 2, v: 0.1, d: 0.18, pan: P }); },
     cranes: () => { for (let i = 0; i < 16; i++) nz(0.04 + Math.random() * 0.03, { f: 1400 + Math.random() * 3400, q: 1.4, v: 0.06, d: i * 0.06 + Math.random() * 0.03, pan: (Math.random() * 2 - 1) * 0.8 }); [84, 88, 91, 96, 100].forEach((m, i) => fm(NOTE(m), 0.55, { r: 3, i: 1, v: 0.04, d: 0.08 + i * 0.11, rv: 0.55 })); },
-    seed: (P) => { nz(0.04, { f: 900 * rp(0.1), q: 2, v: 0.08, pan: P }); osc(300 * rp(0.08), 0.08, { to: 560, type: "triangle", v: 0.045, pan: P }); },
+    seed: (P) => { osc(260 * rp(0.08), 0.09, { to: 620, type: "triangle", v: 0.12, pan: P }); nz(0.05, { f: 900 * rp(0.1), q: 2, v: 0.16, pan: P }); osc(180, 0.08, { to: 110, v: 0.1, d: 0.05, pan: P }); },
     overgrow: () => { nz(0.7, { f: 260, to: 1300, q: 0.8, v: 0.12, a: 0.12, pink: true }); osc(90, 0.45, { to: 55, v: 0.2 }); [60, 64, 67, 72, 76].forEach((m, i) => fm(NOTE(m), 0.45, { r: 2, i: 0.6, v: 0.04, d: 0.05 + i * 0.08, rv: 0.4 })); },
     bloom: () => { [72, 76, 79, 84, 88].forEach((m, i) => fm(NOTE(m), 0.6, { r: 3, i: 0.8, v: 0.045, d: i * 0.07, rv: 0.6 })); nz(0.35, { ft: "highpass", f: 6000, v: 0.03, a: 0.05 }); },
-    bspike: (P) => { nz(0.03, { ft: "highpass", f: 5000, v: 0.06, pan: P }); osc(1800 * rp(0.06), 0.06, { to: 900, type: "square", v: 0.016, lp: 4000, pan: P }); },
+    bspike: (P) => { zapV(P, 0.06, 0.12); nz(0.05, { ft: "highpass", f: 4500, v: 0.45, pan: P }); fm(2600 * rp(0.05), 0.07, { r: 1.41, i: 1.8, v: 0.06, pan: P, rv: 0.15 }); osc(240, 0.06, { to: 120, type: "triangle", v: 0.12, pan: P }); osc(1900 * rp(0.06), 0.08, { to: 800, type: "square", v: 0.07, lp: 4500, pan: P }); },
     overload: () => { osc(60, 0.55, { to: 900, type: "sawtooth", v: 0.05, lp: 3000 }); zapV(0, 0.4, 0.09); nz(0.4, { f: 2000, to: 6000, q: 0.8, v: 0.1, d: 0.1 }); osc(120, 0.35, { to: 40, v: 0.25, d: 0.15 }); },
     powerbank: () => { [60, 67, 72, 79].forEach((m, i) => osc(NOTE(m), 0.12, { type: "square", v: 0.03, lp: 3000, d: i * 0.06 })); zapV(0, 0.2, 0.06); },
     charged: (P) => { osc(400, 0.25, { to: 1600, type: "triangle", v: 0.05, pan: P }); fm(NOTE(88), 0.3, { r: 2, i: 1, v: 0.035, d: 0.2, pan: P, rv: 0.4 }); },
@@ -2384,11 +2384,21 @@
     quiz: () => { fm(987.8, 0.6, { r: 3.01, i: 2, v: 0.08, rv: 0.4 }); fm(783.99, 0.8, { r: 3.01, i: 2, v: 0.08, d: 0.3, rv: 0.4 }); },
     goldday: () => { jingle([[79, 0, 0.1], [83, 0.08, 0.1], [86, 0.16, 0.1], [91, 0.24, 0.45]], { type: "square", v: 0.05, vib: [6, 8] }); nz(0.7, { ft: "highpass", f: 7000, v: 0.04, a: 0.1, d: 0.25, rv: 0.5 }); },
     win: () => { jingle([[72, 0, 0.12], [76, 0.13, 0.12], [79, 0.26, 0.12], [84, 0.39, 0.3], [83, 0.72, 0.12], [84, 0.85, 0.6]]); [48, 55, 64].forEach((m) => osc(NOTE(m), 0.9, { type: "triangle", v: 0.06, a: 0.02, d: 0.85, lp: 1500, rv: 0.3 })); nz(0.9, { ft: "highpass", f: 7000, v: 0.04, a: 0.2, d: 0.8, rv: 0.5 }); },
+    // hero voices: when a hero arrives, levels up or uses a power
+    cry_sparkle: () => { osc(700, 0.32, { to: 1400, st: 0.12, type: "triangle", v: 0.06, vib: [11, 40], lp: 3500, rv: 0.35 }); [84, 88, 91, 96, 100].forEach((m, i) => fm(NOTE(m), 0.3, { r: 3, i: 0.9, v: 0.045, d: 0.08 + i * 0.05, rv: 0.55 })); nz(0.5, { ft: "highpass", f: 7000, v: 0.04, a: 0.1, d: 0.1, rv: 0.5 }); },
+    cry_rex: () => { osc(190, 0.4, { to: 110, type: "sawtooth", v: 0.07, lp: 1100, lpTo: 500, vib: [10, 16], a: 0.03 }); nz(0.35, { ft: "lowpass", f: 900, v: 0.1, a: 0.03, pink: true, rv: 0.2 }); osc(80, 0.25, { to: 40, v: 0.15, d: 0.3 }); },
+    cry_hoot: () => { [0, 0.3].forEach((d, i) => osc(i ? 392 : 440, 0.24, { to: i ? 360 : 400, v: 0.12, a: 0.05, d, lp: 1400, rv: 0.4, vib: [5, 4] })); },
+    cry_pip: () => { [0, 0.13].forEach((d, i) => { osc(i ? 760 : 620, 0.1, { to: i ? 980 : 820, type: "square", v: 0.04, lp: 2200, d }); nz(0.08, { f: 1500, q: 3, v: 0.05, d }); }); osc(110, 0.2, { to: 50, v: 0.18, d: 0.3 }); },
+    cry_gizmo: () => { [79, 86, 83, 91].forEach((m, i) => osc(NOTE(m), 0.07, { type: "square", v: 0.06, lp: 4000, d: i * 0.08 })); osc(300, 0.3, { to: 900, type: "sawtooth", v: 0.025, lp: 2500, d: 0.34, rv: 0.2 }); },
+    cry_nori: () => { for (let i = 0; i < 6; i++) nz(0.035, { f: 1800 + i * 500, q: 2, v: 0.09, d: i * 0.05 }); [91, 95, 98].forEach((m, i) => fm(NOTE(m), 0.4, { r: 3.5, i: 0.8, v: 0.045, d: 0.3 + i * 0.09, rv: 0.55 })); },
+    cry_mossy: () => { osc(220, 0.45, { to: 330, type: "triangle", v: 0.08, vib: [6, 18], a: 0.08, lp: 1200, rv: 0.4 }); [67, 71, 74].forEach((m, i) => fm(NOTE(m), 0.4, { r: 2, i: 0.6, v: 0.04, d: 0.25 + i * 0.08, rv: 0.5 })); nz(0.3, { f: 600, to: 1500, q: 0.8, v: 0.05, pink: true, a: 0.1 }); },
+    cry_bolt: () => { osc(200, 0.35, { to: 1600, type: "sawtooth", v: 0.07, lp: 3000 }); zapV(0, 0.18, 0.1); fm(NOTE(88), 0.3, { r: 2, i: 1, v: 0.045, d: 0.32, rv: 0.4 }); },
+    cry_roo: () => { osc(2600, 0.16, { type: "triangle", v: 0.05, vib: [30, 200], a: 0.01, lp: 5200, rv: 0.25 }); osc(160, 0.3, { to: 480, st: 0.22, type: "triangle", v: 0.09, vib: [16, 40], d: 0.18 }); osc(90, 0.12, { to: 45, v: 0.2, d: 0.42 }); },
     // menus
     click: () => { osc(1250 * rp(0.03), 0.035, { type: "triangle", v: 0.28, lp: 3500 }); nz(0.016, { f: 3600, q: 1, v: 0.3 }); },
     tab: () => { fm(NOTE(84), 0.07, { r: 2, i: 0.8, v: 0.035, rv: 0.1 }); fm(NOTE(91), 0.09, { r: 2, i: 0.8, v: 0.03, d: 0.045, rv: 0.15 }); },
     // Coach Roo
-    ball: (P) => { nz(0.09, { f: 2400, to: 900, q: 1.2, v: 0.06, pan: P }); osc(330 * rp(0.06), 0.07, { to: 220, type: "triangle", v: 0.07, d: 0.03, pan: P }); },
+    ball: (P) => { nz(0.09, { f: 2400, to: 900, q: 1.2, v: 0.12, pan: P }); osc(330 * rp(0.06), 0.08, { to: 220, type: "triangle", v: 0.15, d: 0.03, pan: P }); },
     boing: (P) => { osc(150, 0.42, { to: 560, st: 0.3, type: "triangle", v: 0.1, vib: [16, 50], pan: P, rv: 0.2 }); osc(90, 0.16, { to: 45, v: 0.26, pan: P }); nz(0.06, { ft: "lowpass", f: 700, v: 0.14, pan: P, pink: true }); },
     swap: (P) => { nz(0.22, { f: 600, to: 3800, q: 1.4, v: 0.08, a: 0.04, pan: P }); fm(NOTE(79), 0.16, { r: 2, i: 1, v: 0.045, d: 0.18, pan: P, rv: 0.3 }); fm(NOTE(86), 0.24, { r: 2, i: 1, v: 0.045, d: 0.26, pan: P, rv: 0.35 }); osc(140, 0.12, { to: 60, v: 0.2, d: 0.2, pan: P }); },
     whistle: () => { osc(2600, 0.2, { type: "triangle", v: 0.05, vib: [30, 200], a: 0.01, lp: 5200, rv: 0.25 }); osc(2600, 0.34, { type: "triangle", v: 0.05, vib: [30, 200], a: 0.01, lp: 5200, d: 0.26, rv: 0.3 }); [72, 76, 79, 84].forEach((m, i) => fm(NOTE(m), 0.35, { r: 3, i: 1.2, v: 0.05, d: 0.45 + i * 0.07, rv: 0.4 })); },
@@ -2428,7 +2438,7 @@
     // keep busy fights from turning into mush: drop small sounds when a lot is already playing
     const R = AU.recent; while (R.length && now - R[0] > 180) R.shift();
     if (SFX_LOW[name] && R.length > 10) return;
-    if (R.length > 22) return;
+    if (R.length > 22 && !name.startsWith("cry_")) return;
     R.push(now); lastSfx[name] = now;
     try { f(x === undefined ? 0 : Math.max(-0.75, Math.min(0.75, (x / W) * 1.5 - 0.75))); } catch (e) {}
   }
@@ -6114,7 +6124,7 @@
     fx({ x: h.x, y: h.y - 20, vx: 0, vy: -60, life: 0.9, max: 0.9, size: 14, color: "#ffd23f", shape: "bigstar", g: 0, rot: 0 });
     say(h.x, h.y - 48, `Level ${h.hlvl}! ${hd.levels[h.hlvl]}`, "#b07a00", 2.2, 20);
     word(h.x, h.y - 80, h.hlvl === 10 ? "LEGEND!" : "LEVEL UP!", "#e0a800", true);
-    sfx("levelup");
+    sfx(h.hlvl === 10 ? "win" : "levelup"); sfx("cry_" + h.hero);
     for (const ab of hd.abilities) if (ab.lvl === h.hlvl) toast(`${hd.name} learned ${ab.name}! Its button is beside the sticker sheet.`);
     if (h.hlvl === 10) {
       earn("legend");
@@ -6127,7 +6137,7 @@
     ring(h.x, h.y, R, R * 4, "rgba(214,120,255,", 0.6, 6);
     burst(h.x, h.y, 24, RAINBOW, 220, "spark");
     word(h.x, h.y - 52, HEROES[h.hero].name.toUpperCase() + "!", "#b45ccc", true);
-    sfx("levelup");
+    sfx("levelup"); sfx("cry_" + h.hero);
   }
   function heroUpdate(t, dt) {
     const H = heroStats(t.hero, t.hlvl);
@@ -6155,8 +6165,8 @@
           shots.push({ kind: "cannon", sx: t.x + 10, sy: t.y - 12, tx: lead.x, ty: lead.y, p: -i * 0.12, dur: 0.5, x: t.x, y: t.y, dmg, splash: H.splash, stun: H.stun, rot: 0 });
         }
       });
-      if (t.hero === "pip") { puffs(t.x + 14, t.y - 12, 3, "#cfd3dc"); flash(t.x + 14, t.y - 12, 14, "rgba(255,200,120,", 0.1); sfx("cannon"); }
-      else sfx("laser");
+      if (t.hero === "pip") { puffs(t.x + 14, t.y - 12, 3, "#cfd3dc"); flash(t.x + 14, t.y - 12, 14, "rgba(255,200,120,", 0.1); sfx("cannon", t.x); }
+      else sfx("laser", t.x);
       t.cd = H.rate; t.kick = 1;
       return;
     }
@@ -6521,6 +6531,7 @@
     if (!ab || h.hlvl < ab.lvl || h.abCd[i] > 0) { sfx("nope"); return; }
     const res = ABILITY[h.hero][i](h, h.hlvl);
     if (res === false || typeof res === "string") { say(h.x, h.y - 40, typeof res === "string" ? res : "No doodles to aim at yet", "#7d8597", 1.2); sfx("nope"); return; }
+    sfx("cry_" + h.hero);
     h.abCd[i] = ab.cd * (h.hero === "roo" && i === 0 && h.hlvl >= 10 ? 0.5 : 1); h.kick = 1; h.pop = 0.6;
     const glow = HERO_GLOW[h.hero] || "255,210,60";
     cinematic({ kind: "power", title: ab.name.toUpperCase() + "!", sub: HEROES[h.hero].name, col: `rgb(${glow})`, dark: `rgba(${glow},0.6)`, ray: `rgba(${glow},`, x: h.x, y: h.y, dur: 1.5, hero: h.hero, L: h.hlvl });
@@ -12760,6 +12771,11 @@
   }
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
+    { v: "1.8", date: "Dec 11, 2026", title: "Hero sounds", items: [
+      "Every hero now has its own voice when it arrives, levels up or uses a power: Sparkle's magic whinny, Rex's growl, Hoot's hoo-hoo, Pip's squawk, Gizmo's beeps, Nori's paper rustle, Mossy's hum, Bolt's buzz and Roo's whistle",
+      "Sparkle's rainbow bolts now twinkle like magic instead of a thin beep",
+      "Hero attacks are louder and clearer: Hoot's pencils, Gizmo's laser, Nori's paper stars, Mossy's seeds, Bolt's spikes and Roo's balls",
+      "Reaching level 10 plays a victory tune" ] },
     { v: "1.7", date: "Dec 11, 2026", title: "Sound update", items: [
       "New volume sliders for sound effects and music in Settings",
       "Coach Roo has his own sounds: ball throws, a springy hop, a whoosh for Sub In and a coach's whistle for Pep Talk",
