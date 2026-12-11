@@ -9897,15 +9897,45 @@
     if (K) return K;
     m3Init();
     const kit = UPG_LOOK[type], W = { B: GB(), T: GB(), glow: [] };
-    const tier = UL ? UL.tier : 0, col = UL ? (tier >= 5 ? GOLD : UL.col) : "#c9ced8";
+    // the main path keeps its own colour even at tier 5 (gold is only the trim), so the three tier-5 looks stay apart
+    const tier = UL ? UL.tier : 0, col = UL ? UL.col : "#c9ced8";
     const ht = KIT3[type].base(W, col);
     const p = UL ? UL.p : [0, 0, 0];
-    for (let i = 0; i < 3; i++) if (p[i] > 0) KIT3[type].mods[i](W, p[i], p[i] >= 5 ? GOLD : kit[i][0], p[i] >= 5);
-    // tier rings around the foot: one notch per tier of the main path
-    if (tier >= 3 && !TYPES[type].water) for (let i = 0; i < tier; i++) { const a = (i - (tier - 1) / 2) * 0.32; oc(W.B, tier >= 5 ? GOLD : UL.col, Math.sin(a) * 18.5, 1.2, Math.cos(a) * 18.5, 1.3, 1.3); }
+    for (let i = 0; i < 3; i++) if (p[i] > 0) KIT3[type].mods[i](W, p[i], kit[i][0], p[i] >= 5);
+    if (UL) upgDress3(W, type, UL);
     K = { base: gBuild(W.B), top: ht === null ? null : gBuild(W.T), ht: ht || 0, glow: W.glow };
     M3.geo.set(key, K);
     return K;
+  }
+  // ---- what every upgraded 3D sticker wears, so the path and tier read from far away (like the 2D look) ----
+  // a coloured plinth that grows with the tier, a flag with the path's symbol from tier 3, a medal for the second path
+  function pathSym3(b, i, c, x, y, z, s = 1) {
+    if (i === 0) mstar(b, c, x, y, z, 0.5 * s);
+    else if (i === 1) sp(b, c, x, y, z, 1.7 * s, 1.7 * s, 0.6 * s);
+    else { bx(b, c, x, y, z, 3.8 * s, 1.2 * s, 0.6 * s); bx(b, c, x, y, z, 1.2 * s, 3.8 * s, 0.6 * s); }
+  }
+  function upgDress3(W, type, UL) {
+    const B = W.B, tier = UL.tier, mc = UL.col, gold = tier >= 5, wet = TYPES[type].water;
+    if (!wet) {
+      cy(B, mc, 0, 0.8, 0, 17.6 + tier * 0.3, 1.6);
+      if (tier >= 3) { cy(B, WHT, 0, 0.35, 0, 19 + tier * 0.3, 0.7); tor(B, gold ? GOLD : mc, 0, 0.75, 0, 19 + tier * 0.3, 0.7, Math.PI / 2); }
+      for (let i = 0; i < tier; i++) { const a = Math.PI + (i - (tier - 1) / 2) * 0.32; oc(B, gold ? GOLD : WHT, Math.sin(a) * 18, 2.4, Math.cos(a) * 18, 1.4, 1.6); }
+      if (gold) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; cn(B, GOLD, Math.sin(a) * 19.8, 2.2, Math.cos(a) * 19.8, 1, 3); }
+    }
+    // an upright badge at the front left (the camera looks from the front): path colour, path symbol, bigger with the tier
+    // badges leaning back towards the camera at the front: main path on the left (bigger with the tier), second path on the right
+    const badge = (a, c, sym, rr, rim, spikes) => {
+      const r = wet ? 16 : 18, y = 2.2 + rr * 0.7;
+      cy(B, rim, Math.sin(a) * r, y / 2, Math.cos(a) * r - 0.6, 0.5, y);
+      gPush(B, Math.sin(a) * r, y, Math.cos(a) * r, -0.85, a, 0);
+      cy(B, rim, 0, 0, 0, rr + 0.8, 1, Math.PI / 2);
+      cy(B, c, 0, 0, 0.35, rr, 1, Math.PI / 2);
+      pathSym3(B, sym, WHT, 0, 0, 0.95, rr / 4.2);
+      if (spikes) for (let k = 0; k < 7; k++) { const b2 = -1.35 + k * 0.45; cn(B, GOLD, Math.sin(b2) * (rr + 1.6), Math.cos(b2) * (rr + 1.6), 0, 0.7, 2.2, 0, 0, -b2); }
+      gPop(B);
+    };
+    if (tier >= 2) { badge(-0.72, mc, UL.d, 3 + tier * 0.5, gold ? GOLD : WHT, gold); if (gold) W.glow.push([0, Math.sin(-0.72) * 18, 6, Math.cos(-0.72) * 18, 14, parseCol(mc), 0.5]); }
+    if (UL.sec) badge(0.72, UL.sec.col, UL.sec.i, 2.6 + UL.sec.t * 0.3, UL.sec.t >= 2 ? GOLD : WHT, false);
   }
   // ---- heroes as 3D characters (the whole figure turns to aim) ----
   const heroTier = (L) => L >= 10 ? 3 : L >= 8 ? 2 : L >= 4 ? 1 : 0;
@@ -10296,7 +10326,7 @@
   }
   function orbit3(tw, UL, t, lift) {
     const list = [];
-    if (UL.tier >= 5) list.push(["gem", GOLD, 3]);
+    if (UL.tier >= 5) { list.push(["gem", UL.col, 3]); list.push(["sparks", GOLD, 2]); }
     list.forEach(([kind, col, n], j) => {
       for (let i = 0; i < n; i++) {
         const a = t * (1.3 + j * 0.4) * (j % 2 ? -1 : 1) + i * Math.PI * 2 / n + j, r = (R + 10 + j * 6) * 1.3;
@@ -10692,6 +10722,20 @@
       const w = (def.boss ? 52 : 28) * k, hh = Math.max(3, 4 * k);
       ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(s.x - w / 2 - 1, s.y - 1, w + 2, hh + 2);
       ctx.fillStyle = e.shiny ? "#e0a800" : def.boss ? "#a0522d" : "#e0525b"; ctx.fillRect(s.x - w / 2, s.y, w * Math.max(0, e.hp / e.maxHp), hh);
+    }
+    // tier pins under every upgraded sticker, the same as the 2D look
+    for (const tw of towers) {
+      if (tw.type === "hero" || !tw.paths || tw.ghost) continue;
+      const pins = tw.paths.map((v, i) => [v, i]).filter(([v]) => v > 0);
+      if (!pins.length || !UPG_LOOK[tw.type]) continue;
+      const s = toScreen3(tw.x, tw.y + R * (tw.mega ? 1.55 : 1.15), 0), k = ppu3(tw.x, tw.y, 0);
+      pins.forEach(([v, i], j) => {
+        const px = s.x + (j - (pins.length - 1) / 2) * 15 * k, r = (v >= 5 ? 7.5 : 6.2) * k;
+        ctx.beginPath(); ctx.arc(px, s.y, r, 0, 7); ctx.fillStyle = UPG_LOOK[tw.type][i][0]; ctx.fill();
+        ctx.lineWidth = v >= 5 ? 2.2 : 1.6; ctx.strokeStyle = v >= 5 ? "#f3cf55" : "#fff"; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(9 * k)}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(v), px, s.y + 0.5);
+      });
+      ctx.textBaseline = "alphabetic";
     }
     for (const tw of towers) if (tw.mega) {
       const s = toScreen3(tw.x, tw.y + R * 1.05, 0), k = ppu3(tw.x, tw.y, 0);
@@ -12661,6 +12705,11 @@
   }
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
+    { v: "1.6", date: "Dec 11, 2026", title: "Clearer upgrades in 3D", items: [
+      "In 3D view, upgraded stickers now stand on a plinth in the colour of their main upgrade path. It grows with every tier",
+      "A badge at the front shows the path's symbol (star, dot or cross), and a second badge shows the other path you bought into",
+      "Tier numbers now appear under 3D stickers, just like on the flat page",
+      "Tier 5 stickers keep their path colour with gold trim, so the three tier 5 looks no longer blend together" ] },
     { v: "1.5", date: "Dec 11, 2026", title: "What's new", items: [
       "Patch notes: every update now gets a short list of changes right here in the menu",
       "A NEW tag on the What's new button in the lobby tells you when there is something you haven't read yet" ] },
