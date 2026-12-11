@@ -169,6 +169,9 @@
   .menu-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .menu section { display: grid; gap: 8px; }
   .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .vol { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.2em; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 12px; padding: 6px 12px; background: #fff; min-height: 44px; box-sizing: border-box; }
+  .vol input { width: 100%; accent-color: var(--ink); min-height: 28px; }
+  .vol b { font-weight: 700; text-align: right; color: var(--ink); }
   .switch {
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
     width: 100%; font: inherit; font-size: 18px; text-align: left;
@@ -872,6 +875,8 @@
         <button class="switch" type="button" role="switch" id="swAuto" aria-checked="false"><span>Auto-start waves</span><i></i></button>
         <button class="switch" type="button" role="switch" id="swFast" aria-checked="false"><span>Double speed</span><i></i></button>
         <button class="switch" type="button" role="switch" id="sw3d" aria-checked="true"><span>3D view</span><i></i></button>
+        <label class="vol"><span>Sound volume</span><input type="range" id="volSfx" min="0" max="100" step="5"><b id="volSfxV"></b></label>
+        <label class="vol"><span>Music volume</span><input type="range" id="volMus" min="0" max="100" step="5"><b id="volMusV"></b></label>
       </div>
       <p class="small">Effects: Simple keeps only small bursts, Normal adds trails, explosions and big moments, Extra adds even more sparks. The game also uses fewer particles by itself when the page gets crowded. Reduce motion stops screen shake, flashes and spinning light (it is also on when your iPad's Reduce Motion is on). 3D view tilts the page and stands the stickers and doodles up; turn it off for the flat page.</p>
     </section>
@@ -1996,7 +2001,7 @@
   ];
 
   // ---------- Settings & progress (per browser) ----------
-  const settings = { sound: true, music: true, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal", calm: false };
+  const settings = { sound: true, music: true, sfxVol: 0.9, musVol: 0.7, vfx: true, nums: true, auto: false, speed: 1, hero: "sparkle", d3: true, diff: "normal", calm: false };
   const prog = { best: { notebook: 0, crossword: 0 }, badges: {}, txp: {}, unl: {}, stamps: 0, res: {}, medals: {}, daily: null, tut: false,
     mxp: {}, gstars: 0, stk: {}, endl: {}, tour: false, owned: {}, hmax: {}, cap: { n: 0, since: 0, sinceL: 0, day: "", today: 0, free: "", got: {} }, look: { st: {}, road: "pencil", hero: {}, desk: "navy", fx: "ink" } };
   try { Object.assign(settings, JSON.parse(localStorage.getItem("stickerSiegeSettings") || "{}")); } catch (e) {}
@@ -2237,7 +2242,7 @@
     const lim = ac.createDynamicsCompressor(); // final safety limiter so the louder mix never clips
     lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
     comp.connect(AU.master).connect(lim).connect(ac.destination);
-    AU.bus = ac.createGain(); AU.bus.connect(comp);
+    AU.bus = ac.createGain(); AU.bus.gain.value = settings.sfxVol ?? 0.9; AU.bus.connect(comp);
     AU.music = ac.createGain(); AU.music.gain.value = 0; AU.music.connect(comp);
     // reverb: a generated impulse response (small, bright room), shared by every voice
     const len = Math.floor(ac.sampleRate * 1.3), ir = ac.createBuffer(2, len, ac.sampleRate);
@@ -2379,10 +2384,42 @@
     quiz: () => { fm(987.8, 0.6, { r: 3.01, i: 2, v: 0.08, rv: 0.4 }); fm(783.99, 0.8, { r: 3.01, i: 2, v: 0.08, d: 0.3, rv: 0.4 }); },
     goldday: () => { jingle([[79, 0, 0.1], [83, 0.08, 0.1], [86, 0.16, 0.1], [91, 0.24, 0.45]], { type: "square", v: 0.05, vib: [6, 8] }); nz(0.7, { ft: "highpass", f: 7000, v: 0.04, a: 0.1, d: 0.25, rv: 0.5 }); },
     win: () => { jingle([[72, 0, 0.12], [76, 0.13, 0.12], [79, 0.26, 0.12], [84, 0.39, 0.3], [83, 0.72, 0.12], [84, 0.85, 0.6]]); [48, 55, 64].forEach((m) => osc(NOTE(m), 0.9, { type: "triangle", v: 0.06, a: 0.02, d: 0.85, lp: 1500, rv: 0.3 })); nz(0.9, { ft: "highpass", f: 7000, v: 0.04, a: 0.2, d: 0.8, rv: 0.5 }); },
+    // menus
+    click: () => { osc(1250 * rp(0.03), 0.035, { type: "triangle", v: 0.28, lp: 3500 }); nz(0.016, { f: 3600, q: 1, v: 0.3 }); },
+    tab: () => { fm(NOTE(84), 0.07, { r: 2, i: 0.8, v: 0.035, rv: 0.1 }); fm(NOTE(91), 0.09, { r: 2, i: 0.8, v: 0.03, d: 0.045, rv: 0.15 }); },
+    // Coach Roo
+    ball: (P) => { nz(0.09, { f: 2400, to: 900, q: 1.2, v: 0.06, pan: P }); osc(330 * rp(0.06), 0.07, { to: 220, type: "triangle", v: 0.07, d: 0.03, pan: P }); },
+    boing: (P) => { osc(150, 0.42, { to: 560, st: 0.3, type: "triangle", v: 0.1, vib: [16, 50], pan: P, rv: 0.2 }); osc(90, 0.16, { to: 45, v: 0.26, pan: P }); nz(0.06, { ft: "lowpass", f: 700, v: 0.14, pan: P, pink: true }); },
+    swap: (P) => { nz(0.22, { f: 600, to: 3800, q: 1.4, v: 0.08, a: 0.04, pan: P }); fm(NOTE(79), 0.16, { r: 2, i: 1, v: 0.045, d: 0.18, pan: P, rv: 0.3 }); fm(NOTE(86), 0.24, { r: 2, i: 1, v: 0.045, d: 0.26, pan: P, rv: 0.35 }); osc(140, 0.12, { to: 60, v: 0.2, d: 0.2, pan: P }); },
+    whistle: () => { osc(2600, 0.2, { type: "triangle", v: 0.05, vib: [30, 200], a: 0.01, lp: 5200, rv: 0.25 }); osc(2600, 0.34, { type: "triangle", v: 0.05, vib: [30, 200], a: 0.01, lp: 5200, d: 0.26, rv: 0.3 }); [72, 76, 79, 84].forEach((m, i) => fm(NOTE(m), 0.35, { r: 3, i: 1.2, v: 0.05, d: 0.45 + i * 0.07, rv: 0.4 })); },
+    // Patch and Lucky Clover
+    fix: (P) => { for (let i = 0; i < 3; i++) nz(0.012, { f: 3200 + i * 300, q: 4, v: 0.08, d: i * 0.045, pan: P }); fm(NOTE(84), 0.18, { r: 2, i: 0.9, v: 0.04, d: 0.13, pan: P, rv: 0.3 }); fm(NOTE(88), 0.3, { r: 2, i: 0.9, v: 0.04, d: 0.2, pan: P, rv: 0.4 }); },
+    shield: (P) => { fm(1180, 0.22, { r: 1.41, i: 2.2, v: 0.05, pan: P, rv: 0.35 }); osc(220, 0.1, { to: 140, type: "triangle", v: 0.1, pan: P }); nz(0.18, { ft: "highpass", f: 7000, v: 0.03, a: 0.01, pan: P, rv: 0.3 }); },
+    hospital: () => { [0, 0.28].forEach((d) => { osc(880, 0.13, { type: "triangle", v: 0.05, d, lp: 3000 }); osc(660, 0.13, { type: "triangle", v: 0.05, d: d + 0.14, lp: 3000 }); }); [72, 76, 79, 84].forEach((m, i) => osc(NOTE(m), 0.6, { v: 0.035, a: 0.05, d: 0.6 + i * 0.06, rv: 0.5 })); },
+    lucky: (P) => { [96, 100, 103].forEach((m, i) => fm(NOTE(m) * rp(0.01), 0.12, { r: 3, i: 1, v: 0.022, d: i * 0.035, pan: P, rv: 0.35 })); },
+    jackpot: (P) => { for (let i = 0; i < 10; i++) fm(NOTE(84 + (i % 3) * 4), 0.05, { r: 2, i: 1.2, v: 0.035, d: i * 0.045, pan: P }); [84, 88, 91, 96].forEach((m) => fm(NOTE(m), 0.6, { r: 3, i: 1.5, v: 0.04, d: 0.48, pan: P, rv: 0.5 })); nz(0.6, { ft: "highpass", f: 7500, v: 0.04, a: 0.05, d: 0.48, rv: 0.5 }); },
+    // lucky dice: a wooden clack while it tumbles, then it lands
+    dice: (P) => { nz(0.03, { f: 1700 * rp(0.15), q: 2, v: 0.9, pan: P }); osc(560 * rp(0.1), 0.04, { type: "triangle", v: 0.35, pan: P }); },
+    diceland: (P) => { [0, 0.07].forEach((d, i) => { nz(0.03, { f: 1500 - i * 300, q: 4, v: 0.14, d, pan: P }); osc(480 - i * 80, 0.05, { type: "triangle", v: 0.06, d, pan: P }); }); osc(150, 0.12, { to: 70, v: 0.11, d: 0.07, pan: P }); },
+    // mystery packs
+    tear: () => { nz(0.1, { f: 1800 * rp(0.2), to: 4200, q: 0.8, v: 1, trem: [60, 0.6] }); },
+    flip: () => { nz(0.14, { f: 800, to: 3200, q: 1.2, v: 0.14, a: 0.02 }); nz(0.014, { f: 4000, q: 2, v: 0.12, d: 0.12 }); },
+    buildup: () => { nz(0.7, { f: 500, to: 5000, q: 1, v: 0.07, a: 0.5, rv: 0.3 }); osc(220, 0.7, { to: 880, type: "triangle", v: 0.04, a: 0.4, rv: 0.3, vib: [9, 8] }); },
+    epic: () => { [79, 83, 86, 91, 95].forEach((m, i) => fm(NOTE(m), 0.4, { r: 3, i: 1.4, v: 0.05, d: i * 0.05, rv: 0.5 })); nz(0.6, { ft: "highpass", f: 6500, v: 0.045, a: 0.05, rv: 0.5 }); osc(NOTE(55), 0.6, { type: "triangle", v: 0.08, lp: 1200 }); },
+    legend: () => { jingle([[72, 0, 0.12], [79, 0.12, 0.12], [84, 0.24, 0.12], [88, 0.36, 0.5]], { type: "square", v: 0.05, vib: [6, 10] }); [48, 55, 60, 64].forEach((m) => osc(NOTE(m), 1.1, { type: "triangle", v: 0.06, a: 0.03, d: 0.36, lp: 1600, rv: 0.4 })); nz(1.1, { ft: "highpass", f: 7000, v: 0.05, a: 0.2, d: 0.3, rv: 0.6 }); osc(60, 0.5, { to: 35, v: 0.3, d: 0.36 }); },
+    // danger
+    boss: () => { [0, 0.5].forEach((d, i) => { osc(NOTE(i ? 41 : 43), 0.45, { type: "sawtooth", v: 0.07, lp: 700, lpTo: 1400, a: 0.06, d, rv: 0.35 }); osc(NOTE(i ? 53 : 55), 0.45, { type: "square", v: 0.03, lp: 900, a: 0.06, d, rv: 0.3 }); }); osc(70, 0.8, { to: 32, v: 0.26, d: 0.95 }); nz(0.9, { ft: "lowpass", f: 900, to: 150, v: 0.14, d: 0.95, pink: true, rv: 0.4 }); },
+    clink: (P) => { fm(3400 * rp(0.08), 0.06, { r: 1.73, i: 2.2, v: 0.03, pan: P, rv: 0.1 }); },
+    heartbeat: () => { [0, 0.22].forEach((d, i) => { osc(68, 0.14, { to: 40, v: i ? 0.12 : 0.17, d }); nz(0.06, { ft: "lowpass", f: 300, v: 0.12, d, pink: true }); }); },
+    // legendary stickers
+    tick: (P) => { [0, 0.16].forEach((d, i) => { nz(0.012, { f: i ? 2400 : 3200, q: 6, v: 0.11, d, pan: P }); fm(i ? 1500 : 2000, 0.04, { r: 1.5, i: 1, v: 0.025, d, pan: P }); }); nz(0.25, { f: 4000, to: 900, q: 1.2, v: 0.05, d: 0.2, pan: P, rv: 0.3 }); },
+    magnet: (P) => { osc(110, 0.22, { type: "sawtooth", v: 0.04, lp: 800, vib: [24, 6], pan: P }); fm(820 * rp(0.05), 0.08, { r: 1.41, i: 2, v: 0.04, d: 0.1, pan: P, rv: 0.15 }); },
+    ink: (P) => { nz(0.16, { f: 2600 * rp(0.1), q: 1.8, v: 0.07, trem: [38, 0.9], pan: P }); osc(220, 0.06, { to: 120, type: "triangle", v: 0.04, d: 0.14, pan: P }); },
+    shimmer: (P) => { fm(1760 * rp(0.04), 0.14, { to: 2640, r: 2.01, i: 1.2, v: 0.03, pan: P, rv: 0.35 }); nz(0.08, { ft: "highpass", f: 8000, v: 0.025, pan: P, rv: 0.3 }); },
     lose: () => { jingle([[67, 0, 0.25], [66, 0.28, 0.25], [65, 0.56, 0.25], [64, 0.84, 0.8]], { type: "sawtooth", v: 0.045, vib: [5, 6] }); osc(NOTE(40), 1.2, { type: "triangle", v: 0.12, d: 0.84, lp: 600 }); },
   };
-  const SFX_GAP = { sizzle: 240, tink: 90, poke: 90, hit: 45, coin: 50, pop: 35, splat: 35 };
-  const SFX_LOW = { hit: 1, poke: 1, tink: 1, sizzle: 1, thorn: 1, star: 1, pencil: 1, pstar: 1, seed: 1, bspike: 1, snow: 1, squirt: 1, bubble: 1 };
+  const SFX_GAP = { sizzle: 240, tink: 90, poke: 90, hit: 45, coin: 50, pop: 35, splat: 35, lucky: 140, clink: 70, ball: 60, magnet: 90, shimmer: 70, click: 40, dice: 30, tear: 60, heartbeat: 900 };
+  const SFX_LOW = { lucky: 1, clink: 1, ball: 1, shimmer: 1, hit: 1, poke: 1, tink: 1, sizzle: 1, thorn: 1, star: 1, pencil: 1, pstar: 1, seed: 1, bspike: 1, snow: 1, squirt: 1, bubble: 1 };
   function sfx(name, x) {
     if (!settings.sound || !ac || !AU.bus) return;
     const f = SND[name]; if (!f) return;
@@ -2436,7 +2473,7 @@
   function musTick() {
     if (!ac || ac.state !== "running") return;
     const mode = musicMode(), duck = paused || menuOpen ? 0.4 : 1;
-    const target = mode === "end" ? 0 : (mode === "calm" ? 0.85 : 0.7) * duck;
+    const target = mode === "end" ? 0 : (mode === "calm" ? 0.85 : 0.7) * duck * 1.4 * (settings.musVol ?? 0.7);
     AU.music.gain.setTargetAtTime(target, ac.currentTime, mode === "end" ? 0.4 : 0.25);
     if (MUS.next < ac.currentTime - 0.2) MUS.next = ac.currentTime + 0.05; // tab was asleep
     while (MUS.next < ac.currentTime + 0.15) {
@@ -4950,7 +4987,7 @@
     bossCineT = clock;
     const bx = Math.max(70, Math.min(W - 70, p.x)), by = Math.max(70, Math.min(H - 70, p.y));
     cinematic({ kind: "boss", title: "BOSS INCOMING!", sub: bossName(kind), col: "#e0525b", dark: "#a8323c", tcol: "#ffe14d", ray: "rgba(255,120,110,", x: bx, y: by, dur: 2.3, mock: bossMock(kind, seed, pts) });
-    slowMo(0.5, 0.6); addShake(6); sfx("thud");
+    slowMo(0.5, 0.6); addShake(6); sfx("thud"); sfx("boss");
     if (juicy()) {
       vignette = 1;
       fx({ k: "rays", x: bx, y: by, z: 30, b: 30, r: 120, color: "rgba(255,110,100,", al: 0.7, spin: 1.5, grow: true, life: 1.4, max: 1.4, ess: true });
@@ -5601,7 +5638,7 @@
       p.kick = 1;
     }
     say(t.x, t.y - 30, "Fixed!", "#2f8a4c", 0.9, 16);
-    sfx("heal", t.x);
+    sfx("fix", t.x);
   }
   function patchTick(t, s, dt) {
     const inR = towers.filter((o) => o !== t && !o.ghost && Math.hypot(o.x - t.x, o.y - t.y) <= s.range);
@@ -5620,11 +5657,11 @@
     const st = t.stun || 0, gl = t.glue || 0, sh = t.shredT || 0, newShred = sh > 0 && !(t._psh > 0);
     if (t.shellOn && newShred) {
       t.shredT = 0; t.stun = t._ps || 0;
-      say(t.x, t.y - 34, "Too tough to chew!", "#2f8fd6", 1.1, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 150, "shard"); sfx("tink", t.x);
+      say(t.x, t.y - 34, "Too tough to chew!", "#2f8fd6", 1.1, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 150, "shard"); sfx("shield", t.x);
     } else if (t.lamOn && !(t.lamCd > 0) && (st > (t._ps || 0) + 0.3 || gl > (t._pg || 0) + 0.3 || newShred)) {
       t.stun = t._ps || 0; t.glue = t._pg || 0; if (newShred) t.shredT = 0;
       t.lamCd = t.lamRe < 99 ? t.lamRe : 12;
-      say(t.x, t.y - 34, "Blocked!", "#2f8fd6", 0.9, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 140, "shard"); sfx("tink", t.x);
+      say(t.x, t.y - 34, "Blocked!", "#2f8fd6", 0.9, 16); burst(t.x, t.y, 10, ["#cfefff", "#ffffff", "#7cc4f0"], 140, "shard"); sfx("shield", t.x);
     }
     t._ps = t.stun || 0; t._pg = t.glue || 0; t._psh = t.shredT || 0;
     t.hurtAge = disrupted(t) ? (t.hurtAge || 0) + dt : 0;
@@ -5641,8 +5678,8 @@
   function luckyFx(t) {
     if ((t.luckMsg = (t.luckMsg || 0) - 1) > 0 && t.critNow < 10) return;
     t.luckMsg = 3;
-    if (t.critNow >= 10) { word(t.x, t.y - 46, "JACKPOT HIT!", "#e0a800", true); burst(t.x, t.y, 22, ["#ffd23f", "#fff3b0", "#3cbf7a"], 220, "spark"); sfx("gold", t.x); }
-    else { say(t.x, t.y - 36, "LUCKY!", "#2f9e5a", 0.7, 16); burst(t.x, t.y - 8, 4, ["#3cbf7a", "#a8e09a", "#ffd23f"], 100, "spark"); }
+    if (t.critNow >= 10) { word(t.x, t.y - 46, "JACKPOT HIT!", "#e0a800", true); burst(t.x, t.y, 22, ["#ffd23f", "#fff3b0", "#3cbf7a"], 220, "spark"); sfx("jackpot", t.x); }
+    else { sfx("lucky", t.x); say(t.x, t.y - 36, "LUCKY!", "#2f9e5a", 0.7, 16); burst(t.x, t.y - 8, 4, ["#3cbf7a", "#a8e09a", "#ffd23f"], 100, "spark"); }
   }
   const cloverOf = () => towers.find((t) => t.type === "clover" && t.st && !t.ghost) || null;
   const dareMul = () => { const c = cloverOf(); return c && c.st.house ? 3 : 2; };
@@ -5832,7 +5869,7 @@
     const tick = () => {
       if (myRoll !== rollId) return;
       k++;
-      if (k < steps) { dieFace(1 + Math.floor(Math.random() * 6)); sfx("tink"); setTimeout(tick, 55 + k * 9); return; }
+      if (k < steps) { dieFace(1 + Math.floor(Math.random() * 6)); sfx("dice"); setTimeout(tick, 55 + k * 9); return; }
       const cl = cloverOf();
       if (n <= 2 && cl && rerollsUsed < (cl.st.reroll || 0)) {
         rerollsUsed++; dieFace(n);
@@ -5840,7 +5877,7 @@
         n = 1 + Math.floor(Math.random() * 6); k = Math.max(0, steps - 5); sfx("star");
         setTimeout(tick, 420); return;
       }
-      die.classList.remove("rolling"); dieFace(n); openDice.last = n;
+      die.classList.remove("rolling"); dieFace(n); openDice.last = n; sfx("diceland");
       const mul = n === 3 && cl && cl.st.three ? 1 : n === 5 && cl && cl.st.five ? 3 : [0, 0, 0, 0.5, 1, 2, 3][n];
       const back = Math.floor(bet * mul);
       coins += back;
@@ -5968,7 +6005,7 @@
       num(e.x, e.y - def0.r - 6, Math.max(1, Math.round(dmg)), color);
     } else e.flash = Math.max(e.flash, 0.03);
     if (def0.boss && dmg >= 20) { freeze(0.05); sfx("thud", e.x); addShake(2); }
-    else if (!opts.quiet) sfx("hit", e.x);
+    else if (!opts.quiet) sfx(def0.armor ? "clink" : "hit", e.x);
     if (e.hp <= 0) {
       e.dead = true;
       const rw = e.reward * (lootT > 0 ? 2 : 1) * (def0.boss && treasureOn() ? 2 : 1);
@@ -6196,7 +6233,7 @@
       shots.push({ kind: sp ? "hbolt" : t.hero === "roo" ? "ball" : "pencil", x: mx, y: my, target: tg, tx: tg.x, ty: tg.y, spd: sp ? 520 : 600, dmg, splash: H.splash || 0, stun: H.stun || 0, rot: 0, a });
       if (sp) { flash(mx, my, 14, "rgba(255,170,230,", 0.1); sparksToward(mx, my, a, 3, ["#ff9ec4", "#c89bff", "#ffd23f"], 160); }
     });
-    sfx(sp ? "hbolt" : t.hero === "roo" ? "poke" : "pencil");
+    sfx(sp ? "hbolt" : t.hero === "roo" ? "ball" : "pencil", t.x);
     t.cd = H.rate; t.kick = 1;
   }
   function stomp(t, H, dmg) {
@@ -6331,7 +6368,7 @@
         say(h.x, h.y - 44, "Tap a sticker to pick it up", "#7b5cff", 2, 18);
       },
       (h, L) => {
-        pepT = 6; sfx("wish");
+        pepT = 6; sfx("whistle");
         for (const t of towers) { if (disrupted(t)) fixSticker(null, t); burst(t.x, t.y, 6, ["#7b5cff", "#ffd23f", "#3cbf7a"], 120, "spark"); }
         word(h.x, h.y - 70, "YOU GOT THIS!", "#7b5cff", true);
       },
@@ -6915,7 +6952,7 @@
             }
             if (s.disco) ring(t.x, t.y, R, r, "rgba(255,230,120,", 0.3, 3);
             t.kick = 0.5; t.aimX = list[0].x; t.aimY = list[0].y;
-            sfx("star", t.x);
+            sfx("shimmer", t.x);
           }
         }
       }
@@ -6960,7 +6997,7 @@
     t.flip = 1;
     ring(t.x, t.y, R, s.range, "rgba(224,169,60,", 0.5, 4);
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; fx({ x: t.x + Math.cos(a) * R, y: t.y + Math.sin(a) * R, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 0.45, max: 0.45, size: 3.5, color: "#f4c95d", shape: "dot", g: 0 }); }
-    if (n) { if (Math.random() < 0.4) word(t.x, t.y - 40, "REWIND!", "#c98a3a"); sfx("tink", t.x); }
+    if (n) { if (Math.random() < 0.4) word(t.x, t.y - 40, "REWIND!", "#c98a3a"); sfx("tick", t.x); }
     return true;
   }
   function secondChance(e) {
@@ -7001,7 +7038,7 @@
     if (!tgs.length) return false;
     for (const e of tgs) magHit(t, s, e);
     flash(t.x, t.y - 12, 14, "rgba(255,120,120,", 0.1);
-    sfx("zap", t.x);
+    sfx("magnet", t.x);
     return true;
   }
   const wallHpOf = (s) => Math.round(s.wallHp * s.wallMul * (1 + 0.15 * Math.max(0, wave - 1)) * endK(wave));
@@ -7023,7 +7060,7 @@
     if (!best) best = spots.reduce((a, b) => (b.d > a.d ? b : a));
     inkWall(t, s, best.pi, best.d);
     t.aimX = best.x; t.aimY = best.y;
-    sfx("paper", t.x);
+    sfx("ink", t.x);
     return true;
   }
   // a doodle reaching an ink wall: flyers float over, bosses smash through, everyone else chews
@@ -7737,9 +7774,9 @@
         e.dead = true;
         lives = Math.max(0, lives - (def.boss ? 5 : 1));
         lostThisWave = true;
-        if (!hospitalUsed) { const hp = towers.find((o) => o.type === "patch" && o.st && o.st.hospital && !o.ghost); if (hp) { hospitalUsed = true; lives += 5; word(hp.x, hp.y - 50, "FIELD HOSPITAL! +5 LIVES", "#e0525b", true); sfx("heal", hp.x); } }
+        if (!hospitalUsed) { const hp = towers.find((o) => o.type === "patch" && o.st && o.st.hospital && !o.ghost); if (hp) { hospitalUsed = true; lives += 5; word(hp.x, hp.y - 50, "FIELD HOSPITAL! +5 LIVES", "#e0525b", true); sfx("hospital"); } }
         say(W - 90, 120, def.boss ? "-5 lives" : "-1 life", "#e0525b", 1.2, 24);
-        sfx("leak");
+        sfx("leak"); if (lives > 0 && lives <= 5) sfx("heartbeat");
         if (settings.vfx) vignette = 1;
         addShake(def.boss ? 8 : 3);
         if (lives <= 0 && !over) { over = true; won = false; sfx("lose"); showEnd(); }
@@ -11094,8 +11131,8 @@
     const why = canMove(t, p.x, p.y);
     if (why) { say(p.x, p.y, why, "#e0525b", 1.2, 16); sfx("nope"); return; }
     moveTower(t, p.x, p.y);
-    if (mm.kind === "hop") { t.hopsLeft--; word(p.x, p.y - 50, "BOING!", "#7b5cff"); sfx("stomp", p.x); }
-    else { word(p.x, p.y - 50, "SUB IN!", "#7b5cff"); sfx("place", p.x); }
+    if (mm.kind === "hop") { t.hopsLeft--; word(p.x, p.y - 50, "BOING!", "#7b5cff"); sfx("boing", p.x); }
+    else { word(p.x, p.y - 50, "SUB IN!", "#7b5cff"); sfx("swap", p.x); }
     moveMode = null; updateAbilities(); updateInfo(true);
   }
   function cancelMove() {
@@ -11318,6 +11355,24 @@
   }
   $("sellBtn").addEventListener("click", () => askSell(selected));
   $("waveBtn").addEventListener("click", () => { ensureAudio(); startWave(); });
+
+  // ---------- Volume sliders ----------
+  function volSync() {
+    for (const [id, k] of [["volSfx", "sfxVol"], ["volMus", "musVol"]]) { const v = Math.round((settings[k] ?? 0.8) * 100); $(id).value = v; $(id + "V").textContent = v + "%"; }
+  }
+  let volPing = 0;
+  for (const [id, k] of [["volSfx", "sfxVol"], ["volMus", "musVol"]]) $(id).addEventListener("input", () => {
+    settings[k] = Math.max(0, Math.min(1, $(id).value / 100)); $(id + "V").textContent = $(id).value + "%";
+    ensureAudio();
+    if (k === "sfxVol" && AU.bus) { AU.bus.gain.setTargetAtTime(settings.sfxVol, ac.currentTime, 0.03); const n = performance.now(); if (n - volPing > 160) { volPing = n; sfx("coin"); } }
+    saveSettings();
+  });
+  // a soft click on menu and lobby buttons that have no sound of their own
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".lb-tab, .lobby-top .btn, #resumeBtn, #toLobbyBtn, .switch, .fxseg button, .ub-tabs button, .hero-pick");
+    if (!b || !ac) return;
+    sfx(b.classList.contains("lb-tab") ? "tab" : "click");
+  });
 
   // ---------- Settings, menu, maps, sticker book ----------
   const SWITCHES = { swSound: "sound", swMusic: "music", swCalm: "calm", swNums: "nums", swAuto: "auto", swFast: "speed", sw3d: "d3" };
@@ -12035,8 +12090,8 @@
   function poFlip(k, at) {
     if (k.flip >= 0 || PO.phase !== "pick") return;
     k.flip = at ?? PO.t;
-    if (k.glow >= 2 && !reduced) sfx("charged");
-    else sfx("fold");
+    if (k.glow >= 2 && !reduced) sfx("buildup");
+    sfx("flip");
   }
   function poFlipAll() {
     let at = PO.t;
@@ -12046,7 +12101,7 @@
     k.popped = true;
     const col = RAR[k.r.rar].col, cols = k.glow >= 3 ? ["#ffd23f", "#fff3b0", "#e0a800", "#ffffff"] : k.glow >= 2 ? HOLO : [col, "#ffffff", "#ffd23f"];
     poBurst(x, y, [14, 26, 60, 110][k.glow], cols, [220, 300, 420, 560][k.glow] * L.S);
-    sfx(["coin", "gold", "badge", "goldday"][k.glow]);
+    sfx(["coin", "gold", "epic", "legend"][k.glow]);
     if (k.glow >= 2) { PO.flash = k.glow >= 3 ? 1 : 0.55; PO.flashCol = k.glow >= 3 ? "#fff3b0" : "#e9d8ff"; }
     if (k.glow >= 3) { PO.shake = 12; poBurst(0, 0, 90, cols.concat(HOLO), 0, true); }
     if (k.glow >= 1) PO.words.push({ text: k.glow >= 3 ? "LEGENDARY!" : k.glow >= 2 ? "EPIC!" : "RARE!", col, x, y: y - L.ch * 0.62, age: 0, big: k.glow >= 2 });
@@ -12071,7 +12126,7 @@
     // --- tearing
     if (PO.phase === "pack") {
       if (PO.auto) PO.tear += dt * (reduced ? 9 : 2.6);
-      if (PO.tear > 0 && (PO.tick -= dt) <= 0) { PO.tick = 0.09; if (PO.tear < 1) { sfx("paper"); poBurst(cx - pw / 2 + pw * Math.min(1, PO.tear), cy + tearY, 2, ["#ffffff", ...HOLO], 120 * S); } }
+      if (PO.tear > 0 && (PO.tick -= dt) <= 0) { PO.tick = 0.09; if (PO.tear < 1) { sfx("tear"); poBurst(cx - pw / 2 + pw * Math.min(1, PO.tear), cy + tearY, 2, ["#ffffff", ...HOLO], 120 * S); } }
       if (PO.tear >= 1) { PO.phase = "deal"; PO.tearT = t; poHintSet(); sfx("peel"); addPo(cx, cy + tearY); }
     }
     const kd = t - PO.tearT; // time since the tear
@@ -12692,7 +12747,7 @@
     placing = null;
     renderHeroPicker($("menuHeroes")); updateHeroNote(); renderUBook();
     renderBook();
-    syncSettingsUI();
+    syncSettingsUI(); volSync();
     renderNews();
     renderSaveWhen(); $("saveOut").hidden = true; saveMsg(""); pendingSave = null; $("saveLoad").classList.remove("confirm"); $("saveLoad").textContent = "Load this code";
     $("secLobby").hidden = lobbyOpen; $("secHero").hidden = lobbyOpen;
@@ -12705,6 +12760,15 @@
   }
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
+    { v: "1.7", date: "Dec 11, 2026", title: "Sound update", items: [
+      "New volume sliders for sound effects and music in Settings",
+      "Coach Roo has his own sounds: ball throws, a springy hop, a whoosh for Sub In and a coach's whistle for Pep Talk",
+      "Patch and Lucky Clover sound different now: a fix-it chime, a glassy block for the film, a siren for Field Hospital, a sparkle for lucky hits and a slot machine for jackpots",
+      "Lucky dice clatter while they roll and land with a thud",
+      "Mystery packs: a real paper tear, card flips, a build-up before big cards and new fanfares for Epic and Legendary",
+      "Bosses now arrive with a warning horn, armored doodles clink when hit, and a heartbeat warns you when lives run low",
+      "The legendary stickers got their own sounds: a ticking Hourglass, a humming Magnet, a scratchy Fountain Pen and a shimmering Pocket Mirror",
+      "Lobby tabs and menu buttons give a soft click" ] },
     { v: "1.6", date: "Dec 11, 2026", title: "Clearer upgrades in 3D", items: [
       "In 3D view, upgraded stickers now stand on a plinth in the colour of their main upgrade path. It grows with every tier",
       "A badge at the front shows the path's symbol (star, dot or cross), and a second badge shows the other path you bought into",
