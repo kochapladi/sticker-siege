@@ -12250,7 +12250,7 @@
   // Open it by tapping the "Sticker Siege" title in the lobby 7 times quickly. The code itself is not in this
   // file: only a salted PBKDF2-SHA256 hash of it, so reading the source does not reveal it.
   const DEV_SALT = "sticker-siege-dev-v1", DEV_ITER = 150000;
-  const DEV_HASH = "a8d3fe93c433456ff01202fc70a5aa3e0850fcbaf767300a44ebe882093b1260";
+  const DEV_HASH = "7f218b1cf7bf190d44111a195815007ef6774e8bdc1f746af04589c7ce28034c";
   let devTaps = [], devFails = 0, devLockUntil = 0, devOk = false;
   try { devOk = sessionStorage.getItem("ssDev") === DEV_HASH; } catch (e) {}
   async function devHash(code) {
