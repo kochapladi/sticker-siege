@@ -268,6 +268,16 @@
     background: #fff; border: 2px solid rgba(36,53,127,0.25); border-radius: 10px; padding: 8px; resize: vertical; word-break: break-all; }
   .save-code:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
   .save-msg { min-height: 1.3em; font-weight: 700; }
+  .news { display: grid; gap: 8px; }
+  .news details { border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 6px 10px; }
+  .news details[open] { border-color: var(--gold); }
+  .news summary { cursor: pointer; font-family: var(--display); color: var(--ink); font-size: 16px; line-height: 1.3; list-style-position: inside; }
+  .news summary small { font-family: var(--hand); color: var(--muted); font-size: 14px; margin-left: 6px; }
+  .news summary .nw { display: inline-block; font-size: 11px; color: #fff; background: var(--danger); border-radius: 6px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
+  .news ul { margin: 6px 0 4px; padding-left: 20px; }
+  .news li { margin: 3px 0; line-height: 1.35; }
+  .news-btn { position: relative; }
+  .news-btn.unread::after { content: "NEW"; position: absolute; top: -8px; right: -6px; font-family: var(--display); font-size: 10px; line-height: 14px; color: #fff; background: var(--danger); border-radius: 6px; padding: 0 4px; }
   .save-msg.ok { color: #2f8a4c; } .save-msg.bad { color: var(--danger); }
   #saveLoad.confirm { background: var(--danger); color: #fff; box-shadow: 0 3px 0 #9c2f36; }
   .dice-btn { background: #5a3d8a; color: #fff; box-shadow: 0 3px 0 #3b2560; }
@@ -747,6 +757,7 @@
         <button class="btn" id="lbBook" type="button">Sticker book</button>
         <button class="btn" id="lbSet" type="button">Settings</button>
         <button class="btn" id="lbSave" type="button">Save game</button>
+        <button class="btn news-btn" id="lbNews" type="button">What's new</button>
       </div>
     </header>
     <div class="lb-tabs" role="tablist" aria-label="Lobby">
@@ -844,6 +855,10 @@
       <h3>Lobby</h3>
       <p class="small">New games, research and daily tasks are in the lobby.</p>
       <div class="row"><button class="btn primary" id="toLobbyBtn" type="button">Back to lobby</button></div>
+    </section>
+    <section id="secNews">
+      <h3>What's new <small id="newsVer"></small></h3>
+      <div class="news" id="newsList"></div>
     </section>
     <section id="secSettings">
       <h3>Settings</h3>
@@ -12634,6 +12649,7 @@
     renderHeroPicker($("menuHeroes")); updateHeroNote(); renderUBook();
     renderBook();
     syncSettingsUI();
+    renderNews();
     renderSaveWhen(); $("saveOut").hidden = true; saveMsg(""); pendingSave = null; $("saveLoad").classList.remove("confirm"); $("saveLoad").textContent = "Load this code";
     $("secLobby").hidden = lobbyOpen; $("secHero").hidden = lobbyOpen;
     const lb = $("toLobbyBtn"); lb.classList.remove("confirm"); lb.textContent = "Back to lobby";
@@ -12643,7 +12659,66 @@
     else $("menu").querySelector(".card").scrollTop = 0;
     $("resumeBtn").focus({ preventScroll: true });
   }
-  function closeMenu() { menuOpen = false; $("menu").hidden = true; if (lobbyOpen) renderLobby(); }
+  // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
+  const PATCH_NOTES = [
+    { v: "1.5", date: "Dec 11, 2026", title: "What's new", items: [
+      "Patch notes: every update now gets a short list of changes right here in the menu",
+      "A NEW tag on the What's new button in the lobby tells you when there is something you haven't read yet" ] },
+    { v: "1.4", date: "Dec 10, 2026", title: "Support stickers and a tidy page", items: [
+      "New support sticker Patch: fixes stickers that got smudged, glued, soaked or knocked out. Paths: Quick Fix, Laminator, First Aid",
+      "New support sticker Lucky Clover: nearby stickers land lucky hits for double damage. Paths: Four Leaves, Lucky Penny, Loaded Dice. Only one per page",
+      "New hero Coach Roo: cheers on nearby stickers, hops to a new spot (J), and learns Sub In and Pep Talk",
+      "Space on the page: every sticker takes 1 to 3 space. You start with 16 and get more as the waves go on",
+      "Each extra copy of the same sticker costs 10% more. Some stickers have a limit per page",
+      "New research Bigger page: +1 space per level",
+      "New medal Minimalist: win a page with at most 3 units (the hero counts)",
+      "New daily task: clear waves using at most 10 space. Winning with space to spare gives bonus stamps" ] },
+    { v: "1.3", date: "Dec 10, 2026", title: "New pages, legends and luck", items: [
+      "Three new, tougher pages: Comic page, Board game and Blueprint",
+      "Four legendary stickers: Hourglass, Magnet, Fountain Pen and Pocket Mirror, with a MEGA tier from the Mega lab",
+      "Lucky dice between waves: bet glitter, or dare the next wave for double glitter",
+      "Save codes: back up your progress and load it on another device",
+      "Mystery packs reworked: three cards per pack, rarities up to Legendary (Gold foil styles) and a new opening animation",
+      "Peeling off a sticker now asks first: tap again within 3 seconds to confirm" ] },
+    { v: "1.2", date: "Dec 8, 2026", title: "Heroes and big moments", items: [
+      "New heroes: Nori, Mossy and Bolt",
+      "New boss The Shredder and new doodles: Staple, Tape Roll, Doodle Cat and Sharpie",
+      "Endless mode gets tougher every wave after the last page",
+      "Bigger attack effects, a new sound mix and adaptive music",
+      "Balance changes for Lightning, Rainbow, Heart and late upgrades" ] },
+    { v: "1.1", date: "Dec 3, 2026", title: "3D and mystery packs", items: [
+      "3D view: stickers become little buildings, and upgrades rebuild them",
+      "Every upgrade path has its own look",
+      "Endless mode with records per page",
+      "Start with four stickers and unlock the rest with stamps",
+      "Mystery sticker packs in the shop" ] },
+    { v: "1.0", date: "Dec 2, 2026", title: "The lobby opens", items: [
+      "Lobby with research, difficulty levels, daily tasks and a guided first game",
+      "Lakes, rocks and water stickers (Rubber Duck, Paper Boat) and the Rainy day page",
+      "Sticker styles, wardrobe, hero costumes, desk mats and the glitter star shop" ] },
+  ];
+  const NEWS_SEEN = "stickerSiegeNewsSeen";
+  const newsSeen = () => { try { return localStorage.getItem(NEWS_SEEN) || ""; } catch (e) { return ""; } };
+  function renderNews() {
+    const seen = newsSeen(), box = $("newsList");
+    $("newsVer").textContent = `version ${PATCH_NOTES[0].v}`;
+    box.innerHTML = "";
+    const idx = PATCH_NOTES.findIndex((n) => n.v === seen);
+    PATCH_NOTES.forEach((n, i) => {
+      const d = document.createElement("details"); if (i === 0) d.open = true;
+      const sm = document.createElement("summary"); sm.textContent = `${n.v} · ${n.title}`;
+      const dt = document.createElement("small"); dt.textContent = n.date; sm.append(dt);
+      if (idx < 0 ? i === 0 && seen !== n.v : i < idx) { const nw = document.createElement("span"); nw.className = "nw"; nw.textContent = "NEW"; sm.append(nw); }
+      const ul = document.createElement("ul");
+      for (const it of n.items) { const li = document.createElement("li"); li.textContent = it; ul.append(li); }
+      d.append(sm, ul); box.append(d);
+    });
+  }
+  function markNewsSeen() { try { localStorage.setItem(NEWS_SEEN, PATCH_NOTES[0].v); } catch (e) {} updateNewsBtn(); }
+  function updateNewsBtn() { $("lbNews").classList.toggle("unread", newsSeen() !== PATCH_NOTES[0].v); }
+  $("lbNews").addEventListener("click", () => { openMenu("secNews"); markNewsSeen(); });
+  updateNewsBtn();
+  function closeMenu() { if (menuOpen) markNewsSeen(); menuOpen = false; $("menu").hidden = true; if (lobbyOpen) renderLobby(); }
   // ---------- Save codes: export / import the progress (no server, nothing leaves the device) ----------
   // format: SS1.<base64url JSON>.<checksum>, or SS1z.<base64url deflate JSON>.<checksum> when the browser can compress
   const SAVE_AT = "stickerSiegeBackupAt";
