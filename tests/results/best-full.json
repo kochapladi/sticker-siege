@@ -1,0 +1,1207 @@
+{
+ "notebook/normal": [
+  {
+   "plan": [
+    "cactus",
+    "boat",
+    "rainbow",
+    "patch",
+    "rainbow",
+    "zap",
+    "cactus",
+    "inkpen"
+   ],
+   "paths": {
+    "cactus": [
+     0,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "rainbow": [
+     0,
+     2
+    ],
+    "patch": [
+     2,
+     0
+    ],
+    "zap": [
+     1,
+     0
+    ],
+    "inkpen": [
+     1,
+     0
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "cactus",
+    "boat",
+    "rainbow",
+    "patch",
+    "rainbow",
+    "zap",
+    "cactus",
+    "inkpen"
+   ],
+   "paths": {
+    "cactus": [
+     0,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "rainbow": [
+     0,
+     2
+    ],
+    "patch": [
+     2,
+     0
+    ],
+    "zap": [
+     1,
+     0
+    ],
+    "inkpen": [
+     1,
+     0
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "cactus",
+    "boat",
+    "rainbow",
+    "patch",
+    "rainbow",
+    "zap",
+    "cactus",
+    "inkpen"
+   ],
+   "paths": {
+    "cactus": [
+     0,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "rainbow": [
+     0,
+     2
+    ],
+    "patch": [
+     2,
+     0
+    ],
+    "zap": [
+     1,
+     0
+    ],
+    "inkpen": [
+     1,
+     0
+    ]
+   },
+   "upgBias": 3,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ],
+ "crossword/normal": [
+  {
+   "plan": [
+    "star",
+    "boat",
+    "inkpen",
+    "snow",
+    "duck",
+    "jar",
+    "patch",
+    "boat"
+   ],
+   "paths": {
+    "star": [
+     0,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "inkpen": [
+     0,
+     2
+    ],
+    "snow": [
+     2,
+     1
+    ],
+    "duck": [
+     1,
+     2
+    ],
+    "jar": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "zap",
+    "zap",
+    "patch",
+    "magnet",
+    "sun",
+    "snow",
+    "hourglass",
+    "inkpen"
+   ],
+   "paths": {
+    "zap": [
+     1,
+     0
+    ],
+    "patch": [
+     2,
+     0
+    ],
+    "magnet": [
+     0,
+     1
+    ],
+    "sun": [
+     0,
+     2
+    ],
+    "snow": [
+     1,
+     0
+    ],
+    "hourglass": [
+     2,
+     1
+    ],
+    "inkpen": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 4,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "boat",
+    "inkpen",
+    "snow",
+    "duck",
+    "jar",
+    "patch",
+    "boat"
+   ],
+   "paths": {
+    "star": [
+     0,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "inkpen": [
+     0,
+     2
+    ],
+    "snow": [
+     2,
+     1
+    ],
+    "duck": [
+     1,
+     2
+    ],
+    "jar": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ],
+ "chalkboard/normal": [
+  {
+   "plan": [
+    "magnet",
+    "star",
+    "star",
+    "patch",
+    "boat",
+    "jar",
+    "zap",
+    "clover"
+   ],
+   "paths": {
+    "magnet": [
+     2,
+     0
+    ],
+    "star": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     2,
+     1
+    ],
+    "zap": [
+     2,
+     0
+    ],
+    "clover": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "zap",
+    "star",
+    "star",
+    "patch",
+    "boat",
+    "jar",
+    "zap",
+    "clover"
+   ],
+   "paths": {
+    "magnet": [
+     2,
+     0
+    ],
+    "star": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     2,
+     1
+    ],
+    "zap": [
+     2,
+     0
+    ],
+    "clover": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "magnet",
+    "star",
+    "rainbow",
+    "patch",
+    "boat",
+    "jar",
+    "zap",
+    "clover"
+   ],
+   "paths": {
+    "magnet": [
+     2,
+     0
+    ],
+    "star": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     2,
+     1
+    ],
+    "zap": [
+     2,
+     0
+    ],
+    "clover": [
+     2,
+     0
+    ],
+    "rainbow": [
+     0,
+     1
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ],
+ "artpad/normal": [
+  {
+   "plan": [
+    "star",
+    "sun",
+    "magnet",
+    "snow",
+    "hourglass",
+    "star",
+    "boat",
+    "patch"
+   ],
+   "paths": {
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ],
+    "snow": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "sun",
+    "magnet",
+    "snow",
+    "hourglass",
+    "star",
+    "boat",
+    "patch"
+   ],
+   "paths": {
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ],
+    "snow": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 1000000000,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "sun",
+    "magnet",
+    "zap",
+    "hourglass",
+    "star",
+    "boat",
+    "patch"
+   ],
+   "paths": {
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ],
+    "snow": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "patch": [
+     2,
+     0
+    ],
+    "zap": [
+     0,
+     2
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ],
+ "picnic/normal": [
+  {
+   "plan": [
+    "sun",
+    "boat",
+    "inkpen",
+    "patch",
+    "patch",
+    "rocket",
+    "boat",
+    "magnet"
+   ],
+   "paths": {
+    "sun": [
+     1,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "inkpen": [
+     1,
+     2
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "rocket": [
+     0,
+     2
+    ],
+    "magnet": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 1000000000,
+   "cap": 12,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "sun",
+    "boat",
+    "inkpen",
+    "patch",
+    "patch",
+    "boat",
+    "boat",
+    "magnet"
+   ],
+   "paths": {
+    "sun": [
+     1,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "inkpen": [
+     1,
+     2
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "rocket": [
+     0,
+     2
+    ],
+    "magnet": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 1000000000,
+   "cap": 12,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "sun",
+    "boat",
+    "inkpen",
+    "patch",
+    "patch",
+    "rocket",
+    "inkpen",
+    "magnet"
+   ],
+   "paths": {
+    "sun": [
+     1,
+     2
+    ],
+    "boat": [
+     2,
+     1
+    ],
+    "inkpen": [
+     1,
+     2
+    ],
+    "patch": [
+     2,
+     1
+    ],
+    "rocket": [
+     0,
+     2
+    ],
+    "magnet": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 1000000000,
+   "cap": 12,
+   "hero": "sparkle"
+  }
+ ],
+ "rainy/normal": [
+  {
+   "plan": [
+    "star",
+    "boat",
+    "jar",
+    "inkpen",
+    "rocket",
+    "rainbow",
+    "heart",
+    "magnet"
+   ],
+   "paths": {
+    "star": [
+     0,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     0,
+     2
+    ],
+    "inkpen": [
+     1,
+     0
+    ],
+    "rocket": [
+     1,
+     2
+    ],
+    "rainbow": [
+     2,
+     1
+    ],
+    "heart": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ]
+   },
+   "upgBias": 2,
+   "cap": 10,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "boat",
+    "jar",
+    "inkpen",
+    "rocket",
+    "rainbow",
+    "heart",
+    "magnet"
+   ],
+   "paths": {
+    "star": [
+     0,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     0,
+     2
+    ],
+    "inkpen": [
+     1,
+     0
+    ],
+    "rocket": [
+     1,
+     2
+    ],
+    "rainbow": [
+     2,
+     1
+    ],
+    "heart": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "boat",
+    "jar",
+    "inkpen",
+    "rocket",
+    "rainbow",
+    "heart",
+    "magnet"
+   ],
+   "paths": {
+    "star": [
+     0,
+     1
+    ],
+    "boat": [
+     1,
+     2
+    ],
+    "jar": [
+     0,
+     2
+    ],
+    "inkpen": [
+     1,
+     0
+    ],
+    "rocket": [
+     1,
+     0
+    ],
+    "rainbow": [
+     2,
+     1
+    ],
+    "heart": [
+     1,
+     2
+    ],
+    "magnet": [
+     0,
+     1
+    ]
+   },
+   "upgBias": 2,
+   "cap": 12,
+   "hero": "sparkle"
+  }
+ ],
+ "comic/normal": [
+  {
+   "plan": [
+    "star",
+    "zap",
+    "zap",
+    "mirror",
+    "star",
+    "clover",
+    "snow",
+    "snow"
+   ],
+   "paths": {
+    "star": [
+     2,
+     1
+    ],
+    "zap": [
+     0,
+     1
+    ],
+    "mirror": [
+     0,
+     1
+    ],
+    "clover": [
+     2,
+     1
+    ],
+    "snow": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 2,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "star",
+    "zap",
+    "zap",
+    "mirror",
+    "star",
+    "clover",
+    "snow",
+    "snow"
+   ],
+   "paths": {
+    "star": [
+     2,
+     1
+    ],
+    "zap": [
+     0,
+     1
+    ],
+    "mirror": [
+     0,
+     1
+    ],
+    "clover": [
+     2,
+     1
+    ],
+    "snow": [
+     2,
+     1
+    ]
+   },
+   "upgBias": 2,
+   "cap": 12,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "magnet",
+    "zap",
+    "zap",
+    "inkpen",
+    "zap",
+    "clover",
+    "hourglass",
+    "sun"
+   ],
+   "paths": {
+    "magnet": [
+     0,
+     1
+    ],
+    "zap": [
+     0,
+     1
+    ],
+    "inkpen": [
+     1,
+     0
+    ],
+    "clover": [
+     2,
+     1
+    ],
+    "hourglass": [
+     2,
+     1
+    ],
+    "sun": [
+     1,
+     2
+    ]
+   },
+   "upgBias": 6,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ],
+ "board/normal": [
+  {
+   "plan": [
+    "rainbow",
+    "star",
+    "sun",
+    "jar",
+    "hourglass",
+    "star",
+    "hourglass",
+    "snow"
+   ],
+   "paths": {
+    "rainbow": [
+     0,
+     1
+    ],
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "clover": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "snow": [
+     1,
+     0
+    ],
+    "jar": [
+     1,
+     2
+    ]
+   },
+   "upgBias": 4,
+   "cap": 10,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "rainbow",
+    "star",
+    "sun",
+    "jar",
+    "hourglass",
+    "star",
+    "hourglass",
+    "snow"
+   ],
+   "paths": {
+    "rainbow": [
+     1,
+     0
+    ],
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "clover": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "snow": [
+     1,
+     0
+    ],
+    "jar": [
+     1,
+     2
+    ]
+   },
+   "upgBias": 4,
+   "cap": 10,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "rainbow",
+    "star",
+    "sun",
+    "clover",
+    "hourglass",
+    "star",
+    "hourglass",
+    "snow"
+   ],
+   "paths": {
+    "rainbow": [
+     1,
+     0
+    ],
+    "star": [
+     2,
+     0
+    ],
+    "sun": [
+     1,
+     2
+    ],
+    "clover": [
+     0,
+     2
+    ],
+    "hourglass": [
+     1,
+     0
+    ],
+    "snow": [
+     1,
+     0
+    ]
+   },
+   "upgBias": 4,
+   "cap": 10,
+   "hero": "sparkle"
+  }
+ ],
+ "blueprint/normal": [
+  {
+   "plan": [
+    "zap",
+    "rainbow",
+    "duck",
+    "rocket",
+    "hourglass",
+    "bubble",
+    "clover",
+    "rocket"
+   ],
+   "paths": {
+    "zap": [
+     1,
+     2
+    ],
+    "rainbow": [
+     2,
+     0
+    ],
+    "duck": [
+     1,
+     2
+    ],
+    "rocket": [
+     2,
+     0
+    ],
+    "hourglass": [
+     0,
+     2
+    ],
+    "bubble": [
+     2,
+     1
+    ],
+    "clover": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 4,
+   "cap": 10,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "zap",
+    "rainbow",
+    "duck",
+    "rocket",
+    "hourglass",
+    "bubble",
+    "clover",
+    "rocket"
+   ],
+   "paths": {
+    "zap": [
+     1,
+     2
+    ],
+    "rainbow": [
+     2,
+     0
+    ],
+    "duck": [
+     1,
+     2
+    ],
+    "rocket": [
+     2,
+     0
+    ],
+    "hourglass": [
+     0,
+     2
+    ],
+    "bubble": [
+     2,
+     1
+    ],
+    "clover": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 1000000000,
+   "cap": 8,
+   "hero": "sparkle"
+  },
+  {
+   "plan": [
+    "zap",
+    "rainbow",
+    "duck",
+    "rocket",
+    "hourglass",
+    "bubble",
+    "clover",
+    "rocket"
+   ],
+   "paths": {
+    "zap": [
+     1,
+     2
+    ],
+    "rainbow": [
+     2,
+     1
+    ],
+    "duck": [
+     1,
+     2
+    ],
+    "rocket": [
+     1,
+     0
+    ],
+    "hourglass": [
+     0,
+     2
+    ],
+    "bubble": [
+     2,
+     1
+    ],
+    "clover": [
+     2,
+     0
+    ]
+   },
+   "upgBias": 4,
+   "cap": 8,
+   "hero": "sparkle"
+  }
+ ]
+}

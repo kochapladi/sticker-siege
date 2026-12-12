@@ -1,0 +1,4532 @@
+{
+ "args": {
+  "profile": "full",
+  "maps": [
+   "notebook",
+   "crossword",
+   "chalkboard",
+   "artpad",
+   "picnic",
+   "rainy",
+   "comic",
+   "board",
+   "blueprint"
+  ],
+  "diffs": [
+   "normal"
+  ],
+  "strats": [],
+  "hero": "none",
+  "seeds": 2,
+  "workers": 4,
+  "save": "baseline-full-nohero",
+  "best": true
+ },
+ "summary": [
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 9.65,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 4,
+    "share": 0.3
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 12
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 11
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 8.5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 4
+    }
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 10.1,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 5,
+    "share": 0.4
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 11
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 10
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 5
+    }
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 1,
+   "avgWin": 0.25,
+   "avgWave": 12.8,
+   "livesLeft": 10.4,
+   "lossPeak": {
+    "wave": 15,
+    "share": 0.6
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 1,
+     "wave": 15
+    },
+    {
+     "sn": "splash",
+     "win": 1,
+     "wave": 15
+    },
+    {
+     "sn": "legend",
+     "win": 0.5,
+     "wave": 15
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 15
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 9
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 6
+    }
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 5.55,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 5,
+    "share": 0.7
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 9
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 7.5
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 4
+    }
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 1,
+   "avgWin": 0.1,
+   "avgWave": 7,
+   "livesLeft": 20,
+   "lossPeak": {
+    "wave": 5,
+    "share": 0.7777777777777778
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 1,
+     "wave": 15
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 10
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 10
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 5
+    }
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 6.75,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 5,
+    "share": 0.6
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 10
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 10
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 9.5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 5
+    }
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 1,
+   "avgWin": 0.1,
+   "avgWave": 8.1,
+   "livesLeft": 2.5,
+   "lossPeak": {
+    "wave": 8,
+    "share": 0.4444444444444444
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 1,
+     "wave": 15
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 12
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 8.5
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 8
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 7.5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 4
+    }
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "runs": 20,
+   "best": "splash",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 4.8,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 4,
+    "share": 0.5
+   },
+   "strat": [
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 6.5
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 6.5
+    },
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 4
+    }
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "runs": 20,
+   "best": "classic",
+   "bestWin": 0,
+   "avgWin": 0,
+   "avgWave": 4.7,
+   "livesLeft": null,
+   "lossPeak": {
+    "wave": 5,
+    "share": 0.7
+   },
+   "strat": [
+    {
+     "sn": "classic",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "splash",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "legend",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found1",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found2",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "found3",
+     "win": 0,
+     "wave": 5
+    },
+    {
+     "sn": "support",
+     "win": 0,
+     "wave": 4.5
+    },
+    {
+     "sn": "starter",
+     "win": 0,
+     "wave": 4.5
+    },
+    {
+     "sn": "control",
+     "win": 0,
+     "wave": 4
+    },
+    {
+     "sn": "water",
+     "win": 0,
+     "wave": 4
+    }
+   ]
+  }
+ ],
+ "results": [
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 23.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    9,
+    9,
+    4,
+    4,
+    4,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    10,
+    10,
+    10,
+    10,
+    9,
+    4,
+    4,
+    4,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    10,
+    10,
+    10,
+    10,
+    10,
+    5,
+    4,
+    4,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 15.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    8,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 14,
+   "lives": 0,
+   "lossWave": 14,
+   "stickers": 10,
+   "simMin": 30.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    8,
+    8,
+    8,
+    8,
+    8,
+    3,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 12,
+   "lives": 0,
+   "lossWave": 12,
+   "stickers": 10,
+   "simMin": 18.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    9,
+    8,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 13.5,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    7,
+    7,
+    7,
+    7,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 9,
+   "simMin": 10.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    5,
+    5,
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 9,
+   "simMin": 8.6,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    19,
+    6,
+    6,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 9.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    8,
+    8,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 8.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    8,
+    8,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 25.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 25.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    17,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    17,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    17,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 2.9,
+   "livesByWave": [
+    20,
+    17,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    17,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "notebook",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 2,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    17,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 20.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 20.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 21.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 21.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 11.1,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    13,
+    2,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 11,
+   "livesByWave": [
+    20,
+    20,
+    17,
+    15,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    16,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.7,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.6,
+   "livesByWave": [
+    20,
+    20,
+    17,
+    14,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    13,
+    13,
+    13,
+    13,
+    9,
+    4,
+    4,
+    4,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    14,
+    14,
+    14,
+    13,
+    12,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.5,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    17,
+    17,
+    17,
+    17,
+    17,
+    12,
+    12,
+    12,
+    12,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    19,
+    19,
+    19,
+    19,
+    19,
+    14,
+    14,
+    14,
+    14,
+    14,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 3.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 12,
+   "lives": 0,
+   "lossWave": 12,
+   "stickers": 8,
+   "simMin": 15.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    9,
+    9,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 8,
+   "simMin": 10.5,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    4,
+    4,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 3.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "crossword",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": true,
+   "wave": 15,
+   "lives": 10,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 19.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": true,
+   "wave": 15,
+   "lives": 10,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 19.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": true,
+   "wave": 15,
+   "lives": 15,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 17.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": true,
+   "wave": 15,
+   "lives": 15,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 17.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    15
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 24.4,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    19,
+    14,
+    14,
+    14,
+    14,
+    14,
+    9,
+    9,
+    9,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 25,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    19,
+    14,
+    14,
+    14,
+    14,
+    14,
+    9,
+    9,
+    9,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 24.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    12,
+    12,
+    12,
+    12,
+    12,
+    7,
+    7,
+    7,
+    7,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 24.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    11,
+    11,
+    11,
+    9,
+    9,
+    4,
+    4,
+    4,
+    4,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": true,
+   "wave": 15,
+   "lives": 2,
+   "lossWave": null,
+   "stickers": 9,
+   "simMin": 22.1,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    18,
+    12,
+    12,
+    12,
+    12,
+    12,
+    7,
+    7,
+    7,
+    7,
+    7,
+    2
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 9,
+   "simMin": 22.4,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    17,
+    8,
+    8,
+    8,
+    8,
+    8,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10,
+    9,
+    9,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.8,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    19,
+    14,
+    14,
+    11,
+    9,
+    9,
+    3,
+    3,
+    3,
+    3,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10,
+    10,
+    10,
+    10,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 22,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10,
+    10,
+    10,
+    10,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 6,
+   "lives": 0,
+   "lossWave": 6,
+   "stickers": 6,
+   "simMin": 6.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    14,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 6,
+   "lives": 0,
+   "lossWave": 6,
+   "stickers": 7,
+   "simMin": 6.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    14,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 8,
+   "simMin": 10.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    15,
+    15,
+    11,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 8,
+   "simMin": 10.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    15,
+    13,
+    11,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 8,
+   "simMin": 9.5,
+   "livesByWave": [
+    20,
+    19,
+    19,
+    17,
+    9,
+    9,
+    6,
+    0
+   ]
+  },
+  {
+   "map": "chalkboard",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 8,
+   "simMin": 9.6,
+   "livesByWave": [
+    20,
+    19,
+    19,
+    17,
+    11,
+    11,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 10,
+   "simMin": 7.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    17,
+    17,
+    12,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 10,
+   "simMin": 7.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    17,
+    17,
+    11,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.4,
+   "livesByWave": [
+    19,
+    14,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.4,
+   "livesByWave": [
+    19,
+    14,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 6,
+   "simMin": 3.6,
+   "livesByWave": [
+    19,
+    19,
+    17,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 6,
+   "simMin": 3.6,
+   "livesByWave": [
+    19,
+    19,
+    17,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.4,
+   "livesByWave": [
+    20,
+    19,
+    13,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.4,
+   "livesByWave": [
+    20,
+    19,
+    13,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 7,
+   "lives": 0,
+   "lossWave": 7,
+   "stickers": 10,
+   "simMin": 5.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 6.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.6,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "artpad",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.1,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": true,
+   "wave": 15,
+   "lives": 20,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 20.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": true,
+   "wave": 15,
+   "lives": 20,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 19.3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 11.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 11.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 6.1,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 6.1,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 5.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    19,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 5.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    19,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 4.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 4.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 4.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 4.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 12,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 12,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "picnic",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 5.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 10.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    5,
+    5,
+    5,
+    5,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 10.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    5,
+    5,
+    5,
+    5,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 9.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 9.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    9,
+    9,
+    9,
+    9,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.8,
+   "livesByWave": [
+    20,
+    19,
+    14,
+    14,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.8,
+   "livesByWave": [
+    20,
+    20,
+    15,
+    15,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    19,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 4,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    19,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.8,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 4.1,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    18,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 6.8,
+   "livesByWave": [
+    20,
+    19,
+    15,
+    15,
+    6,
+    6,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 6.7,
+   "livesByWave": [
+    20,
+    19,
+    15,
+    15,
+    6,
+    6,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 10,
+   "simMin": 8.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    2,
+    2,
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 10,
+   "lives": 0,
+   "lossWave": 10,
+   "stickers": 10,
+   "simMin": 11,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    4,
+    4,
+    4,
+    4,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 2.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 2.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 2.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "rainy",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 3,
+   "simMin": 3,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": true,
+   "wave": 15,
+   "lives": 3,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 20.5,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    16,
+    16,
+    16,
+    16,
+    15,
+    10,
+    10,
+    10,
+    10,
+    10,
+    3
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": true,
+   "wave": 15,
+   "lives": 2,
+   "lossWave": null,
+   "stickers": 10,
+   "simMin": 20,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    16,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10,
+    10,
+    10,
+    10,
+    10,
+    2
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 6.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    15,
+    14,
+    6,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 7,
+   "lives": 0,
+   "lossWave": 7,
+   "stickers": 8,
+   "simMin": 5.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    15,
+    14,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 3,
+   "livesByWave": [
+    20,
+    14,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 3,
+   "livesByWave": [
+    20,
+    14,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 15,
+   "lives": 0,
+   "lossWave": 15,
+   "stickers": 10,
+   "simMin": 20.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    19,
+    19,
+    18,
+    18,
+    16,
+    16,
+    11,
+    11,
+    11,
+    11,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 10,
+   "simMin": 8.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    14,
+    13,
+    8,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.7,
+   "livesByWave": [
+    20,
+    19,
+    17,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 3.7,
+   "livesByWave": [
+    20,
+    20,
+    18,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 5.1,
+   "livesByWave": [
+    20,
+    19,
+    14,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 5.1,
+   "livesByWave": [
+    20,
+    19,
+    14,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 7.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    10,
+    8,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 10,
+   "simMin": 7.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    10,
+    9,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 8,
+   "simMin": 7.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    18,
+    16,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 8,
+   "simMin": 7.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    18,
+    15,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 8,
+   "simMin": 7.7,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    18,
+    15,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 9,
+   "simMin": 7.6,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    18,
+    15,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 9,
+   "lives": 0,
+   "lossWave": 9,
+   "stickers": 7,
+   "simMin": 9.2,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    19,
+    17,
+    15,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "comic",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 8,
+   "lives": 0,
+   "lossWave": 8,
+   "stickers": 7,
+   "simMin": 8.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    20,
+    19,
+    19,
+    14,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 3.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 7,
+   "lives": 0,
+   "lossWave": 7,
+   "stickers": 8,
+   "simMin": 5.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    18,
+    12,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 6,
+   "lives": 0,
+   "lossWave": 6,
+   "stickers": 6,
+   "simMin": 4.5,
+   "livesByWave": [
+    20,
+    20,
+    19,
+    16,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.7,
+   "livesByWave": [
+    18,
+    13,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.7,
+   "livesByWave": [
+    18,
+    13,
+    9,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 1.9,
+   "livesByWave": [
+    20,
+    17,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.1,
+   "livesByWave": [
+    20,
+    17,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 2.8,
+   "livesByWave": [
+    20,
+    19,
+    12,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 2.7,
+   "livesByWave": [
+    20,
+    20,
+    17,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.8,
+   "livesByWave": [
+    19,
+    16,
+    15,
+    6,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.9,
+   "livesByWave": [
+    19,
+    15,
+    15,
+    8,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 7,
+   "lives": 0,
+   "lossWave": 7,
+   "stickers": 9,
+   "simMin": 5.1,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    15,
+    10,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 6,
+   "lives": 0,
+   "lossWave": 6,
+   "stickers": 8,
+   "simMin": 4.8,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    17,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.3,
+   "livesByWave": [
+    20,
+    17,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.1,
+   "livesByWave": [
+    20,
+    17,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.4,
+   "livesByWave": [
+    20,
+    18,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.4,
+   "livesByWave": [
+    20,
+    19,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.1,
+   "livesByWave": [
+    20,
+    17,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "board",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2.3,
+   "livesByWave": [
+    20,
+    19,
+    12,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.4,
+   "livesByWave": [
+    20,
+    19,
+    13,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "classic",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.2,
+   "livesByWave": [
+    20,
+    18,
+    12,
+    2,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.9,
+   "livesByWave": [
+    20,
+    20,
+    20,
+    13,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "splash",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2,
+   "livesByWave": [
+    20,
+    20,
+    17,
+    10,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 2,
+   "livesByWave": [
+    19,
+    17,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "control",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 1.9,
+   "livesByWave": [
+    17,
+    15,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 5,
+   "simMin": 1.9,
+   "livesByWave": [
+    18,
+    13,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "water",
+   "seed": 2,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 5,
+   "simMin": 1.9,
+   "livesByWave": [
+    18,
+    13,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 2.2,
+   "livesByWave": [
+    20,
+    20,
+    16,
+    6,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "legend",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 4,
+   "simMin": 2.2,
+   "livesByWave": [
+    20,
+    17,
+    11,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 4,
+   "simMin": 1.9,
+   "livesByWave": [
+    16,
+    14,
+    7,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "support",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.2,
+   "livesByWave": [
+    17,
+    17,
+    11,
+    1,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 1,
+   "won": false,
+   "wave": 4,
+   "lives": 0,
+   "lossWave": 4,
+   "stickers": 5,
+   "simMin": 1.8,
+   "livesByWave": [
+    20,
+    18,
+    11,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "starter",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.3,
+   "livesByWave": [
+    20,
+    19,
+    12,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.3,
+   "livesByWave": [
+    19,
+    16,
+    11,
+    3,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found1",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.3,
+   "livesByWave": [
+    19,
+    16,
+    11,
+    5,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.4,
+   "livesByWave": [
+    19,
+    16,
+    11,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found2",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.4,
+   "livesByWave": [
+    19,
+    17,
+    15,
+    6,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 1,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.3,
+   "livesByWave": [
+    19,
+    16,
+    11,
+    4,
+    0
+   ]
+  },
+  {
+   "map": "blueprint",
+   "diff": "normal",
+   "sn": "found3",
+   "seed": 2,
+   "won": false,
+   "wave": 5,
+   "lives": 0,
+   "lossWave": 5,
+   "stickers": 5,
+   "simMin": 2.4,
+   "livesByWave": [
+    19,
+    16,
+    11,
+    5,
+    0
+   ]
+  }
+ ]
+}
