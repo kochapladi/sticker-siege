@@ -39,7 +39,7 @@ async function main() {
   const jobs = [];
   for (const map of A.maps) for (const diff of A.diffs) {
     const strats = { ...fixed };
-    const found = best[`${map}/${diff}`] || [];
+    const found = best[`${map}/${diff}`] || best[`${map}/normal`] || [];
     found.forEach((s, i) => { strats[`found${i + 1}`] = s; });
     for (const sn of Object.keys(strats))
       for (let seed = 1; seed <= A.seeds; seed++) jobs.push({ map, diff, sn, seed, strat: { ...strats[sn], hero } });
