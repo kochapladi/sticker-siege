@@ -1051,7 +1051,7 @@
     },
     inkflood: {
       name: "Ink flood", style: "ink", startCoins: 600, end: "LAST PAGE", win: "ifwin", tough: { hp: 1.85, spd: 1.45 }, nightmare: true,
-      needs: ["inkpen", "hourglass"],
+      needs: ["inkpen", "hourglass"], noSlow: true,
       blurb: "A short road and doodles at full speed that no frost can slow. Only ink walls and an Hourglass can hold them back.",
       foot: "",
       unlock: { map: "blueprint", wave: 15 },
@@ -7711,7 +7711,7 @@
       if (e.slowT > 0 && Math.random() < dt * 8) fx({ x: e.x + (Math.random() - 0.5) * 22, y: e.y + (Math.random() - 0.5) * 22, vx: 0, vy: -22, life: 0.6, max: 0.6, size: 3.5, color: "#7cc4f0", shape: "spark", g: 0 });
       if (e.kind === "highlighter" && Math.random() < dt * 30) fx({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0.5, max: 0.5, size: 6, color: "#fff176", shape: "dot", g: 0 });
       if (e.born > 0) e.born = Math.max(0, e.born - dt * 2.5);
-      let spd = def.speed * D().spd * MT().spd * endSpd(wave) * (e.slowT > 0 ? e.slowM : 1) * (e.boost || 1);
+      let spd = def.speed * D().spd * MT().spd * endSpd(wave) * (e.slowT > 0 && !MAPS[mapId].noSlow ? e.slowM : 1) * (e.boost || 1);
       if (statics.length && statics.some((z) => Math.hypot(z.x - e.x, z.y - e.y) <= z.st.range)) spd *= 0.8;
       spd *= e.sandK || 1;
       if (puddleW.length && !def.boss && !def.fly && puddleW.some((w) => w.pi === e.pi && Math.abs(w.d - e.d) < 55)) spd *= 0.65;
