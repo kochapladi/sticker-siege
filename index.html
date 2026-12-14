@@ -1036,9 +1036,9 @@
     },
     // nightmare pages: built to be close to impossible, each one needs certain stickers
     toolbox: {
-      name: "Toolbox", style: "toolbox", startCoins: 460, end: "TOOLBOX", win: "tbwin", tough: { hp: 2, spd: 1.12 }, nightmare: true,
+      name: "Toolbox", style: "toolbox", startCoins: 620, end: "TOOLBOX", win: "tbwin", tough: { hp: 2.3, spd: 1.12 }, nightmare: true,
       armor: 40, allMetal: true, needs: ["magnet"],
-      blurb: "Every doodle here is metal and heavily armored. Normal shots barely scratch them. A Magnet strips the armor.",
+      blurb: "Every doodle here is metal and heavily armored. Normal shots barely scratch them. Inside a Magnet's field the armor falls off.",
       foot: "",
       unlock: { map: "blueprint", wave: 15 },
       bossMsg: { 5: "the scissors are coming!", 10: "THE SHREDDER is coming!", 15: "scissors and THE SHREDDER!" },
@@ -1050,7 +1050,7 @@
       rocks: [{ kind: "books", x: 460, y: 190, r: 28, tall: true }, { kind: "mug", x: 60, y: 290, r: 28, clear: 160 }],
     },
     inkflood: {
-      name: "Ink flood", style: "ink", startCoins: 430, end: "LAST PAGE", win: "ifwin", tough: { hp: 2.2, spd: 1.55 }, nightmare: true,
+      name: "Ink flood", style: "ink", startCoins: 600, end: "LAST PAGE", win: "ifwin", tough: { hp: 1.85, spd: 1.45 }, nightmare: true,
       needs: ["inkpen", "hourglass"],
       blurb: "A short road and doodles at full speed that no frost can slow. Only ink walls and an Hourglass can hold them back.",
       foot: "",
@@ -1061,9 +1061,9 @@
       rocks: [{ kind: "ink", x: 230, y: 300, r: 28, tall: true }, { kind: "paperball", x: 640, y: 505, r: 24, clear: 100 }],
     },
     detention: {
-      name: "Detention", style: "detention", startCoins: 440, end: "HOME TIME", win: "dtwin", tough: { hp: 2, spd: 1.15 }, nightmare: true,
-      needs: ["patch"],
-      blurb: "Glue, tape, erasers, a board duster and a rain cloud put your stickers out of action again and again. Without a Patch nothing keeps working.",
+      name: "Detention", style: "detention", startCoins: 560, end: "HOME TIME", win: "dtwin", tough: { hp: 1.45, spd: 1.12 }, nightmare: true,
+      needs: ["patch"], sabotage: { range: 160, glue: 10, every: 3.5 },
+      blurb: "Glue bottles fire from far away, and glued stickers stop completely. Add a board duster and a rain cloud. Without a Patch nothing keeps working.",
       foot: "",
       unlock: { map: "blueprint", wave: 15 },
       bossMsg: { 5: "the board duster is coming!", 10: "the rain cloud is coming!", 15: "duster and rain cloud!" },
@@ -1912,8 +1912,8 @@
       if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add(a, n, 3); add(b, Math.max(1, n - 1), 4); }
     };
     if (style === "toolbox") {
-      add("clip", 6 + w * 2, Math.max(0.5, 1 - w * 0.03));
-      if (w >= 2) add("staple", 2 + w, 0.6);
+      add("clip", 3 + w * 2, Math.max(0.5, 1.1 - w * 0.04));
+      if (w >= 3) add("staple", w, 0.6);
       if (w >= 4) add("clip", w * 2, 0.35);
       if (w >= 6) add("staple", w * 2, 0.3);
       if (w >= 9) add("clip", w * 3, 0.22);
@@ -1921,8 +1921,8 @@
       return q;
     }
     if (style === "ink") {
-      add("highlighter", 6 + w * 2, Math.max(0.3, 0.6 - w * 0.02));
-      if (w >= 2) add("cat", 2 + w, 0.45);
+      add("highlighter", 3 + w * 2, Math.max(0.3, 0.7 - w * 0.03));
+      if (w >= 3) add("cat", w, 0.45);
       if (w >= 3) add("blot", 1 + Math.floor(w / 2), 0.9);
       if (w >= 5) add("droplet", w * 4, 0.12);
       if (w >= 7) add("highlighter", w * 3, 0.2);
@@ -1932,11 +1932,11 @@
     }
     if (style === "detention") {
       add("scribble", 6 + w * 2, Math.max(0.4, 0.8 - w * 0.03));
-      if (w >= 1) add("glue", 2 + w, 0.9);
+      if (w >= 2) add("glue", 1 + Math.floor(w / 2), 1.2);
       if (w >= 3) add("tape", 1 + Math.floor(w / 3), 2);
       if (w >= 4) add("sharpie", Math.floor(w / 2), 1.1);
       if (w >= 5) add("eraser", Math.floor(w / 2), 1);
-      if (w >= 6) add("glue", w * 2, 0.5);
+      if (w >= 7) add("glue", w - 2, 0.7);
       if (w >= 8) add("pen", Math.floor(w / 3), 1.2);
       if (w >= 11) add("scribble", w * 3, 0.25);
       duo("duster", "cloud");
@@ -5765,6 +5765,8 @@
 
   // ---------- Support stickers: Patch fixes and laminates, Lucky Clover brings lucky hits ----------
   let pepT = 0, hospitalUsed = false, rerollsUsed = 0;
+  // glued stickers work at half speed; on pages with heavy sabotage glue stops them completely
+  const glueK = (t) => (t.glue > 0 ? (MAPS[mapId].sabotage ? 0 : 0.5) : 1);
   const disrupted = (t) => (t.stun > 0 && !(t.shredT > 0)) || t.glue > 0;
   function fixSticker(p, t) {
     t.stun = 0; t.glue = 0; t._ps = 0; t._pg = 0; t.hurtAge = 0; t.pop = 0.6;
@@ -6223,7 +6225,7 @@
     for (const b of t.beams) {
       const e = b.e;
       b.heat = Math.min(1, b.heat + dt * 0.55 * s.heat);
-      const dps = s.dmg * (1 + s.maxHeat * b.heat) / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1) * (e.onTape ? 0.67 : 1);
+      const dps = s.dmg * (1 + s.maxHeat * b.heat) / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * glueK(t) * (e.onTape ? 0.67 : 1);
       damage(e, dps * dt, "#ff7a1a", t.level, { quiet: true, pierce: true });
       if (s.burn) { e.burnT = 2; e.burnDps = Math.max(e.burnDps || 0, dps * s.burn); if (s.wildfire) e.wild = true; }
       if (s.trail && Math.random() < dt * 1.2) zones.push({ x: e.x, y: e.y, r: 22, life: 2, max: 2, dps: s.dmg * 0.6, tick: 0, lvl: t.level, seed: Math.random() * 6, fire: true });
@@ -6279,7 +6281,7 @@
       t.charge = Math.min(H.maxC, was + dt * H.chg * (t.busyT > 0 ? 1 : 2.5) * (frenzyT > 0 ? 2 : 1));
       if (was < H.maxC && t.charge >= H.maxC) { say(t.x, t.y - 40, "FULL CHARGE!", "#d9a521", 1, 17); sfx("charged", t.x); if (juicy()) zapJuice([[t.x - 16, t.y - 20], [t.x, t.y - 34], [t.x + 16, t.y - 20]]); }
     }
-    t.cd -= dt * (frenzyT > 0 ? 2 : 1) / (t.haste || 1) * (t.glue > 0 ? 0.5 : 1);
+    t.cd -= dt * (frenzyT > 0 ? 2 : 1) / (t.haste || 1) * glueK(t);
     if (t.cd > 0) return;
     if (t.hero === "gizmo" || t.hero === "pip") {
       const s = { range: H.range * (t.rangeMul || 1) };
@@ -7021,6 +7023,8 @@
         collectDrop(d, "magnet");
         if (t.st.pickBonus) coins += Math.max(1, Math.round(v * t.st.pickBonus));
       }
+      // on all-metal pages a magnet's field strips the armor of every doodle in range
+      if (MAPS[mapId].allMetal) for (const e of enemies) if (!e.dead && Math.hypot(e.x - t.x, e.y - t.y) <= t.st.range * (t.rangeMul || 1)) e.armorOffT = Math.max(e.armorOffT || 0, 0.4);
     }
   }
   function legendTick(t, s, dt) {
@@ -7066,7 +7070,7 @@
         }
       }
     } else if (t.type === "inkpen" && s.flick) {
-      t.inkCd = (t.inkCd ?? 0.5) - dt / (t.haste || 1) * (t.glue > 0 ? 0.5 : 1);
+      t.inkCd = (t.inkCd ?? 0.5) - dt / (t.haste || 1) * glueK(t);
       if (t.inkCd <= 0) {
         const tg = inRange(t, { range: r });
         if (!tg) t.inkCd = 0.15;
@@ -7079,7 +7083,7 @@
       }
     } else if (t.type === "mirror") {
       if (s.glare) {
-        t.gCd = (t.gCd ?? 0.6) - dt / (t.haste || 1) * (t.glue > 0 ? 0.5 : 1);
+        t.gCd = (t.gCd ?? 0.6) - dt / (t.haste || 1) * glueK(t);
         if (t.gCd <= 0) {
           const near = liveIn(t, r).filter((e) => canSee(t, e));
           if (!near.length) t.gCd = 0.15;
@@ -7771,10 +7775,11 @@
       if (def.gluer && onBoard(e)) {
         e.abil -= dt;
         if (e.abil <= 0) {
-          let tgt = null, bd = 95;
-          for (const t of towers) { const d = Math.hypot(t.x - e.x, t.y - e.y); if (d < bd && !(t.glue > 0) && !t.guard && t.type !== "jar") { bd = d; tgt = t; } }
+          const SB = MAPS[mapId].sabotage;
+          let tgt = null, bd = SB ? SB.range : 95;
+          for (const t of towers) { const d = Math.hypot(t.x - e.x, t.y - e.y); if (d < bd && !(t.glue > 0) && !t.guard && t.type !== "jar" && !(SB && t.type === "patch")) { bd = d; tgt = t; } }
           if (tgt) {
-            tgt.glue = 4; e.abil = 4;
+            tgt.glue = SB ? SB.glue : 4; e.abil = SB ? SB.every : 4;
             shots.push({ kind: "glueshot", sx: e.x, sy: e.y - 10, tx: tgt.x, ty: tgt.y, p: 0, dur: 0.4, x: e.x, y: e.y, rot: 0, tower: tgt });
             sfx("splat");
           } else e.abil = 0.5;
@@ -8072,7 +8077,7 @@
       towerSpecials(t, t.st, dt);
       if (t.st && TYPES[t.type].legend) legendTick(t, t.st, dt);
       if (t.type === "sun") { sunUpdate(t, dt); continue; }
-      t.cd -= dt / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * (t.glue > 0 ? 0.5 : 1) * (armada && TYPES[t.type].water ? 1.25 : 1);
+      t.cd -= dt / (t.haste || 1) * (frenzyT > 0 ? 2 : 1) * glueK(t) * (armada && TYPES[t.type].water ? 1.25 : 1);
       if (t.cd <= 0) {
         lastTgt = null;
         if (fire(t)) {
@@ -12912,10 +12917,10 @@
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
     { v: "1.9", date: "Dec 14, 2026", title: "Nightmare pages", items: [
-      "Three new nightmare pages for the bravest sticker artists. They unlock after you reach wave 15 on the Blueprint",
-      "Toolbox: every doodle is metal and heavily armored. You need a Magnet to break through",
+      "Three new nightmare pages for the bravest sticker artists. They unlock after you reach wave 15 on the Blueprint and own their key stickers. On Hard they are close to impossible",
+      "Toolbox: every doodle is metal and heavily armored. Only inside a Magnet's field does the armor fall off",
       "Ink flood: a short road and super fast doodles that frost can't slow. You need a Fountain Pen and an Hourglass",
-      "Detention: glue, tape, a board duster and a rain cloud keep knocking out your stickers. You need a Patch",
+      "Detention: glue bottles shoot from far away and glued stickers stop completely. You need a Patch",
       "Four new badges, one for each nightmare page and one for beating all three",
       "The Pocket Mirror still unlocks by winning the 9 normal pages" ] },
     { v: "1.8", date: "Dec 11, 2026", title: "Hero sounds", items: [
