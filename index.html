@@ -1036,8 +1036,8 @@
     },
     // nightmare pages: built to be close to impossible, each one needs certain stickers
     toolbox: {
-      name: "Toolbox", style: "toolbox", startCoins: 460, end: "TOOLBOX", win: "tbwin", tough: { hp: 1.6, spd: 1.1 }, nightmare: true,
-      armor: 14, allMetal: true, needs: ["magnet"],
+      name: "Toolbox", style: "toolbox", startCoins: 460, end: "TOOLBOX", win: "tbwin", tough: { hp: 2, spd: 1.12 }, nightmare: true,
+      armor: 40, allMetal: true, needs: ["magnet"],
       blurb: "Every doodle here is metal and heavily armored. Normal shots barely scratch them. A Magnet strips the armor.",
       foot: "",
       unlock: { map: "blueprint", wave: 15 },
@@ -1050,7 +1050,7 @@
       rocks: [{ kind: "books", x: 460, y: 190, r: 28, tall: true }, { kind: "mug", x: 60, y: 290, r: 28, clear: 160 }],
     },
     inkflood: {
-      name: "Ink flood", style: "ink", startCoins: 430, end: "LAST PAGE", win: "ifwin", tough: { hp: 1.45, spd: 1.3 }, nightmare: true,
+      name: "Ink flood", style: "ink", startCoins: 430, end: "LAST PAGE", win: "ifwin", tough: { hp: 2.2, spd: 1.55 }, nightmare: true,
       needs: ["inkpen", "hourglass"],
       blurb: "A short road and doodles at full speed that no frost can slow. Only ink walls and an Hourglass can hold them back.",
       foot: "",
@@ -1061,7 +1061,7 @@
       rocks: [{ kind: "ink", x: 230, y: 300, r: 28, tall: true }, { kind: "paperball", x: 640, y: 505, r: 24, clear: 100 }],
     },
     detention: {
-      name: "Detention", style: "detention", startCoins: 440, end: "HOME TIME", win: "dtwin", tough: { hp: 1.5, spd: 1.12 }, nightmare: true,
+      name: "Detention", style: "detention", startCoins: 440, end: "HOME TIME", win: "dtwin", tough: { hp: 2, spd: 1.15 }, nightmare: true,
       needs: ["patch"],
       blurb: "Glue, tape, erasers, a board duster and a rain cloud put your stickers out of action again and again. Without a Patch nothing keeps working.",
       foot: "",
@@ -1932,11 +1932,11 @@
     }
     if (style === "detention") {
       add("scribble", 6 + w * 2, Math.max(0.4, 0.8 - w * 0.03));
-      if (w >= 2) add("glue", 1 + Math.floor(w * 0.7), 1.2);
+      if (w >= 1) add("glue", 2 + w, 0.9);
       if (w >= 3) add("tape", 1 + Math.floor(w / 3), 2);
       if (w >= 4) add("sharpie", Math.floor(w / 2), 1.1);
       if (w >= 5) add("eraser", Math.floor(w / 2), 1);
-      if (w >= 7) add("glue", w - 3, 0.7);
+      if (w >= 6) add("glue", w * 2, 0.5);
       if (w >= 8) add("pen", Math.floor(w / 3), 1.2);
       if (w >= 11) add("scribble", w * 3, 0.25);
       duo("duster", "cloud");
