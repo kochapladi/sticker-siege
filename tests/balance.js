@@ -16,13 +16,14 @@ const { runJobs } = require("./lib/pool");
 const { stratsFor } = require("./strategies");
 
 const MAPS = ["notebook", "crossword", "chalkboard", "artpad", "picnic", "rainy", "comic", "board", "blueprint"];
+const NIGHTMARE = ["toolbox", "inkflood", "detention"];
 const DIFFS = ["easy", "normal", "hard", "master"];
 
 function args() {
   const a = { profile: "full", maps: "all", diffs: "normal", strats: "all", hero: "sparkle", seeds: 10, workers: 4, save: "" };
   const v = process.argv.slice(2);
   for (let i = 0; i < v.length; i += 2) a[v[i].replace(/^--/, "")] = v[i + 1];
-  a.maps = a.maps === "all" ? MAPS : a.maps.split(",");
+  a.maps = a.maps === "all" ? MAPS : a.maps === "nightmare" ? NIGHTMARE : a.maps.split(",");
   a.diffs = a.diffs === "all" ? DIFFS : a.diffs.split(",");
   a.best = a.strats === "best";
   a.strats = a.strats === "all" || a.best ? [] : a.strats.split(",");

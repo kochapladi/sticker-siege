@@ -4,6 +4,10 @@
 //
 //   node tests/search.js [--profile full] [--maps all] [--diffs normal] [--hero sparkle|none]
 //                        [--pop 24] [--gens 4] [--keep 6] [--seeds 2] [--workers 4]
+//                        [--ban magnet,inkpen] [--out name]
+//
+// --ban leaves stickers out (to check that a page really needs them);
+// --out writes to results/<name>.json instead of best-<profile>.json.
 //
 // Random strategies first, then the best ones are changed a little, again and again.
 // The best 3 per page and difficulty go to tests/results/best-<profile>.json,
@@ -14,6 +18,7 @@ const { chromium } = require("playwright");
 const { runJobs } = require("./lib/pool");
 
 const MAPS = ["notebook", "crossword", "chalkboard", "artpad", "picnic", "rainy", "comic", "board", "blueprint"];
+const NIGHTMARE = ["toolbox", "inkflood", "detention"];
 const ALL = ["star", "rainbow", "snow", "rocket", "zap", "sun", "heart", "jar", "cactus", "bubble", "duck", "boat", "hourglass", "magnet", "inkpen", "mirror", "patch", "clover"];
 const START = ["star", "rainbow", "snow", "rocket"];
 const ATTACK = ["star", "rocket", "zap", "sun", "cactus", "boat", "magnet", "rainbow"];
@@ -22,10 +27,11 @@ const BIAS = [2, 3, 4, 6, 1e9];
 const CAPS = [8, 10, 12];
 
 function args() {
-  const a = { profile: "full", maps: "all", diffs: "normal", hero: "sparkle", pop: 24, gens: 4, keep: 6, seeds: 2, workers: 4 };
+  const a = { profile: "full", maps: "all", diffs: "normal", hero: "sparkle", pop: 24, gens: 4, keep: 6, seeds: 2, workers: 4, ban: "", out: "" };
   const v = process.argv.slice(2);
   for (let i = 0; i < v.length; i += 2) a[v[i].replace(/^--/, "")] = v[i + 1];
-  a.maps = a.maps === "all" ? MAPS : a.maps.split(",");
+  a.maps = a.maps === "all" ? MAPS : a.maps === "nightmare" ? NIGHTMARE : a.maps.split(",");
+  a.ban = a.ban ? a.ban.split(",") : [];
   a.diffs = a.diffs.split(",");
   for (const k of ["pop", "gens", "keep", "seeds", "workers"]) a[k] = +a[k];
   return a;
@@ -38,6 +44,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 function randomStrat(pool, hero) {
   const atk = ATTACK.filter((t) => pool.includes(t));
+  if (!atk.length) atk.push(...pool);
   const plan = [pick(atk), pick(atk)];
   while (plan.length < 8) plan.push(pick(pool));
   const paths = {};
@@ -61,9 +68,9 @@ const score = (r) => (r.won ? 1000 + r.lives * 10 : r.wave * 50);
 
 async function main() {
   const A = args();
-  const pool = A.profile === "fresh" ? START : ALL;
+  const pool = (A.profile === "fresh" ? START : ALL).filter((t) => !A.ban.includes(t));
   const hero = A.hero === "none" ? null : A.hero;
-  const file = path.join(__dirname, "results", `best-${A.profile}.json`);
+  const file = path.join(__dirname, "results", A.out ? `${A.out}.json` : `best-${A.profile}.json`);
   const best = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   const browser = await chromium.launch();
   const t0 = Date.now();
@@ -84,7 +91,7 @@ async function main() {
     }
     best[`${map}/${diff}`] = ranked.slice(0, 3).map((r) => r.strat);
     const b = ranked[0];
-    console.log(`${map} ${diff}: best win ${(b.win * 100).toFixed(0)} %, score ${b.score.toFixed(0)}, plan ${b.strat.plan.join(",")} bias ${b.strat.upgBias} cap ${b.strat.cap}  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
+    console.log(`${map} ${diff}${A.ban.length ? ` without ${A.ban.join("+")}` : ""}: best win ${(b.win * 100).toFixed(0)} %, score ${b.score.toFixed(0)}, plan ${b.strat.plan.join(",")} bias ${b.strat.upgBias} cap ${b.strat.cap}  (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify(best, null, 1));
   }

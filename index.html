@@ -1034,7 +1034,45 @@
       water: [[860,62,44,30]],
       rocks: [{ kind: "books", x: 465, y: 110, r: 28, tall: true }, { kind: "chalkbox", x: 60, y: 280, r: 26, clear: 140 }],
     },
+    // nightmare pages: built to be close to impossible, each one needs certain stickers
+    toolbox: {
+      name: "Toolbox", style: "toolbox", startCoins: 460, end: "TOOLBOX", win: "tbwin", tough: { hp: 1.6, spd: 1.1 }, nightmare: true,
+      armor: 14, allMetal: true, needs: ["magnet"],
+      blurb: "Every doodle here is metal and heavily armored. Normal shots barely scratch them. A Magnet strips the armor.",
+      foot: "",
+      unlock: { map: "blueprint", wave: 15 },
+      bossMsg: { 5: "the scissors are coming!", 10: "THE SHREDDER is coming!", 15: "scissors and THE SHREDDER!" },
+      paths: [
+        [[-40,100],[300,100],[300,300],[620,300],[620,120],[800,120],[800,470],[940,470]],
+        [[-40,470],[180,470],[180,300],[620,300],[620,120],[800,120],[800,470],[940,470]],
+      ],
+      water: [[470,450,60,40]],
+      rocks: [{ kind: "books", x: 460, y: 190, r: 28, tall: true }, { kind: "mug", x: 60, y: 290, r: 28, clear: 160 }],
+    },
+    inkflood: {
+      name: "Ink flood", style: "ink", startCoins: 430, end: "LAST PAGE", win: "ifwin", tough: { hp: 1.45, spd: 1.3 }, nightmare: true,
+      needs: ["inkpen", "hourglass"],
+      blurb: "A short road and doodles at full speed that no frost can slow. Only ink walls and an Hourglass can hold them back.",
+      foot: "",
+      unlock: { map: "blueprint", wave: 15 },
+      bossMsg: { 5: "a coffee stain is coming!", 10: "the scissors are coming!", 15: "stain and scissors!" },
+      paths: [[[-40,150],[430,150],[430,410],[940,410]]],
+      water: [[700,265,90,55]],
+      rocks: [{ kind: "ink", x: 230, y: 300, r: 28, tall: true }, { kind: "paperball", x: 640, y: 505, r: 24, clear: 100 }],
+    },
+    detention: {
+      name: "Detention", style: "detention", startCoins: 440, end: "HOME TIME", win: "dtwin", tough: { hp: 1.5, spd: 1.12 }, nightmare: true,
+      needs: ["patch"],
+      blurb: "Glue, tape, erasers, a board duster and a rain cloud put your stickers out of action again and again. Without a Patch nothing keeps working.",
+      foot: "",
+      unlock: { map: "blueprint", wave: 15 },
+      bossMsg: { 5: "the board duster is coming!", 10: "the rain cloud is coming!", 15: "duster and rain cloud!" },
+      paths: [[[-40,90],[700,90],[700,280],[200,280],[200,470],[940,470]]],
+      water: [[450,185,80,40]],
+      rocks: [{ kind: "books", x: 450, y: 380, r: 28, tall: true }, { kind: "chalkbox", x: 830, y: 280, r: 26, clear: 140 }],
+    },
   };
+  const isNightmare = (id) => !!(MAPS[id] && MAPS[id].nightmare);
   // things lying on the page: tall ones block the view of some stickers, some can be cleared for glitter
   // tough pages: extra doodle health and speed on top of the difficulty
   const MT = () => MAPS[mapId].tough || { hp: 1, spd: 1 };
@@ -1067,6 +1105,9 @@
     board: { edge: "#5a3d8a", fill: "#fdf8ff", hatch: "rgba(90,61,138,0.12)", dash: "rgba(90,61,138,0.4)" },
     blueprint: { edge: "#e8f1ff", fill: "#2f67ad", hatch: "rgba(255,255,255,0.12)", dash: "rgba(255,255,255,0.5)" },
     plain: { edge: "#5d5f69", fill: "#f2f0e8", hatch: "rgba(75,77,87,0.13)", dash: "rgba(75,77,87,0.45)" },
+    toolbox: { edge: "#ffd23f", fill: "#6b7280", hatch: "rgba(255,255,255,0.10)", dash: "rgba(255,210,63,0.6)", edgeW: 5 },
+    ink: { edge: "#0b1026", fill: "#e6eaf6", hatch: "rgba(11,16,38,0.12)", dash: "rgba(74,88,160,0.45)" },
+    detention: { edge: "#b2343c", fill: "#fffaf8", hatch: "rgba(178,52,60,0.10)", dash: "rgba(178,52,60,0.4)" },
   };
   function makePath(pts) {
     const segs = []; let total = 0;
@@ -1157,6 +1198,7 @@
   const START_ST = ["star", "rainbow", "snow", "rocket"];
   const bestWave = () => Math.max(0, ...Object.values(prog.best).map((v) => v || 0));
   const pagesWon = () => Object.values(prog.medals).filter((m) => m && Object.keys(m).length).length;
+  const mainWon = () => Object.entries(prog.medals).filter(([id, m]) => m && Object.keys(m).length && MAPS[id] && !MAPS[id].nightmare).length;
   const hardWins = () => Object.values(prog.medals).filter((m) => m && (m.hard || m.master)).length;
   const wonPage = (id) => !!(prog.medals[id] && Object.keys(prog.medals[id]).length);
   const endlBest = () => Math.max(0, ...Object.values(prog.endl || {}).map((v) => v || 0));
@@ -1175,7 +1217,7 @@
     inkpen:    { cost: 400, goal: "Reach wave 30 in endless mode", ok: () => endlBest() >= 30, at: () => `${Math.min(30, endlBest())} of 30` },
     patch:     { cost: 200, goal: "Win the Rainy day page", ok: () => wonPage("rainy"), at: () => "0 of 1" },
     clover:    { cost: 250, goal: "Roll a jackpot six on the lucky dice", ok: () => !!prog.badges.jackpot, at: () => "0 of 1" },
-    mirror:    { cost: 500, goal: "Win all 9 pages", ok: () => pagesWon() >= Object.keys(MAPS).length, at: () => `${Math.min(Object.keys(MAPS).length, pagesWon())} of ${Object.keys(MAPS).length}` },
+    mirror:    { cost: 500, goal: "Win all 9 normal pages", ok: () => mainWon() >= 9, at: () => `${Math.min(9, mainWon())} of 9` },
   };
   const hasSt = (t) => START_ST.includes(t) || !!prog.stk[t];
   const stGoalOk = (t) => !ST_UNLOCK[t] || !ST_UNLOCK[t].ok || ST_UNLOCK[t].ok();
@@ -1869,6 +1911,37 @@
       if (w === 15 && real === 15) { add(a, 1, 3); add(b, 1, 4); }
       if (real > 15 && real % 5 === 0) { const n = Math.min(5, 1 + Math.floor(real / 10)); add(a, n, 3); add(b, Math.max(1, n - 1), 4); }
     };
+    if (style === "toolbox") {
+      add("clip", 6 + w * 2, Math.max(0.5, 1 - w * 0.03));
+      if (w >= 2) add("staple", 2 + w, 0.6);
+      if (w >= 4) add("clip", w * 2, 0.35);
+      if (w >= 6) add("staple", w * 2, 0.3);
+      if (w >= 9) add("clip", w * 3, 0.22);
+      duo("scissors", "shredder");
+      return q;
+    }
+    if (style === "ink") {
+      add("highlighter", 6 + w * 2, Math.max(0.3, 0.6 - w * 0.02));
+      if (w >= 2) add("cat", 2 + w, 0.45);
+      if (w >= 3) add("blot", 1 + Math.floor(w / 2), 0.9);
+      if (w >= 5) add("droplet", w * 4, 0.12);
+      if (w >= 7) add("highlighter", w * 3, 0.2);
+      if (w >= 10) add("cat", w * 2, 0.25);
+      duo("stain", "scissors");
+      return q;
+    }
+    if (style === "detention") {
+      add("scribble", 6 + w * 2, Math.max(0.4, 0.8 - w * 0.03));
+      if (w >= 2) add("glue", 1 + Math.floor(w * 0.7), 1.2);
+      if (w >= 3) add("tape", 1 + Math.floor(w / 3), 2);
+      if (w >= 4) add("sharpie", Math.floor(w / 2), 1.1);
+      if (w >= 5) add("eraser", Math.floor(w / 2), 1);
+      if (w >= 7) add("glue", w - 3, 0.7);
+      if (w >= 8) add("pen", Math.floor(w / 3), 1.2);
+      if (w >= 11) add("scribble", w * 3, 0.25);
+      duo("duster", "cloud");
+      return q;
+    }
     if (style === "comic") {
       add("scribble", 6 + w * 2, Math.max(0.4, 0.85 - w * 0.03));
       if (w >= 2) add("plane", 1 + Math.floor(w * 0.9), 0.5);
@@ -1988,6 +2061,10 @@
     { id: "cmwin",  name: "Comic hero",     desc: "Win on the comic page",                 art: "zap",     lvl: 3 },
     { id: "bgwin",  name: "Game over, man", desc: "Win on the board game",                 art: "heart",   lvl: 3 },
     { id: "bpwin",  name: "Master builder", desc: "Win on the blueprint",                  art: "rocket",  lvl: 3 },
+    { id: "tbwin",  name: "Heavy metal",    desc: "Win the Toolbox nightmare page",        art: "magnet",  lvl: 3 },
+    { id: "ifwin",  name: "Ink stopper",    desc: "Win the Ink flood nightmare page",      art: "inkpen",  lvl: 3 },
+    { id: "dtwin",  name: "Off the hook",   desc: "Win the Detention nightmare page",      art: "patch",   lvl: 3 },
+    { id: "dreams", name: "Sweet dreams",   desc: "Win all three nightmare pages",         art: "clover",  lvl: 3 },
     { id: "jackpot", name: "Jackpot!",      desc: "Roll a six on the lucky dice",          art: "star",    lvl: 2 },
     { id: "allin",  name: "High roller",    desc: "Win an all-in roll on the lucky dice",  art: "sun",     lvl: 3 },
     { id: "minimal", name: "Minimalist",    desc: "Win a page with at most 3 units on it (hero included)", art: "star", lvl: 3 },
@@ -2174,7 +2251,10 @@
   }
   let runStamps = 0, runStars = 0;
   function addStamps(n) { prog.stamps += n; runStamps += n; saveProg(); }
-  const isUnlocked = (id) => !MAPS[id].unlock || (prog.best[MAPS[id].unlock.map] || 0) >= MAPS[id].unlock.wave;
+  const reachedUnlock = (id) => !MAPS[id].unlock || (prog.best[MAPS[id].unlock.map] || 0) >= MAPS[id].unlock.wave;
+  const missingNeeds = (id) => (MAPS[id].needs || []).filter((t) => !hasSt(t));
+  const isUnlocked = (id) => reachedUnlock(id) && !missingNeeds(id).length;
+  const needsText = (id) => (MAPS[id].needs || []).map((t) => TYPES[t].name).join(" and ");
   const unlockedTier = (type, pi) => (prog.unl[type] || [2, 2, 2])[pi];
   const unlockCost = (type, pi) => { const n = unlockedTier(type, pi) + 1; return n <= 5 ? XP_COST[n - 1] : 0; };
   const canUnlockAny = (type) => [0, 1, 2].some((pi) => unlockedTier(type, pi) < 5 && (prog.txp[type] || 0) >= unlockCost(type, pi));
@@ -2709,6 +2789,55 @@
         c.font = '16px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif'; c.fillStyle = "rgba(255,255,255,0.5)";
         const tx = "SHEET 3 OF 3 · SCALE 1:10", X = w - 220, Y = h - 14;
         if (distToPath(X + 80, Y - 6) > ROAD / 2 + 12) c.fillText(tx, X, Y);
+      }
+    } else if (style === "toolbox") {
+      c.fillStyle = "#3b414c"; c.fillRect(0, 0, w, h);
+      // tread plate: little raised bars in a crossing pattern
+      c.strokeStyle = "rgba(255,255,255,0.09)"; c.lineWidth = 3; c.lineCap = "round";
+      const st = detail ? 26 : 40;
+      for (let y = 10; y < h; y += st) for (let x = 10 + ((y / st) % 2) * st / 2; x < w; x += st) {
+        const a = ((x + y) / st) % 2 < 1 ? 0.6 : -0.6;
+        c.beginPath(); c.moveTo(x - Math.cos(a) * 7, y - Math.sin(a) * 7); c.lineTo(x + Math.cos(a) * 7, y + Math.sin(a) * 7); c.stroke();
+      }
+      c.lineCap = "butt";
+      // hazard stripes round the edge
+      c.save(); c.beginPath(); c.rect(0, 0, w, h); c.rect(14, 14, w - 28, h - 28); c.clip("evenodd");
+      c.fillStyle = "#ffd23f"; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#1d2027";
+      for (let k = -h; k < w + h; k += 28) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + 14, 0); c.lineTo(k + 14 - h, h); c.lineTo(k - h, h); c.closePath(); c.fill(); }
+      c.restore();
+      if (detail) for (const [x, y] of [[24, 24], [w - 24, 24], [24, h - 24], [w - 24, h - 24]]) {
+        c.fillStyle = "#9aa1ad"; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
+        c.strokeStyle = "#5b6270"; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x + 4, y); c.stroke();
+      }
+    } else if (style === "ink") {
+      c.fillStyle = "#1b2340"; c.fillRect(0, 0, w, h);
+      const r = rng(57);
+      for (let i = 0; i < (detail ? 24 : 10); i++) {
+        const x = r() * w, y = r() * h, rr = 40 + r() * 110;
+        const g = c.createRadialGradient(x, y, rr * 0.15, x, y, rr);
+        g.addColorStop(0, i % 3 ? "rgba(8,12,30,0.55)" : "rgba(74,88,160,0.35)"); g.addColorStop(1, "rgba(8,12,30,0)");
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, 7); c.fill();
+      }
+      if (detail) {
+        c.fillStyle = "rgba(140,155,220,0.25)";
+        for (let i = 0; i < 160; i++) { c.beginPath(); c.arc(r() * w, r() * h, 0.8 + r() * 2.4, 0, 7); c.fill(); }
+      }
+    } else if (style === "detention") {
+      c.fillStyle = "#fff4ef"; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "rgba(178,52,60,0.22)"; c.lineWidth = 1;
+      for (let y = 40; y < h; y += 26) { c.beginPath(); c.moveTo(0, y + 0.5); c.lineTo(w, y + 0.5); c.stroke(); }
+      c.strokeStyle = "rgba(178,52,60,0.5)"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(70, 0); c.lineTo(70, h); c.stroke();
+      if (detail) {
+        c.font = '19px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif'; c.fillStyle = "rgba(60,60,80,0.16)";
+        for (let y = 62; y < h; y += 52) {
+          const X = 80, Y = y;
+          if (distToPath(X + 200, Y - 6) > ROAD / 2 + 12) c.fillText("I will not doodle on my homework. I will not doodle on my homework.", X, Y);
+        }
+        c.font = '26px "Patrick Hand", "Marker Felt", "Comic Sans MS", sans-serif'; c.fillStyle = "rgba(178,52,60,0.5)";
+        const X = w - 210, Y = 40;
+        if (distToPath(X + 90, Y - 8) > ROAD / 2 + 12) c.fillText("DETENTION SLIP", X, Y);
       }
     } else if (style === "rain") {
       c.fillStyle = "#edf2f6"; c.fillRect(0, 0, w, h);
@@ -5978,8 +6107,9 @@
         say(e.x, e.y - 26, "hides!", "#8b5a2b", 0.9, 16);
       }
     }
-    if (def0.armor && !opts.pierce && !(e.armorOffT > 0)) {
-      const blocked = Math.min(def0.armor, dmg * 0.75);
+    const armor0 = Math.max(def0.armor || 0, MAPS[mapId].armor && !def0.boss ? MAPS[mapId].armor : 0);
+    if (armor0 && !opts.pierce && !(e.armorOffT > 0)) {
+      const blocked = Math.min(armor0, dmg * 0.75);
       dmg -= blocked;
       if (!opts.quiet && blocked >= 2) {
         sparksToward(e.x, e.y - 4, -Math.PI / 2, 3, ["#ffffff", "#aab2c0"], 150);
@@ -6844,7 +6974,7 @@
   }
   // ---------- Legendary stickers ----------
   const METAL = new Set(["clip", "staple", "scissors", "shredder"]);
-  const isMetal = (e) => METAL.has(e.kind) || e.metalT > 0 || !!e.magField;
+  const isMetal = (e) => METAL.has(e.kind) || e.metalT > 0 || !!e.magField || !!MAPS[mapId].allMetal;
   let megaMetal = false, inkMaster = false, mirrorList = [];
   const treasureOn = () => towers.some((o) => o.type === "magnet" && !o.ghost && o.st && o.st.treasure);
   const liveIn = (t, r) => enemies.filter((e) => !e.dead && onBoard(e) && Math.hypot(e.x - t.x, e.y - t.y) <= r + ENEMIES[e.kind].r * 0.5);
@@ -7541,12 +7671,17 @@
         const prevBest = prog.best[mapId] || 0;
         if (Math.min(wave, MAX_WAVE) > prevBest) { prog.best[mapId] = Math.min(wave, MAX_WAVE); saveProg(); }
         if (endless) endlessWave();
-        for (const id in MAPS) { const u = MAPS[id].unlock; if (u && u.map === mapId && prevBest < u.wave && wave >= u.wave) toast(`New page unlocked: ${MAPS[id].name}`); }
+        for (const id in MAPS) {
+          const u = MAPS[id].unlock;
+          if (!(u && u.map === mapId && prevBest < u.wave && wave >= u.wave)) continue;
+          toast(missingNeeds(id).length ? `New page found: ${MAPS[id].name}. It needs the ${needsText(id)}.` : `New page unlocked: ${MAPS[id].name}`);
+        }
         daily("wave", wave, mapId);
         if (diff === "hard" || diff === "master") daily("hardw", wave);
         if (wave >= lastWave()) {
           won = true; over = true; sfx("win");
           earn(MAPS[mapId].win);
+          if (["tbwin", "ifwin", "dtwin"].every((b) => prog.badges[b])) earn("dreams");
           winRun();
           showEnd();
         } else {
@@ -11433,9 +11568,14 @@
       const name = document.createElement("b"); name.textContent = m.name;
       const sub = document.createElement("span"); sub.className = "sub";
       const best = prog.best[id] || 0;
-      sub.textContent = locked
-        ? `Reach wave ${m.unlock.wave} on the ${MAPS[m.unlock.map].name.toLowerCase()} to unlock`
-        : `${m.blurb} ${m.tough ? `Tough page: doodles have +${Math.round((m.tough.hp - 1) * 100)}% health. Lucky dice between waves. ` : ""}${best ? `Best: wave ${best}.` : "Not played yet."}`;
+      const toughTxt = !m.tough ? "" : m.nightmare
+        ? `Nightmare page: doodles have +${Math.round((m.tough.hp - 1) * 100)}% health and +${Math.round((m.tough.spd - 1) * 100)}% speed. Key stickers: ${needsText(id)}. `
+        : `Tough page: doodles have +${Math.round((m.tough.hp - 1) * 100)}% health.${m.dice ? " Lucky dice between waves." : ""} `;
+      sub.textContent = !reachedUnlock(id)
+        ? `Reach wave ${m.unlock.wave} on the ${MAPS[m.unlock.map].name.toLowerCase()} to unlock${m.needs ? `, and own the ${needsText(id)}` : ""}`
+        : locked
+        ? `Nightmare page. Get the ${missingNeeds(id).map((t) => TYPES[t].name).join(" and ")} in your sticker book to play it.`
+        : `${m.blurb} ${toughTxt}${best ? `Best: wave ${best}.` : "Not played yet."}`;
       b.append(cv, name, sub);
       if (mode === "start") {
         b.setAttribute("aria-pressed", String(id === lobbyMap));
@@ -11529,7 +11669,7 @@
     if (prog.daily && prog.daily.day === day && Array.isArray(prog.daily.tasks)) return;
     let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const rand = rng(h), r = (n) => Math.floor(rand() * n);
-    const maps = Object.keys(MAPS).filter(isUnlocked);
+    const maps = Object.keys(MAPS).filter((id) => isUnlocked(id) && !isNightmare(id));
     const kinds = Object.keys(TASKS), tasks = [];
     while (tasks.length < 3) {
       const k = kinds.splice(r(kinds.length), 1)[0];
@@ -12771,6 +12911,13 @@
   }
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
+    { v: "1.9", date: "Dec 14, 2026", title: "Nightmare pages", items: [
+      "Three new nightmare pages for the bravest sticker artists. They unlock after you reach wave 15 on the Blueprint",
+      "Toolbox: every doodle is metal and heavily armored. You need a Magnet to break through",
+      "Ink flood: a short road and super fast doodles that frost can't slow. You need a Fountain Pen and an Hourglass",
+      "Detention: glue, tape, a board duster and a rain cloud keep knocking out your stickers. You need a Patch",
+      "Four new badges, one for each nightmare page and one for beating all three",
+      "The Pocket Mirror still unlocks by winning the 9 normal pages" ] },
     { v: "1.8", date: "Dec 11, 2026", title: "Hero sounds", items: [
       "Every hero now has its own voice when it arrives, levels up or uses a power: Sparkle's magic whinny, Rex's growl, Hoot's hoo-hoo, Pip's squawk, Gizmo's beeps, Nori's paper rustle, Mossy's hum, Bolt's buzz and Roo's whistle",
       "Sparkle's rainbow bolts now twinkle like magic instead of a thin beep",
