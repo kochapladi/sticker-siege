@@ -497,6 +497,8 @@
   .po-ui { position: absolute; left: 0; right: 0; bottom: max(24px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 10px; padding: 0 16px; text-align: center; }
   .po-ui p { margin: 0; color: #fff; font-size: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); max-width: 560px; }
   .po-ui button { font: inherit; font-size: 18px; min-height: 48px; padding: 6px 28px; border: 0; border-radius: 12px; background: var(--gold); color: #3a2800; box-shadow: 0 3px 0 #a87400; cursor: pointer; }
+  .po-ui .po-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .po-ui .po-again { background: #fff; color: #24357f; box-shadow: 0 3px 0 #9aa6c0; }
   .po-ui .hint { color: rgba(255,255,255,0.7); font-size: 15px; }
   .po-ui button.po-all { background: rgba(255,255,255,0.16); color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5); }
   .cap-icons { display: flex; gap: 2px; flex: none; }
@@ -845,7 +847,7 @@
 </div>
 <div class="pack-open" id="packOpen" hidden role="dialog" aria-modal="true" aria-label="Opening a mystery pack">
   <canvas id="packCv"></canvas>
-  <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poAll" class="po-all" type="button" hidden>Reveal all</button><button id="poOk" type="button" hidden>Nice!</button></div>
+  <div class="po-ui"><p id="poText" aria-live="polite"></p><span class="hint" id="poHint">Tap to open faster</span><button id="poAll" class="po-all" type="button" hidden>Reveal all</button><span class="po-btns"><button id="poOk" type="button" hidden>Nice!</button><button id="poAgain" class="po-again" type="button" hidden>Open another</button></span></div>
 </div>
 
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
@@ -2492,6 +2494,9 @@
     dice: (P) => { nz(0.03, { f: 1700 * rp(0.15), q: 2, v: 0.9, pan: P }); osc(560 * rp(0.1), 0.04, { type: "triangle", v: 0.35, pan: P }); },
     diceland: (P) => { [0, 0.07].forEach((d, i) => { nz(0.03, { f: 1500 - i * 300, q: 4, v: 0.14, d, pan: P }); osc(480 - i * 80, 0.05, { type: "triangle", v: 0.06, d, pan: P }); }); osc(150, 0.12, { to: 70, v: 0.11, d: 0.07, pan: P }); },
     // mystery packs
+    pland: () => { osc(130, 0.28, { to: 42, v: 0.32 }); nz(0.16, { ft: "lowpass", f: 600, v: 0.22, pink: true }); nz(0.05, { f: 2400, q: 1.5, v: 0.08, d: 0.02 }); },
+    pwhoosh: () => { nz(0.3, { f: 350, to: 3200, q: 0.9, v: 0.12, a: 0.1 }); },
+    pburst: () => { [60, 67, 72, 76, 79].forEach((m, i) => fm(NOTE(m), 0.7, { r: 2, i: 1.1, v: 0.035, d: i * 0.03, rv: 0.55 })); nz(0.8, { ft: "highpass", f: 6000, v: 0.05, a: 0.02, rv: 0.6 }); osc(80, 0.4, { to: 40, v: 0.22 }); },
     tear: () => { nz(0.1, { f: 1800 * rp(0.2), to: 4200, q: 0.8, v: 1, trem: [60, 0.6] }); },
     flip: () => { nz(0.14, { f: 800, to: 3200, q: 1.2, v: 0.14, a: 0.02 }); nz(0.014, { f: 4000, q: 2, v: 0.12, d: 0.12 }); },
     buildup: () => { nz(0.7, { f: 500, to: 5000, q: 1, v: 0.07, a: 0.5, rv: 0.3 }); osc(220, 0.7, { to: 880, type: "triangle", v: 0.04, a: 0.4, rv: 0.3, vib: [9, 8] }); },
@@ -2508,6 +2513,7 @@
     shimmer: (P) => { fm(1760 * rp(0.04), 0.14, { to: 2640, r: 2.01, i: 1.2, v: 0.03, pan: P, rv: 0.35 }); nz(0.08, { ft: "highpass", f: 8000, v: 0.025, pan: P, rv: 0.3 }); },
     lose: () => { jingle([[67, 0, 0.25], [66, 0.28, 0.25], [65, 0.56, 0.25], [64, 0.84, 0.8]], { type: "sawtooth", v: 0.045, vib: [5, 6] }); osc(NOTE(40), 1.2, { type: "triangle", v: 0.12, d: 0.84, lp: 600 }); },
   };
+  [0, 2, 4, 7, 9, 12, 14, 16].forEach((st, i) => { SND["pn" + i] = () => { fm(NOTE(72 + st), 0.22, { r: 2, i: 1, v: 0.035, rv: 0.45 }); osc(NOTE(72 + st), 0.18, { type: "triangle", v: 0.025, a: 0.005 }); }; });
   const SFX_GAP = { sizzle: 240, tink: 90, poke: 90, hit: 45, coin: 50, pop: 35, splat: 35, lucky: 140, clink: 70, ball: 60, magnet: 90, shimmer: 70, click: 40, dice: 30, tear: 60, heartbeat: 900 };
   const SFX_LOW = { lucky: 1, clink: 1, ball: 1, shimmer: 1, hit: 1, poke: 1, tink: 1, sizzle: 1, thorn: 1, star: 1, pencil: 1, pstar: 1, seed: 1, bspike: 1, snow: 1, squirt: 1, bubble: 1 };
   function sfx(name, x) {
@@ -12202,11 +12208,19 @@
     c.restore();
   }
 
-  // ----- opening animation: drop, swipe (or tap) to tear, three cards fly out, tap each one to turn it over
-  const PO = { cards: [], t: 0, last: 0, raf: 0, parts: [], w: 0, h: 0, dpr: 1, phase: "pack", tear: 0, auto: false, tearT: 0, drag: null, flash: 0, flashCol: "#fff", shake: 0, doneT: 0, words: [], tick: 0 };
+  // ----- opening animation
+  // The pack spins in and lands, you swipe across the top to tear it (light in the colour of the best card leaks out
+  // and every bit of the tear plays a rising note), the pack bursts, the cards rise out and fan out, and you turn
+  // them over one by one. Epic and Legendary cards fly to the middle of the stage for their own big moment.
+  const PO = { cards: [], t: 0, last: 0, raf: 0, parts: [], w: 0, h: 0, dpr: 1, phase: "pack", tear: 0, auto: false, tearT: 0, drag: null,
+    flash: 0, flashCol: "#fff", shake: 0, doneT: 0, words: [], tick: 0, note: 0, landed: false, px: -1, py: -1, tilt: 0, tiltY: 0,
+    bokeh: [], amb: [150, 110, 255], ambTo: [150, 110, 255], best: 0, bestCol: "#fff7d6", dealt: 0, rings: [], zoom: 0 };
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const easeBack = (x) => { x = Math.min(1, Math.max(0, x)); const k = 1.7; return 1 + (k + 1) * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+  const easeIO = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const clamp01 = (x) => Math.min(1, Math.max(0, x));
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const LEAK = ["#fff7d6", "#9cc8ff", "#d7b2ff", "#ffd23f"]; // light colour per best rarity glow: plain, rare, epic, legendary
   function poSize() {
     const cv = $("packCv"); PO.dpr = Math.min(2, window.devicePixelRatio || 1);
     PO.w = innerWidth; PO.h = innerHeight; cv.width = Math.round(PO.w * PO.dpr); cv.height = Math.round(PO.h * PO.dpr);
@@ -12216,183 +12230,354 @@
     const cw = 150 * S, ch = 206 * S, gap = 14 * S, cx = PO.w / 2, cy = PO.h * 0.44;
     return { S, cw, ch, cx, cy, pw: 200 * S, ph: 270 * S, slot: (i) => ({ x: cx + (i - 1) * (cw + gap), y: cy + (i === 1 ? -8 * S : 6 * S) }) };
   }
+  const poSpotOn = () => PO.cards.some((k) => k.spot && k.flip >= 0 && !(k.back >= 0 && PO.t - k.back > 0.45));
   function poHintSet() {
     const ph = PO.phase;
     $("poHint").hidden = ph === "done" || ph === "deal";
     $("poHint").textContent = ph === "pack" ? "Swipe across the top of the pack to tear it open, or just tap it" : "Tap a card to turn it over";
     $("poAll").hidden = ph !== "pick";
+    const again = ph === "done" && !capOut() && (prog.cap.free !== dayKey() || prog.stamps >= CAP_COST);
+    $("poAgain").hidden = !again;
+    if (again) $("poAgain").textContent = prog.cap.free !== dayKey() ? "Open your free pack" : `Open another · ${CAP_COST} stamps`;
   }
   function packOpen(cards) {
     PO.cards = cards.map((r, i) => {
       r.lucky = i === 2;
       if (r.o.kind === "xp" || r.o.kind === "foil") r.vis = stickerVis(r.type, r.o.kind === "foil" ? "foil" : undefined);
       else if (r.o.kind === "item" && r.prize.kind === "fx") r.vis = popVis(r.prize.it.id);
-      return { r, flip: -1, popped: false, glow: RAR[r.rar].glow };
+      const glow = RAR[r.rar].glow;
+      return { r, flip: -1, popped: false, glow, spot: glow >= 2 && !reduced, back: -1, popT: 0, seed: Math.random() * 9 };
     });
-    PO.t = 0; PO.parts = []; PO.words = []; PO.phase = "pack"; PO.tear = 0; PO.auto = false; PO.drag = null; PO.flash = 0; PO.shake = 0; PO.last = performance.now();
-    $("packOpen").hidden = false; $("poOk").hidden = true; $("poText").textContent = "";
-    poHintSet(); poSize(); sfx("paper");
+    PO.best = Math.max(...PO.cards.map((k) => k.glow)); PO.bestCol = LEAK[Math.max(0, PO.best)] || "#fff";
+    PO.t = 0; PO.parts = []; PO.words = []; PO.rings = []; PO.phase = "pack"; PO.tear = 0; PO.auto = false; PO.drag = null; PO.flash = 0; PO.shake = 0;
+    PO.note = 0; PO.landed = false; PO.dealt = 0; PO.zoom = 0; PO.amb = [150, 110, 255]; PO.ambTo = [150, 110, 255]; PO.last = performance.now();
+    PO.bokeh = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 7, v: 0.01 + Math.random() * 0.03, ph: Math.random() * 7, c: Math.random() < 0.5 }));
+    $("packOpen").hidden = false; $("poOk").hidden = true; $("poAgain").hidden = true; $("poText").textContent = "";
+    poHintSet(); poSize(); sfx("pwhoosh");
     cancelAnimationFrame(PO.raf); PO.raf = requestAnimationFrame(poFrame);
   }
   function poBurst(x, y, n, cols, sp, rain) {
+    if (reduced) n = Math.ceil(n / 3);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.75);
       PO.parts.push(rain
         ? { x: Math.random() * PO.w, y: -20 - Math.random() * PO.h * 0.5, vx: (Math.random() - 0.5) * 60, vy: 60 + Math.random() * 120, life: 3 + Math.random(), age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8, k: Math.random() < 0.4 ? "star" : "conf", s: 5 + Math.random() * 6, fall: 0.25 }
-        : { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: 1.1 + Math.random() * 0.8, age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, k: Math.random() < 0.35 ? "star" : "conf", s: 4 + Math.random() * 6, fall: 1 });
+        : { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, life: 1.1 + Math.random() * 0.8, age: 0, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10, k: Math.random() < 0.35 ? "star" : Math.random() < 0.5 ? "spark" : "conf", s: 4 + Math.random() * 6, fall: 1 });
     }
   }
-  const flipDur = (k) => reduced ? [0, 0.25] : k.glow >= 3 ? [0.75, 0.5] : k.glow >= 2 ? [0.35, 0.42] : [0, 0.36]; // [build-up, turn]
+  const poRing = (x, y, col, size, life = 0.6) => { if (!reduced) PO.rings.push({ x, y, col, size, life, age: 0 }); };
+  // [move to the stage + build-up, turn]; epic and legendary cards first fly to the middle
+  const flipDur = (k) => reduced ? [0, 0.25] : k.glow >= 3 ? [1.25, 0.5] : k.glow >= 2 ? [0.8, 0.42] : [0, 0.36];
+  const holdDur = (k) => k.glow >= 3 ? 2.4 : 1.5;
   function poFlip(k, at) {
     if (k.flip >= 0 || PO.phase !== "pick") return;
+    if (poSpotOn() && at === undefined) return;
     k.flip = at ?? PO.t;
-    if (k.glow >= 2 && !reduced) sfx("buildup");
-    sfx("flip");
+    if (k.spot) { sfx("pwhoosh"); setTimeout(() => sfx("buildup"), 380); if (k.glow >= 3) setTimeout(() => sfx("heartbeat"), 120); }
+    else sfx("flip");
   }
   function poFlipAll() {
     let at = PO.t;
-    for (const k of PO.cards) if (k.flip < 0) { poFlip(k, at); at += reduced ? 0.1 : 0.32; }
+    for (const k of PO.cards) if (k.flip < 0) {
+      if (poSpotOn()) break;
+      poFlip(k, at); at += reduced ? 0.1 : k.spot ? 99 : 0.32; // a big card takes the stage alone, tap again for the rest
+      if (k.spot) break;
+    }
   }
   function poReveal(k, x, y, L) {
-    k.popped = true;
+    k.popped = true; k.popT = PO.t;
     const col = RAR[k.r.rar].col, cols = k.glow >= 3 ? ["#ffd23f", "#fff3b0", "#e0a800", "#ffffff"] : k.glow >= 2 ? HOLO : [col, "#ffffff", "#ffd23f"];
-    poBurst(x, y, [14, 26, 60, 110][k.glow], cols, [220, 300, 420, 560][k.glow] * L.S);
-    sfx(["coin", "gold", "epic", "legend"][k.glow]);
-    if (k.glow >= 2) { PO.flash = k.glow >= 3 ? 1 : 0.55; PO.flashCol = k.glow >= 3 ? "#fff3b0" : "#e9d8ff"; }
-    if (k.glow >= 3) { PO.shake = 12; poBurst(0, 0, 90, cols.concat(HOLO), 0, true); }
-    if (k.glow >= 1) PO.words.push({ text: k.glow >= 3 ? "LEGENDARY!" : k.glow >= 2 ? "EPIC!" : "RARE!", col, x, y: y - L.ch * 0.62, age: 0, big: k.glow >= 2 });
+    const big = k.spot ? 1.35 : 1;
+    poBurst(x, y, Math.round([14, 26, 60, 120][k.glow] * big), cols, [220, 300, 420, 600][k.glow] * L.S * big);
+    sfx(["coin", "gold", "epic", "legend"][k.glow]); if (k.glow >= 2) setTimeout(() => sfx("pburst"), 20);
+    poRing(x, y, k.glow >= 1 ? col : "#ffffff", (k.glow >= 2 ? 360 : 180) * L.S, k.glow >= 2 ? 0.8 : 0.5);
+    if (k.glow >= 2) { PO.flash = k.glow >= 3 ? 1 : 0.55; PO.flashCol = k.glow >= 3 ? "#fff3b0" : "#e9d8ff"; PO.zoom = 1; }
+    if (k.glow >= 1) PO.ambTo = hexRgb(col);
+    if (k.glow >= 3) { PO.shake = 14; poBurst(0, 0, 110, cols.concat(HOLO), 0, true); setTimeout(() => sfx("jackpot"), 450); }
+    if (k.glow >= 1) PO.words.push({ text: k.glow >= 3 ? "LEGENDARY!" : k.glow >= 2 ? "EPIC!" : "RARE!", col, x, y: y - L.ch * (k.spot ? 1.05 : 0.62), age: 0, big: k.glow >= 2, letters: k.spot, life: k.spot ? holdDur(k) + 0.3 : 1.6, k });
   }
   function poDone() {
     PO.phase = "done"; PO.doneT = PO.t; poHintSet();
     $("poText").textContent = "You got: " + PO.cards.map((k) => capLine(k.r)).join(" · ");
     $("poOk").hidden = false; $("poOk").focus();
+    if (PO.best <= 1) sfx("gold");
   }
   function poCardAt(x, y) {
     const L = poLay();
-    for (const k of PO.cards) { const s = k.pos; if (s && Math.abs(x - s.x) < L.cw * s.sc / 2 && Math.abs(y - s.y) < L.ch * s.sc / 2) return k; }
+    for (const k of [...PO.cards].reverse()) { const s = k.pos; if (s && Math.abs(x - s.x) < L.cw * s.sc / 2 && Math.abs(y - s.y) < L.ch * s.sc / 2) return k; }
     return null;
+  }
+  function poBackdrop(c, t, dt, L) {
+    // the colour of the room slowly follows the best card turned over so far
+    for (let i = 0; i < 3; i++) PO.amb[i] += (PO.ambTo[i] - PO.amb[i]) * Math.min(1, dt * 2.5);
+    const [r, g, b] = PO.amb.map(Math.round), rgb = `${r},${g},${b}`;
+    const gl = c.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, Math.max(PO.w, PO.h) * 0.7);
+    gl.addColorStop(0, `rgba(${rgb},0.38)`); gl.addColorStop(0.5, `rgba(${rgb},0.1)`); gl.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = gl; c.fillRect(0, 0, PO.w, PO.h);
+    if (!reduced) { // slow turning beams of light
+      c.save(); c.translate(L.cx, L.cy); c.rotate(t * 0.06); c.globalCompositeOperation = "lighter";
+      const R = Math.max(PO.w, PO.h);
+      for (let j = 0; j < 12; j++) {
+        c.rotate(Math.PI / 6); const bg = c.createLinearGradient(0, 0, 0, -R); bg.addColorStop(0, `rgba(${rgb},0.09)`); bg.addColorStop(1, `rgba(${rgb},0)`);
+        c.fillStyle = bg; c.beginPath(); c.moveTo(0, 0); c.lineTo(-R * 0.13, -R); c.lineTo(R * 0.13, -R); c.fill();
+      }
+      c.restore();
+    }
+    // floating bokeh sparkles
+    c.save(); c.globalCompositeOperation = "lighter";
+    for (const p of PO.bokeh) {
+      if (!reduced) { p.y -= p.v * dt; if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); } }
+      const a = 0.18 + 0.14 * Math.sin(t * 1.3 + p.ph);
+      c.globalAlpha = a; c.fillStyle = p.c ? `rgb(${rgb})` : "#ffffff";
+      c.beginPath(); c.arc(p.x * PO.w + Math.sin(t * 0.5 + p.ph) * 12, p.y * PO.h, p.r * L.S, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+  function poLeak(c, x0, x1, y, k, S, t) {
+    // light pouring out of the torn seam, in the colour of the best card inside
+    if (k <= 0) return;
+    const [r, g, b] = hexRgb(PO.bestCol);
+    c.save(); c.globalCompositeOperation = "lighter";
+    const n = Math.max(1, Math.round((x1 - x0) / (14 * S)));
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * (i / n), len = (60 + 120 * k + 40 * Math.sin(t * 7 + i * 1.7)) * S * (0.6 + PO.best * 0.18);
+      const bg = c.createLinearGradient(x, y, x, y - len); bg.addColorStop(0, `rgba(${r},${g},${b},${0.5 * k})`); bg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      c.fillStyle = bg; c.beginPath(); c.moveTo(x - 4 * S, y); c.lineTo(x - 10 * S + Math.sin(t * 3 + i) * 6 * S, y - len); c.lineTo(x + 10 * S + Math.sin(t * 3 + i) * 6 * S, y - len); c.lineTo(x + 4 * S, y); c.fill();
+    }
+    const sg = c.createRadialGradient((x0 + x1) / 2, y, 0, (x0 + x1) / 2, y, Math.max(30 * S, (x1 - x0) * 0.75));
+    sg.addColorStop(0, `rgba(${r},${g},${b},${0.55 * k})`); sg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    c.fillStyle = sg; c.fillRect(x0 - (x1 - x0), y - (x1 - x0), (x1 - x0) * 3 + 60 * S, (x1 - x0) * 2);
+    c.restore();
+  }
+  function poRays(c, x, y, n, len, col, a, t, spin, S) {
+    c.save(); c.translate(x, y); c.rotate(t * spin); c.globalCompositeOperation = "lighter";
+    for (let j = 0; j < n; j++) {
+      c.rotate(Math.PI * 2 / n); c.globalAlpha = 0.26 * a; c.fillStyle = Array.isArray(col) ? col[j % col.length] : col;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(-24 * S, -len); c.lineTo(24 * S, -len); c.fill();
+    }
+    c.globalAlpha = 0.5 * a; const gl = c.createRadialGradient(0, 0, 0, 0, 0, len * 0.45); gl.addColorStop(0, "#fff"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = gl; c.beginPath(); c.arc(0, 0, len * 0.45, 0, 7); c.fill(); c.restore();
   }
   function poFrame(now) {
     const dt = Math.min(0.05, (now - PO.last) / 1000); PO.last = now; PO.t += dt;
     const t = PO.t, cv = $("packCv"), c = cv.getContext("2d"), L = poLay(), { S, cw, ch, cx, cy, pw, ph } = L;
     c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.clearRect(0, 0, PO.w, PO.h);
-    PO.shake = Math.max(0, PO.shake - dt * 22);
+    poBackdrop(c, t, dt, L);
+    // pointer tilt (cards and pack lean towards your finger)
+    const tx0 = PO.px < 0 ? Math.sin(t * 0.7) * 0.4 : clamp01((PO.px - cx) / (PO.w * 0.45) * 0.5 + 0.5) * 2 - 1;
+    const ty0 = PO.py < 0 ? Math.cos(t * 0.5) * 0.3 : clamp01((PO.py - cy) / (PO.h * 0.45) * 0.5 + 0.5) * 2 - 1;
+    PO.tilt += (tx0 - PO.tilt) * Math.min(1, dt * 6); PO.tiltY += (ty0 - PO.tiltY) * Math.min(1, dt * 6);
+    PO.shake = Math.max(0, PO.shake - dt * 22); PO.zoom = Math.max(0, PO.zoom - dt * 2.2);
     if (PO.shake > 0 && !reduced) c.translate((Math.random() - 0.5) * PO.shake, (Math.random() - 0.5) * PO.shake);
+    if (PO.zoom > 0 && !reduced) { const z = 1 + 0.04 * Math.sin(PO.zoom * Math.PI); c.translate(cx, cy); c.scale(z, z); c.translate(-cx, -cy); }
     const tearY = -ph / 2 + 30 * S;
     // --- tearing
     if (PO.phase === "pack") {
-      if (PO.auto) PO.tear += dt * (reduced ? 9 : 2.6);
-      if (PO.tear > 0 && (PO.tick -= dt) <= 0) { PO.tick = 0.09; if (PO.tear < 1) { sfx("tear"); poBurst(cx - pw / 2 + pw * Math.min(1, PO.tear), cy + tearY, 2, ["#ffffff", ...HOLO], 120 * S); } }
-      if (PO.tear >= 1) { PO.phase = "deal"; PO.tearT = t; poHintSet(); sfx("peel"); addPo(cx, cy + tearY); }
+      if (PO.auto) PO.tear += dt * (reduced ? 9 : 1.6);
+      if (PO.tear > 0 && (PO.tick -= dt) <= 0) {
+        PO.tick = 0.09;
+        if (PO.tear < 1) { sfx("tear"); poBurst(cx - pw / 2 + pw * Math.min(1, PO.tear), cy + tearY, 2, [PO.bestCol, "#ffffff", ...HOLO], 120 * S); }
+      }
+      const nn = Math.min(7, Math.floor(PO.tear * 8)); // a rising note for every bit of the tear
+      while (PO.note <= nn && PO.tear > 0.02) { sfx("pn" + PO.note); PO.note++; }
+      if (PO.tear >= 1) {
+        PO.phase = "deal"; PO.tearT = t; poHintSet(); sfx("peel"); sfx("pburst");
+        poBurst(cx, cy + tearY, 40, [PO.bestCol, "#ffffff", ...HOLO], 380 * S);
+        poRing(cx, cy + tearY, PO.bestCol, 320 * S, 0.7); PO.flash = 0.35 + PO.best * 0.1; PO.flashCol = PO.bestCol; PO.shake = 6 + PO.best * 2; PO.zoom = 1;
+      }
     }
     const kd = t - PO.tearT; // time since the tear
-    const dealDone = reduced ? 0.05 : 1.05;
+    const dealDone = reduced ? 0.05 : 1.85;
     if (PO.phase === "deal" && kd >= dealDone) { PO.phase = "pick"; poHintSet(); }
     // --- card positions
+    let spotK = null, spotA = 0;
     for (let i = 0; i < PO.cards.length; i++) {
       const k = PO.cards[i], s = L.slot(i);
       let x = s.x, y = s.y, rot = (i - 1) * 0.06, sc = i === 2 ? 1.06 : 1, inside = false;
       if (PO.phase === "pack") { k.pos = null; continue; }
-      const st = reduced ? 0 : 0.18 + i * 0.15, p = reduced ? 1 : clamp01((kd - st) / 0.55);
-      if (p < 1) {
-        const e = easeBack(p), sx = cx, sy = cy - ph * 0.12;
-        x = sx + (s.x - sx) * e; y = sy + (s.y - sy) * ease(p) - Math.sin(p * Math.PI) * 120 * S;
-        rot = (1 - p) * (i - 1) * 0.9 + rot * p; sc = (0.55 + 0.45 * ease(p)) * sc; inside = p < 0.2;
+      if (reduced) { k.pos = { x, y, rot, sc, inside }; continue; }
+      // rise out of the pack as a stack, hover, then fan out one by one
+      const stackX = cx + (i - 1) * 4 * S, stackY = cy - ph * 0.3 - i * 5 * S, rise = ease(kd / 0.7);
+      const fan = clamp01((kd - 0.95 - i * 0.16) / 0.5);
+      if (fan <= 0) {
+        x = stackX + Math.sin(t * 2 + i) * 2 * S; y = cy - ph * 0.05 + (stackY - (cy - ph * 0.05)) * rise + Math.sin(t * 3) * 3 * S * rise;
+        rot = (i - 1) * 0.05 + Math.sin(t * 2 + i) * 0.02; sc = 0.8 + 0.2 * rise; inside = rise < 0.55;
+      } else if (fan < 1) {
+        if (PO.dealt <= i) { PO.dealt = i + 1; sfx("pwhoosh"); }
+        const e = easeBack(fan);
+        x = stackX + (s.x - stackX) * e; y = stackY + (s.y - stackY) * ease(fan) - Math.sin(fan * Math.PI) * 50 * S;
+        rot = (1 - fan) * (i - 1) * 0.5 + rot * fan + Math.sin(fan * Math.PI) * (i - 1) * 0.3; sc = 1 + (sc - 1) * fan;
       } else if (k.flip < 0) {
         y += Math.sin(t * 2.2 + i * 1.3) * 3 * S;
-        if (k.glow >= 2 && !reduced) { const a = k.glow >= 3 ? 2.2 : 1.1; x += Math.sin(t * 40 + i) * a * S * (0.6 + 0.4 * Math.sin(t * 3)); }
+        if (k.glow >= 2) { const a = k.glow >= 3 ? 2.2 : 1.1; x += Math.sin(t * 40 + i) * a * S * (0.6 + 0.4 * Math.sin(t * 3)); }
+      }
+      // the stage: big cards fly to the middle, have their moment, then go back
+      if (k.spot && k.flip >= 0) {
+        const [b, d] = flipDur(k), revealAt = k.flip + b + d / 2;
+        if (k.popped && k.back < 0 && t > revealAt + holdDur(k)) k.back = t;
+        const inA = easeIO((t - k.flip) / 0.4), outA = k.back >= 0 ? easeIO((t - k.back) / 0.45) : 0, a = inA * (1 - outA);
+        const sx = cx, sy = PO.h * 0.47, big = Math.min(1.75, (PO.h * 0.5) / ch);
+        x = x + (sx - x) * a; y = y + (sy - y) * a + Math.sin(t * 2) * 4 * S * a; rot *= 1 - a; sc = sc + (big - sc) * a;
+        if (a > spotA) { spotA = a; spotK = k; }
       }
       k.pos = { x, y, rot, sc, inside };
     }
-    // --- rays behind revealed rare cards
+    // --- rays behind revealed rare cards (not the one on stage, it gets its own below)
     for (const k of PO.cards) {
-      if (!k.popped || k.glow < 1 || !k.pos) continue;
-      const a = clamp01((t - k.popT) / 0.4) * (k.glow >= 3 ? 1 : 0.7), n = k.glow >= 3 ? 16 : 10, len = (k.glow >= 3 ? 420 : 200) * S;
-      c.save(); c.translate(k.pos.x, k.pos.y); c.rotate(t * (k.glow >= 3 ? 0.5 : 0.3));
-      for (let j = 0; j < n; j++) {
-        c.rotate(Math.PI * 2 / n); c.globalAlpha = 0.22 * a; c.fillStyle = k.glow >= 2 ? (k.glow >= 3 ? ["#ffd23f", "#fff3b0"][j % 2] : HOLO[j % HOLO.length]) : RAR[k.r.rar].col;
-        c.beginPath(); c.moveTo(0, 0); c.lineTo(-22 * S, -len); c.lineTo(22 * S, -len); c.fill();
-      }
-      c.globalAlpha = 0.45 * a; const gl = c.createRadialGradient(0, 0, 0, 0, 0, len * 0.45); gl.addColorStop(0, "#fff"); gl.addColorStop(1, "rgba(255,255,255,0)");
-      c.fillStyle = gl; c.beginPath(); c.arc(0, 0, len * 0.45, 0, 7); c.fill(); c.restore();
+      if (!k.popped || k.glow < 1 || !k.pos || k === spotK) continue;
+      const a = clamp01((t - k.popT) / 0.4) * (k.glow >= 3 ? 1 : 0.7);
+      poRays(c, k.pos.x, k.pos.y, k.glow >= 3 ? 16 : 10, (k.glow >= 3 ? 300 : 180) * S, k.glow >= 3 ? ["#ffd23f", "#fff3b0"] : k.glow >= 2 ? HOLO : RAR[k.r.rar].col, a, t, k.glow >= 3 ? 0.5 : 0.3, S);
     }
     const drawK = (k) => {
       const p = k.pos; if (!p) return;
       let f = 0, lift = 0, pre = 0;
       if (k.flip >= 0) {
-        const [b, d] = flipDur(k); pre = clamp01((t - k.flip) / Math.max(0.001, b)); f = clamp01((t - k.flip - b) / d);
+        const [b, d] = flipDur(k), bm = k.spot ? 0.4 : 0; // the first part of a big card's build-up is the trip to the stage
+        pre = clamp01((t - k.flip - bm) / Math.max(0.001, b - bm)); f = clamp01((t - k.flip - b) / d);
         lift = Math.sin(f * Math.PI) * 0.12 + (b ? pre * (1 - f) * 0.08 : 0);
-        if (f >= 0.5 && !k.popped) { k.popT = t; poReveal(k, p.x, p.y, L); }
+        if (f >= 0.5 && !k.popped) poReveal(k, p.x, p.y, L);
+        if (k.spot && pre > 0 && f === 0 && Math.random() < dt * (10 + 30 * pre)) poBurst(p.x + (Math.random() - 0.5) * cw * 2.4, p.y + (Math.random() - 0.5) * ch * 1.8, 1, [RAR[k.r.rar].col, "#ffffff"], 40 * S);
       }
       const sx = Math.max(0.02, Math.abs(Math.cos(f * Math.PI)));
       c.save(); c.translate(p.x, p.y);
       if (pre > 0 && f === 0 && !reduced) c.translate((Math.random() - 0.5) * 6 * S * pre * k.glow, (Math.random() - 0.5) * 4 * S * pre * k.glow);
-      c.rotate(p.rot * (1 - f)); c.scale(p.sc * sx * (1 + lift), p.sc * (1 + lift));
+      c.rotate(p.rot * (1 - f));
+      // lean towards the finger: a little skew and squash fakes a 3D tilt
+      const lean = (PO.phase === "pick" || PO.phase === "done") && !reduced ? 1 : 0, tl = PO.tilt * lean, tly = PO.tiltY * lean;
+      if (lean) c.transform(1 - Math.abs(tl) * 0.05, tly * 0.04, tl * 0.05, 1 - Math.abs(tly) * 0.04, 0, 0);
+      c.scale(p.sc * sx * (1 + lift), p.sc * (1 + lift));
       // rarity glow on the back: the rarer the card, the brighter it glows (and shakes)
       if (!k.popped && k.glow >= 1 && PO.phase !== "deal") {
         const pulse = 0.6 + 0.4 * Math.sin(t * 5), gcol = RAR[k.r.rar].col;
-        c.save(); c.shadowColor = gcol; c.shadowBlur = (12 + k.glow * 10 + pre * 30) * S * pulse; c.fillStyle = gcol; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore();
+        c.save(); c.shadowColor = gcol; c.shadowBlur = (12 + k.glow * 10 + pre * 40) * S * pulse; c.fillStyle = gcol; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore();
         if (k.glow >= 3 && Math.random() < dt * 14) poBurst(p.x + (Math.random() - 0.5) * cw, p.y + (Math.random() - 0.5) * ch, 1, ["#ffd23f", "#fff3b0"], 80 * S);
-      } else if (k.popped) { c.save(); c.shadowColor = "rgba(0,0,0,0.4)"; c.shadowBlur = 14 * S; c.shadowOffsetY = 6 * S; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
-      if (pre > 0 && f < 0.5 && k.glow >= 2) { c.save(); c.globalAlpha = pre * 0.5; c.shadowColor = "#fff"; c.shadowBlur = 40 * S * pre; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
+      } else { c.save(); c.shadowColor = "rgba(0,0,0,0.45)"; c.shadowBlur = 16 * S; c.shadowOffsetX = -tl * 8 * S; c.shadowOffsetY = 8 * S; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
+      if (pre > 0 && f < 0.5 && k.glow >= 2) { c.save(); c.globalAlpha = pre * 0.6; c.shadowColor = "#fff"; c.shadowBlur = 50 * S * pre; c.fillStyle = "#fff"; rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.fill(); c.restore(); }
       cardFace(c, k.r, cw, ch, f < 0.5, t);
+      // a foil shine that moves as the card leans
+      if (!reduced && (k.popped || f < 0.5)) {
+        c.save(); rrect(c, -cw / 2, -ch / 2, cw, ch, cw * 0.09); c.clip(); c.globalCompositeOperation = "lighter";
+        const off = tl * cw * 0.8 + Math.sin(t * 0.8 + k.seed) * cw * 0.25, sw = k.popped && k.glow >= 2 ? 0.34 : 0.16;
+        const hg = c.createLinearGradient(off - cw * 0.6, -ch / 2, off + cw * 0.6, ch / 2);
+        if (k.popped && k.glow >= 2) { const hc = k.glow >= 3 ? ["#ffe27a", "#fff8d6", "#ffd23f"] : HOLO; hg.addColorStop(0, "rgba(255,255,255,0)"); hc.forEach((col, j) => { const [r, g, b] = hexRgb(col); hg.addColorStop(0.3 + j * 0.4 / (hc.length - 1), `rgba(${r},${g},${b},${sw})`); }); hg.addColorStop(1, "rgba(255,255,255,0)"); }
+        else { hg.addColorStop(0.35, "rgba(255,255,255,0)"); hg.addColorStop(0.5, `rgba(255,255,255,${sw})`); hg.addColorStop(0.65, "rgba(255,255,255,0)"); }
+        c.fillStyle = hg; c.fillRect(-cw / 2, -ch / 2, cw, ch); c.restore();
+      }
       c.restore();
     };
     // --- the pack
-    const dropK = reduced ? 1 : clamp01(t / 0.55);
+    const dropK = reduced ? 1 : clamp01(t / 0.9);
     if (PO.phase === "pack") {
+      if (dropK >= 1 && !PO.landed) { PO.landed = true; sfx("pland"); PO.shake = 7; poRing(cx, cy + ph * 0.5, "#ffffff", 260 * S, 0.55); poBurst(cx, cy + ph * 0.45, 16, ["#ffffff", ...HOLO], 200 * S); }
       const py = -ph + (cy + ph) * easeBack(dropK) + Math.sin(t * 2) * 4 * S * dropK;
-      const wob = (PO.drag || PO.auto ? Math.sin(t * 40) * 0.02 : Math.sin(t * 1.6) * 0.03) * dropK + (1 - dropK) * -0.3;
-      c.save(); c.translate(cx, py); c.rotate(wob); packArt(c, pw, ph, t);
+      const spin = (1 - ease(dropK)) * Math.PI * 4, sxp = Math.cos(spin);
+      const shiver = PO.drag || PO.auto ? Math.sin(t * 40) * (0.015 + PO.tear * 0.025) : 0;
+      const wob = (shiver + Math.sin(t * 1.6) * 0.03 + PO.tilt * 0.06) * dropK + (1 - dropK) * -0.3;
+      // a soft halo behind the pack that grows as you tear
+      const halo = 0.35 + 0.15 * Math.sin(t * 2.4) + PO.tear * 0.9, [hr, hg2, hb] = hexRgb(PO.tear > 0 ? PO.bestCol : "#ffffff");
+      c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = dropK;
+      const hgr = c.createRadialGradient(cx, py, 0, cx, py, ph * (0.8 + PO.tear * 0.5)); hgr.addColorStop(0, `rgba(${hr},${hg2},${hb},${0.35 * halo})`); hgr.addColorStop(1, `rgba(${hr},${hg2},${hb},0)`);
+      c.fillStyle = hgr; c.fillRect(cx - ph * 1.5, py - ph * 1.5, ph * 3, ph * 3); c.restore();
+      if (!reduced && dropK < 1 && Math.random() < dt * 30) poBurst(cx + (Math.random() - 0.5) * pw, py - ph * 0.4, 1, ["#ffffff", ...HOLO], 30 * S);
+      c.save(); c.translate(cx, py); c.rotate(wob); c.scale(Math.max(0.04, Math.abs(sxp)) * (1 - Math.abs(PO.tilt) * 0.04), 1);
+      packArt(c, pw, ph, t + PO.tilt * 0.8);
+      if (sxp < 0) { c.fillStyle = "rgba(20,15,60,0.35)"; packShape(c, pw / 2, ph / 2, pw / 22); c.fill(); }
       // the tear line: dashed where it's still whole, ragged and open where it's torn
       const tx = -pw / 2 + pw * Math.min(1, PO.tear);
-      c.save(); c.setLineDash([7 * S, 6 * S]); c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 2.5 * S;
+      c.save(); c.setLineDash([7 * S, 6 * S]); c.lineDashOffset = -t * 20 * S; c.strokeStyle = "rgba(255,255,255,0.85)"; c.lineWidth = 2.5 * S;
       c.beginPath(); c.moveTo(tx, tearY); c.lineTo(pw / 2, tearY); c.stroke(); c.restore();
       if (PO.tear > 0) {
         c.fillStyle = "#1b1440"; c.beginPath(); c.moveTo(-pw / 2, tearY - 2 * S);
         for (let x = -pw / 2; x <= tx; x += 6 * S) c.lineTo(x, tearY + ((x / (6 * S)) % 2 ? -3 : 3) * S);
         c.lineTo(tx, tearY + 2 * S); c.lineTo(-pw / 2, tearY + 4 * S); c.fill();
-        c.fillStyle = "#fff"; c.beginPath(); c.arc(tx, tearY, 6 * S, 0, 7); c.fill();
+        poLeak(c, -pw / 2, tx, tearY, Math.min(1, PO.tear * 1.4), S, t);
+        c.fillStyle = "#fff"; c.shadowColor = PO.bestCol; c.shadowBlur = 16 * S; c.beginPath(); c.arc(tx, tearY, 6 * S, 0, 7); c.fill(); c.shadowBlur = 0;
       }
       // a little hand-swipe hint arrow
-      if (PO.tear === 0 && t > 1.1 && !reduced) {
-        const a = ((t - 1.1) % 1.6) / 1.6;
+      if (PO.tear === 0 && t > 1.4 && !reduced) {
+        const a = ((t - 1.4) % 1.6) / 1.6;
         c.globalAlpha = Math.sin(a * Math.PI); c.fillStyle = "#fff"; c.beginPath();
         const hx = -pw / 2 + pw * a; c.moveTo(hx + 12 * S, tearY - 14 * S); c.lineTo(hx - 2 * S, tearY - 22 * S); c.lineTo(hx - 2 * S, tearY - 6 * S); c.fill(); c.globalAlpha = 1;
       }
       c.restore();
     } else {
+      // a column of light shoots out of the open pack
+      if (!reduced && kd < 1.6) {
+        const a = clamp01(kd / 0.15) * (1 - clamp01((kd - 0.6) / 1)), [r, g, b] = hexRgb(PO.bestCol), bw = pw * (0.5 + kd * 0.3);
+        c.save(); c.globalCompositeOperation = "lighter";
+        const bg = c.createLinearGradient(0, cy + tearY, 0, 0); bg.addColorStop(0, `rgba(${r},${g},${b},${0.7 * a})`); bg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        c.fillStyle = bg; c.beginPath(); c.moveTo(cx - bw * 0.35, cy + tearY); c.lineTo(cx - bw, 0); c.lineTo(cx + bw, 0); c.lineTo(cx + bw * 0.35, cy + tearY); c.fill(); c.restore();
+      }
       // cards still inside the pack go behind it, the rest in front
       for (const k of PO.cards) if (k.pos && k.pos.inside) drawK(k);
-      const out = ease((kd - 0.45) / 0.55), py = cy + out * PO.h * 0.75;
+      const out = ease((kd - 0.75) / 0.6), py = cy + out * PO.h * 0.75;
       if (out < 1 && !reduced) {
-        c.save(); c.globalAlpha = 1 - out; c.translate(cx, py);
-        c.save(); c.beginPath(); c.rect(-pw, tearY, pw * 2, ph); c.clip(); packArt(c, pw, ph, t); c.restore(); c.restore();
+        c.save(); c.globalAlpha = 1 - out; c.translate(cx, py); c.rotate(out * 0.3);
+        c.save(); c.beginPath(); c.rect(-pw, tearY, pw * 2, ph); c.clip(); packArt(c, pw, ph, t); c.restore();
+        poLeak(c, -pw / 2, pw / 2, tearY, (1 - out) * (1 - clamp01(kd / 1.2)), S, t); c.restore();
       }
       const fk = kd / 0.85;
       if (fk < 1 && !reduced) {
-        c.save(); c.translate(cx + pw * 0.7 * fk, cy - 260 * S * fk + 320 * S * fk * fk); c.rotate(fk * 2.4); c.globalAlpha = 1 - fk;
+        c.save(); c.translate(cx + pw * 0.8 * fk, cy - 300 * S * fk + 360 * S * fk * fk); c.rotate(fk * 3); c.globalAlpha = 1 - fk;
         c.beginPath(); c.rect(-pw, -ph, pw * 2, ph / 2 + tearY + ph / 2); c.clip(); packArt(c, pw, ph, t); c.restore();
       }
-      for (const k of PO.cards) if (k.pos && !k.pos.inside) drawK(k);
+      for (const k of PO.cards) if (k.pos && !k.pos.inside && k !== spotK) drawK(k);
+      // the stage: dim everything else, light up the big card
+      if (spotK) {
+        c.save(); c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.globalAlpha = 0.6 * spotA; c.fillStyle = "#0a0820"; c.fillRect(0, 0, PO.w, PO.h); c.restore();
+        const p = spotK.pos, leg = spotK.glow >= 3;
+        if (!spotK.popped) { const pre = clamp01((t - spotK.flip - 0.4) / (flipDur(spotK)[0] - 0.4)); poRays(c, p.x, p.y, 12, 220 * S * pre, RAR[spotK.r.rar].col, pre * 0.6 * spotA, t, 1.2, S); }
+        else poRays(c, p.x, p.y, leg ? 20 : 14, (leg ? 520 : 380) * S, leg ? ["#ffd23f", "#fff3b0"] : HOLO, clamp01((t - spotK.popT) / 0.3) * spotA, t, leg ? 0.45 : 0.3, S);
+        drawK(spotK);
+      }
     }
+    // shock rings
+    for (const g of PO.rings) {
+      g.age += dt; const k = g.age / g.life; if (k >= 1) continue;
+      c.save(); c.globalAlpha = (1 - k) * 0.8; c.strokeStyle = g.col; c.lineWidth = (10 * (1 - k) + 1) * S; c.beginPath(); c.arc(g.x, g.y, g.size * ease(k), 0, 7); c.stroke(); c.restore();
+    }
+    PO.rings = PO.rings.filter((g) => g.age < g.life);
     // all turned over?
-    if (PO.phase === "pick" && PO.cards.every((k) => k.popped) && t - Math.max(...PO.cards.map((k) => k.popT)) > 0.35) poDone();
-    // big words
+    if (PO.phase === "pick" && PO.cards.every((k) => k.popped) && !poSpotOn() && t - Math.max(...PO.cards.map((k) => k.back >= 0 ? k.back + 0.45 : k.popT)) > 0.35) poDone();
+    // big words (on stage they drop in letter by letter)
     for (const w of PO.words) {
-      w.age += dt; const a = clamp01(1.6 - w.age), sc = w.age < 0.25 ? easeBack(w.age / 0.25) : 1;
-      if (a <= 0) continue;
-      c.save(); c.globalAlpha = a; c.translate(w.x, w.y - w.age * 12 * S); c.scale(sc, sc); c.rotate(-0.06);
-      c.font = `${Math.round((w.big ? 34 : 24) * S)}px ${DISPLAY_FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
-      c.lineWidth = 6 * S; c.strokeStyle = "#1b1440"; c.strokeText(w.text, 0, 0); c.fillStyle = w.col; c.fillText(w.text, 0, 0); c.restore();
+      w.age += dt;
+      const fade = w.k && w.k.back >= 0 ? clamp01(1 - (t - w.k.back) / 0.25) : clamp01((w.life - w.age) / 0.4);
+      if (fade <= 0) continue;
+      const wx = w.k && w.k.pos && w.letters ? w.k.pos.x : w.x, wy = w.letters && w.k && w.k.pos ? w.k.pos.y - ch * w.k.pos.sc * 0.62 : w.y - w.age * 12 * S;
+      const size = Math.round((w.letters ? 46 : w.big ? 34 : 24) * S);
+      c.save(); c.globalAlpha = fade; c.translate(wx, wy); c.rotate(-0.06);
+      c.font = `${size}px ${DISPLAY_FONT}`; c.textAlign = "left"; c.textBaseline = "middle"; c.lineJoin = "round";
+      if (w.letters && !reduced) {
+        const total = c.measureText(w.text).width; let x = -total / 2;
+        for (let i = 0; i < w.text.length; i++) {
+          const ch2 = w.text[i], cw2 = c.measureText(ch2).width, la = w.age - i * 0.06;
+          if (la > 0) {
+            const sc = la < 0.3 ? easeBack(la / 0.3) : 1, bob = Math.sin(t * 6 + i * 0.7) * 3 * S;
+            c.save(); c.translate(x + cw2 / 2, bob - (1 - clamp01(la / 0.25)) * 40 * S); c.scale(sc, sc);
+            c.lineWidth = 8 * S; c.strokeStyle = "#1b1440"; c.strokeText(ch2, -cw2 / 2, 0);
+            const lg = c.createLinearGradient(0, -size / 2, 0, size / 2);
+            if (w.k && w.k.glow >= 3) { lg.addColorStop(0, "#fff8d6"); lg.addColorStop(0.5, "#ffd23f"); lg.addColorStop(1, "#e0a800"); }
+            else { lg.addColorStop(0, HOLO[i % HOLO.length]); lg.addColorStop(1, HOLO[(i + 2) % HOLO.length]); }
+            c.fillStyle = lg; c.fillText(ch2, -cw2 / 2, 0); c.restore();
+          }
+          x += cw2;
+        }
+      } else {
+        const sc = w.age < 0.25 ? easeBack(w.age / 0.25) : 1; c.scale(sc, sc); c.textAlign = "center";
+        c.lineWidth = 6 * S; c.strokeStyle = "#1b1440"; c.strokeText(w.text, 0, 0); c.fillStyle = w.col; c.fillText(w.text, 0, 0);
+      }
+      c.restore();
     }
-    PO.words = PO.words.filter((w) => w.age < 1.6);
+    PO.words = PO.words.filter((w) => w.age < w.life + 0.5 && !(w.k && w.k.back >= 0 && t - w.k.back > 0.3));
     // particles
     for (const p of PO.parts) {
       p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * S * dt * p.fall; p.vx *= 0.99; p.rot += p.vr * dt;
       const a = Math.min(1, 1.4 * (1 - p.age / p.life)); if (a <= 0) continue;
       c.save(); c.globalAlpha = a; c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col;
-      if (p.k === "star") { starPath(c, p.s * S * 1.1, 0.45); c.fill(); } else c.fillRect(-p.s * S / 2, -p.s * S / 4, p.s * S, p.s * S / 2);
+      if (p.k === "star") { starPath(c, p.s * S * 1.1, 0.45); c.fill(); }
+      else if (p.k === "spark") { c.globalCompositeOperation = "lighter"; c.beginPath(); c.arc(0, 0, p.s * S * 0.45, 0, 7); c.fill(); c.globalAlpha = a * 0.35; c.beginPath(); c.arc(0, 0, p.s * S * 1.1, 0, 7); c.fill(); }
+      else c.fillRect(-p.s * S / 2, -p.s * S / 4, p.s * S, p.s * S / 2);
       c.restore();
     }
     PO.parts = PO.parts.filter((p) => p.age < p.life);
@@ -12400,7 +12585,6 @@
     if (PO.flash > 0) { c.setTransform(PO.dpr, 0, 0, PO.dpr, 0, 0); c.globalAlpha = reduced ? PO.flash * 0.3 : PO.flash * 0.75; c.fillStyle = PO.flashCol; c.fillRect(0, 0, PO.w, PO.h); c.globalAlpha = 1; PO.flash = Math.max(0, PO.flash - dt * 1.8); }
     if (!$("packOpen").hidden) PO.raf = requestAnimationFrame(poFrame);
   }
-  function addPo(x, y) { poBurst(x, y, 18, ["#ffffff", ...HOLO], 280 * poLay().S); }
   function packClose() {
     if ($("packOpen").hidden) return;
     $("packOpen").hidden = true; cancelAnimationFrame(PO.raf);
@@ -12408,12 +12592,18 @@
   }
   $("packOpen").addEventListener("pointerdown", (e) => {
     if (e.target.closest && e.target.closest("button")) return;
+    PO.px = e.clientX; PO.py = e.clientY;
     const ph = PO.phase;
-    if (ph === "pack") { if (PO.t > 0.25) { PO.drag = { x: e.clientX, moved: 0 }; try { $("packOpen").setPointerCapture(e.pointerId); } catch (er) {} } }
-    else if (ph === "pick") { const k = poCardAt(e.clientX, e.clientY); if (k) poFlip(k); }
+    if (ph === "pack") { if (PO.t > 0.5) { PO.drag = { x: e.clientX, moved: 0 }; try { $("packOpen").setPointerCapture(e.pointerId); } catch (er) {} } }
+    else if (ph === "pick") {
+      const on = PO.cards.find((k) => k.spot && k.popped && k.back < 0);
+      if (on) { if (PO.t - on.popT > 0.5) on.back = PO.t; return; } // tap to send a big card back early
+      const k = poCardAt(e.clientX, e.clientY); if (k) poFlip(k);
+    }
     else if (ph === "done" && PO.t > PO.doneT + 0.4) packClose();
   });
   $("packOpen").addEventListener("pointermove", (e) => {
+    PO.px = e.clientX; PO.py = e.clientY;
     if (!PO.drag || PO.phase !== "pack") return;
     const dx = Math.abs(e.clientX - PO.drag.x); PO.drag.x = e.clientX; PO.drag.moved += dx;
     PO.tear = Math.min(1, PO.tear + dx / (poLay().pw * 0.85));
@@ -12422,7 +12612,8 @@
   $("packOpen").addEventListener("pointerup", poUp);
   $("packOpen").addEventListener("pointercancel", poUp);
   $("poOk").addEventListener("click", packClose);
-  $("poAll").addEventListener("click", poFlipAll);
+  $("poAll").addEventListener("click", () => { const on = PO.cards.find((k) => k.spot && k.popped && k.back < 0); if (on) on.back = PO.t; else poFlipAll(); });
+  $("poAgain").addEventListener("click", () => { const free = prog.cap.free !== dayKey(); packClose(); openCapsule(free); });
   addEventListener("keydown", (e) => { if (!$("diceOv").hidden && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeDice(); } }, true);
   addEventListener("keydown", (e) => {
     if ($("packOpen").hidden) return;
@@ -12432,7 +12623,11 @@
     if (e.target && e.target.tagName === "BUTTON" && !e.target.hidden) return; // let the focused button do its job
     e.preventDefault();
     if (PO.phase === "pack") PO.auto = true;
-    else if (PO.phase === "pick") { const n = PO.cards.find((q) => q.flip < 0); if (n) poFlip(n); }
+    else if (PO.phase === "pick") {
+      const on = PO.cards.find((q) => q.spot && q.popped && q.back < 0);
+      if (on) { on.back = PO.t; return; }
+      const n = PO.cards.find((q) => q.flip < 0); if (n) poFlip(n);
+    }
     else if (PO.phase === "done") packClose();
   }, true);
   addEventListener("resize", () => { if (!$("packOpen").hidden) poSize(); });
@@ -12916,6 +13111,13 @@
   }
   // ---------- Patch notes: newest first. Add a new entry at the top with every update ----------
   const PATCH_NOTES = [
+    { v: "1.10", date: "Dec 18, 2026", title: "Pack opening show", items: [
+      "Opening a mystery pack is now a real show: the pack spins in, lands with a thump and leans towards your finger",
+      "While you tear it, light pours out of the seam in the colour of the best card inside, and every bit of the tear plays a rising note",
+      "The pack bursts open, the cards rise out as a stack and fan out one by one",
+      "Epic and Legendary cards fly to the middle of the stage for their own big moment with rays, a drumroll and big bouncing letters. Tap to send them back early",
+      "Cards now have a shiny foil sheen that moves as they tilt, and the room glows in the colour of your best card",
+      "New button after a pack: open another one right away (or your free pack)" ] },
     { v: "1.9", date: "Dec 14, 2026", title: "Nightmare pages", items: [
       "Three new nightmare pages for the bravest sticker artists. They unlock after you reach wave 15 on the Blueprint and own their key stickers. On Hard they are close to impossible",
       "Toolbox: every doodle is metal and heavily armored. Only inside a Magnet's field does the armor fall off",
